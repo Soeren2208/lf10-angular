@@ -211,6 +211,10 @@ export class TicketDetail {
 - `findTicket` ist deine Funktion aus der Werkstatt. Sie sucht hier noch direkt in den Beispieldaten.
 - `DatePipe` steht in `imports`, weil das Template gleich eine Pipe benutzt.
 
+:::info In älteren Anleitungen steht etwas anderes
+Im Netz und in älteren Büchern findest du oft `inject(ActivatedRoute)` und `this.route.snapshot.paramMap.get('id')`. Das liest die Nummer **einmal** aus der Adresse, wenn die Komponente angelegt wird, ähnlich wie `request.getParameter` in einem Servlet. Es funktioniert auch in Angular 22, hat aber eine stille Falle: Wechselt nur die Nummer in der Adresse, zum Beispiel von `/tickets/4` auf `/tickets/5`, legt der Router die Komponente **nicht neu an**, und die einmal gelesene Nummer ist veraltet. Die Abhilfe ist ein Observable (`route.paramMap`), und das braucht RxJS. Der Eingang `id` dagegen ist ein Signal: `view` rechnet von selbst neu, wenn sich die Nummer ändert, und du musst nichts Neues lernen.
+:::
+
 <Task id="t2-ab04-a2-html">**Tippe** den folgenden Code in `ticket-detail.html` **ab** und ersetze dabei den gesamten Inhalt:</Task>
 
 ```html title="src/app/ticket-detail/ticket-detail.html"
