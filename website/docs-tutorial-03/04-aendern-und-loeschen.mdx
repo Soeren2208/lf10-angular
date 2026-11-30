@@ -608,6 +608,7 @@ Die Hauptansicht verbindet wieder alles: Sie gibt der Liste, was sie braucht, un
 - `[isChanging]="service.isChanging()"` gibt der Liste hinein, ob gerade ein Auftrag läuft.
 - `(rename)="service.rename($event.id, $event.title)"`: Der Ausgang liefert ein Objekt mit `id` und `title`, das in `$event` steht. Die Hauptansicht liest die beiden Felder und gibt sie dem Service. `(remove)="service.remove($event)"` ist einfacher, denn `$event` ist hier schon die Nummer.
 - `@if (service.changeError(); as error)` zeigt die Meldung zum **Ändern und Löschen** über der Liste. Sie bleibt stehen, bis Lena den nächsten Auftrag anstößt: Dann setzt der Service `changeError` zurück. Die Meldung zum **Laden** darüber hat einen Knopf „Erneut versuchen“, diese nicht, denn Lena kann einfach noch einmal auf „Speichern“ oder „Ja, löschen“ klicken.
+- Im Bild der Hauptansicht aus AB 01 bekommt `ShowList` damit einen Eingang mehr (`isChanging`) und zwei Ausgänge (`rename` und `remove`).
 - Die Hauptansicht **orchestriert** weiter nur: Sie reicht durch, rechnet nicht.
 
 Ändern und Löschen funktionieren jetzt. Probiere beides aus.

@@ -509,6 +509,7 @@ export class MainView {
 **Das ist neu:**
 
 - Das Formular bekommt vier Dinge **hinein** (`[shows]`, `[isSaving]`, `[error]`, `[created]`) und meldet eines **heraus** (`(create)`): `service.add($event)` bekommt den Titel, den das Formular mit `emit` geschickt hat. Die Hauptansicht **orchestriert** nur: Sie reicht durch, rechnet aber nichts.
+- Im Bild der Hauptansicht aus AB 01 war `ShowForm` noch gestrichelt. Jetzt ist es das zweite Kind: mit vier Eingängen (`shows`, `isSaving`, `error`, `created`) und einem Ausgang (`create`).
 - `class="d-block mt-4"` am Element der Komponente: Ein selbstgebautes Element wie `<app-show-form>` ist von Haus aus eine Zeile im Text, `d-block` macht es zu einem Block, `mt-4` gibt Abstand nach oben.
 
 Das Anlegen funktioniert jetzt. Probiere es mit einer neuen Serie aus.

@@ -406,6 +406,10 @@ Das kennst du aus Tutorial 02: `input.required` ist der Eingang, über den die S
 
 Die **Hauptansicht** ist die Komponente, die alles zusammenhält: Sie holt den Service, stößt das Laden an und gibt der Liste die Serien. Sie ist die **Container-Komponente**. Die Liste und später das Formular und die Details sind ihre darstellenden **Kinder**, und sie steuert ihr Zusammenspiel. Das Muster nennt sich Container und Presentational und ist im Infoblatt [Container und Presentational](/infoblaetter/container-presentational) erklärt.
 
+![Die Hauptansicht holt Daten aus den Services und gibt sie nach unten an ihre Kinder. ShowList ist da, ShowForm und ShowDetail folgen später und sind gestrichelt. Die Kinder kennen keinen Service](/img/tutorial-03/06-hauptansicht-und-kinder.svg)
+
+So liest du das Bild: Die **Hauptansicht** steht in der Mitte. Von den **Services** oben holt sie die Daten (schwarzer Pfeil nach unten) und ruft sie auf, wenn etwas zu tun ist (blauer Pfeil nach oben). An ihre **Kinder** unten gibt sie nur, was sie anzeigen sollen (schwarz, **Eingang**), und bekommt von ihnen zurück, was Lena getan hat (blau, **Ausgang**). Die rote Linie ist die Regel: Unter ihr gibt es keinen Service und keinen Server. **Gestrichelt** ist, was erst später dazukommt.
+
 <Task id="t3-ab01-a7-generate">Lege die Komponente `main-view` an:</Task>
 
 ```bash
