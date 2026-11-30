@@ -74,7 +74,7 @@ Unten auf jeder Karte stehen Knöpfe für den Wechsel in den benachbarten Stand.
 
 <TaskBadge>T_1 · Karte: Wechsel anbieten und dem Board melden</TaskBadge>
 
-Die Karte zeigt ein Ticket, das ihr das Board gegeben hat. Die Tickets gehören dem Board, deshalb darf die Karte sie nicht selbst ändern. Sie kann dem Board aber **melden**: „Der Benutzer möchte dieses Ticket in den Stand X verschieben.“ Dafür gibt es den **Ausgang** `output()`. Er ist das Gegenstück zum Eingang `input()` aus AB 01: Mit `input()` kommen Daten von oben in die Komponente, mit `output()` gehen Meldungen nach oben hinaus.
+Die Karte zeigt ein Ticket, das ihr das Board gegeben hat. Die Tickets gehören dem Board, deshalb darf die Karte sie nicht selbst ändern. Sie kann dem Board aber **melden**: „Der Benutzer möchte dieses Ticket in den Stand X verschieben.“ Dafür gibt es den **Ausgang** `output()`. Er ist das Gegenstück zum Eingang `input()` aus AB 01: Mit `input()` kommen Daten vom Board, der Eltern-Komponente, in die Karte hinein. Mit `output()` geht eine Meldung von der Karte zurück zum Board.
 
 <Task id="t2-ab03-a1-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -269,7 +269,7 @@ export class TicketBoard {
 
 **Das ist neu:** `(statusChange)="changeStatus(ticket.id, $event)"` hört auf den Ausgang der Karte, so wie `(change)` auf den Haken hört. Event-Bindings gibt es für HTML-Elemente und für eigene Komponenten. `$event` ist der Wert, den die Karte mit `emit` geschickt hat, hier der neue Stand.
 
-**Der Weg der Meldung.** Das ist die Gegenrichtung zu AB 01: Dort ist das Ticket von der App (Eltern) nach unten zur Karte (Kind) gewandert, jetzt wandert der neue Stand von der Karte nach oben zum Board. Dieselben Farben gelten: Orange sind die Namen, die gleich sein müssen, blau ist der Wert, der wandert.
+**Der Weg der Meldung.** Das ist die Gegenrichtung zu AB 01: Dort ist das Ticket von der App (Eltern) zur Karte (Kind) gewandert, jetzt wandert der neue Stand von der Karte (Kind) zurück zum Board (Eltern). Dieselben Farben gelten: Orange sind die Namen, die gleich sein müssen, blau ist der Wert, der wandert.
 
 <DataFlow variant="output" />
 
@@ -748,7 +748,7 @@ Die Liste `columns` beschreibt die Spalten, das Template schreibt sie aus. Eine 
 
 ## Das hast du gelernt
 
-- Mit **`output()`** meldet eine Komponente etwas an die Komponente über ihr, mit `.emit(…)`. Die darüber hört mit `(name)="…"` zu und bekommt den Wert als `$event`.
+- Mit **`output()`** meldet eine Komponente etwas an die Komponente, die sie einsetzt (die Eltern), mit `.emit(…)`. Die Eltern hören mit `(name)="…"` zu und bekommt den Wert als `$event`.
 - Eine Anzeige kann veralten, wenn sich Daten ändern, ohne dass Angular es erfährt, zum Beispiel in einem Timer.
 - **Signals** lösen das: `signal(…)` legt sie an, `x()` liest, `x.set(…)` und `x.update(…)` schreiben. Angular erneuert genau die Stellen, die das Signal gelesen haben.
 - **`computed`** leitet einen Wert aus Signalen ab und rechnet nur neu, wenn sich eines davon ändert. Es liest sich wie ein Signal.
@@ -765,7 +765,7 @@ Die Liste `columns` beschreibt die Spalten, das Template schreibt sie aus. Eine 
 <details>
 <summary>Antworten</summary>
 
-1. Mit `input()` bekommt eine Komponente Daten von der Komponente über ihr. Mit `output()` meldet sie etwas an diese zurück.
+1. Mit `input()` bekommt eine Komponente Daten von der Komponente, die sie einsetzt (den Eltern). Mit `output()` meldet sie etwas an diese zurück.
 2. Angular zeichnet das Board nur neu, wenn es einen Anlass kennt. Ein Timer ist keiner. Ein Signal sagt Angular Bescheid, sobald es sich ändert.
 3. Lesen mit Klammern, `x()`. Schreiben mit `x.set(neuerWert)` oder `x.update((alt) => neu)`.
 4. Für Werte, die sich aus anderen Signalen berechnen lassen und nicht selbst geschrieben werden, wie `visible`.
