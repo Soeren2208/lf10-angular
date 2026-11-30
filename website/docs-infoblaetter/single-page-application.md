@@ -11,7 +11,7 @@ In AB 04 bekommt dein Board eine zweite Ansicht, das Ticket. Dabei wechselst du 
 
 ## 1. Der klassische Weg: jede Adresse ein Dokument
 
-Bei einer klassischen Webseite ist jede Adresse ein eigenes HTML-Dokument. Du kennst das aus Spring mit Thymeleaf oder JSP, und auch PHP arbeitet so:
+Bei einer klassischen Webseite ist jede Adresse ein eigenes HTML-Dokument. So wurden Webseiten lange gebaut, und viele Seiten im Netz arbeiten bis heute so:
 
 1. Du klickst auf einen Link.
 2. Der Browser fragt den Server nach dieser Adresse.
