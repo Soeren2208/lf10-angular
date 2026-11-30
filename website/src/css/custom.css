@@ -102,3 +102,11 @@
   margin-bottom: 0;
   width: 100%;
 }
+
+.persona-card img[src*='persona-mara-voss'] {
+  object-position: 46% 12%;
+}
+
+.persona-card img[src*='persona-jonas-beck'] {
+  object-position: 15% 12%;
+}
