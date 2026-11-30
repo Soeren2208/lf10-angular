@@ -1,0 +1,569 @@
+---
+title: "AB 01 – Serien anzeigen"
+sidebar_label: "01 – Serien anzeigen"
+slug: 01-serien-anzeigen
+sidebar_position: 1
+---
+
+# AB 01 – Serien anzeigen
+
+Die Redaktionsliste beginnt mit dem Wichtigsten: Du holst die Serien von einem Server und zeigst sie an. Dabei lernst du, wie eine Angular-Anwendung mit einem Server spricht.
+
+*Dauer: etwa anderthalb Doppelstunden.*
+
+## Die Anforderung
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Redakteurin, die für einen Artikel eine Serie sucht, <strong>möchte ich</strong> alle Serien der Redaktion in einer Liste sehen, <strong>damit</strong> ich schnell erkenne, ob eine Serie schon erfasst ist.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Ich sehe alle erfassten Serien mit Nummer und Titel.</>},
+    {id: 'A_2', text: <>Solange die Liste lädt, sehe ich, dass etwas passiert.</>},
+    {id: 'A_3', text: <>Ist die Liste geladen, ist die Ladeanzeige weg.</>},
+  ]}
+/>
+
+Vorgabe der IT für alle neuen Oberflächen: Sie werden als Angular-Anwendung gebaut. Die Serien liegen auf einem Server der Redaktion, die Anwendung greift über dessen Schnittstelle darauf zu.
+
+Nicht Teil dieser Story: Was passiert, wenn der Server nicht antwortet, kommt in AB 02. Anlegen, Ändern, Löschen und die Details einer Serie kommen in den Arbeitsblättern danach.
+
+Daraus hat dein Team im Sprint-Planning-Meeting 1 folgende Tasks abgeleitet:
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Server starten und Projekt anlegen | IT-Vorgabe |
+| T_2 | Datenformat und Serie festlegen | Voraussetzung für A_1 |
+| T_3 | Serien vom Server holen | Voraussetzung für A_1–A_3 |
+| T_4 | Serien im Service halten | Voraussetzung für A_1–A_3 |
+| T_5 | Die Liste anzeigen | A_1 |
+| T_6 | Ladeanzeige und Hauptansicht | A_2, A_3 |
+| T_7 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Die Liste im Wireframe
+
+Im Wireframe des Design-Teams steht die Liste links oben. In diesem Arbeitsblatt baust du die Liste mit Nummer und Titel. Die Knöpfe, das Formular und die Details kommen später.
+
+![Wireframe der Redaktionsliste: links die Serienliste mit den Knöpfen Ändern und Löschen und das Formular zum Anlegen, rechts die Details mit Bild und Zusammenfassung](/img/tutorial-03/01-redaktionsliste.svg)
+
+## Der Weg der Daten
+
+Die Serien liegen nicht in deiner Anwendung, sondern auf einem Server. Sie kommen auf diesem Weg zur Liste:
+
+```mermaid
+flowchart LR
+  S["Server"] -->|JSON| A["ShowApi<br/>holt die Daten"]
+  A -->|Show-Objekte| V["ShowService<br/>hält die Serien"]
+  V -->|Signal| M["MainView<br/>Hauptansicht"]
+  M -->|input| L["ShowList<br/>zeigt die Liste"]
+```
+
+Jede Station hat eine eigene Aufgabe. Daraus folgt eine Regel für das ganze Tutorial: **Mit dem Server sprechen nur `ShowApi` und `ShowService`.** Die Komponenten kennen weder den Server noch seine Antworten. Sie bekommen Serien, mehr nicht.
+
+## Aufgaben
+
+:::info Die vier Arten von Aufträgen
+Ein Verb am Anfang sagt dir, was du bei einer Aufgabe tun sollst:
+
+| Auftrag | Bedeutung |
+|---|---|
+| **Kopiere** | Code, den du nicht selbst schreiben musst. Kopieren und einfügen genügt. |
+| **Tippe ab** | Neuer Stoff. Tippe den Code selbst ab, statt ihn zu kopieren. So prägst du dir Schreibweise und Aufbau ein, und WebStorm hilft dir mit Vorschlägen. |
+| **Ergänze** | Die Datei steht fast da. Schreibe nur die **hervorgehobenen** Zeilen (neue und geänderte) und importiere, was fehlt. WebStorm schlägt den Import mit **Alt + Enter** vor. |
+| **Schreibe** | Das kennst du schon. Schreibe es selbst, die Lösung ist eingeklappt. |
+:::
+
+### Aufgabe 1 – Server starten und Projekt anlegen
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_1 · Server starten und Projekt anlegen</TaskBadge>
+
+Du arbeitest mit **zwei Programmen**, die nebeneinander laufen: dem Server mit den Serien und deiner Angular-Anwendung. Beide brauchen ein eigenes Terminal, und beide laufen, solange du arbeitest.
+
+<Task id="t3-ab01-a1-server">Lege in dem Ordner, in dem deine Projekte liegen, den Serien-Server an und starte ihn. Öffne dafür in WebStorm ein Terminal (**Alt + F12**) und gib ein:</Task>
+
+```bash
+git clone https://github.com/Soeren2208/lf10-tvshows-api.git
+cd lf10-tvshows-api
+npm start
+```
+
+Im Terminal steht `TV-Serien-Server läuft auf http://localhost:3000/api/shows`. Lass das Terminal offen. Beenden kannst du den Server mit **Strg + C**. Alles Wichtige zum Server steht in seiner `README.md`.
+
+<Task id="t3-ab01-a1-json">Öffne `http://localhost:3000/api/shows` im Browser. Du siehst die Serien als **JSON**: eine Liste mit vier Einträgen, jeder mit `id` und `title`. Das ist genau das, was dein Programm später abruft.</Task>
+
+<Task id="t3-ab01-a1-new">Öffne ein **zweites** Terminal (in WebStorm das Plus-Zeichen oben im Terminal). Wechsle in den Ordner, in dem deine Projekte liegen, und lege das Angular-Projekt an:</Task>
+
+```bash
+npx -y @angular/cli new tvshows --defaults --skip-tests
+```
+
+Das Anlegen dauert etwa zwei Minuten. Der Befehl ist derselbe wie in Tutorial 02, nur der Name des Projekts ist ein anderer.
+
+<Task id="t3-ab01-a1-open">Öffne den neuen Ordner `tvshows` in WebStorm (**File → Open**) und prüfe, wie in Tutorial 02, in den Einstellungen unter **Languages & Frameworks → TypeScript**, dass das TypeScript des Projekts benutzt wird (`node_modules\typescript\lib`).</Task>
+
+<Task id="t3-ab01-a1-title">Öffne `src/index.html`. Ändere `lang="en"` in `lang="de"` und den Titel in `TV-Serien`.</Task>
+
+### Aufgabe 2 – Bootstrap einbauen
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_1 · Server starten und Projekt anlegen</TaskBadge>
+
+In diesem Tutorial schreibst du das Aussehen nicht selbst. Du benutzt **Bootstrap**, ein CSS-Framework mit fertigen Klassen: `table` macht aus einer Tabelle eine ansehnliche Tabelle, `btn` aus einem Knopf einen Knopf, `alert` aus einem Absatz eine farbige Meldung. Du schreibst nur die Klassennamen ins HTML. In den Arbeitsblättern erfährst du bei jedem Bereich, welche Klassen was bewirken.
+
+Bootstrap kommt als Paket in dein Projekt, nicht über das Internet. Dann funktioniert die Anwendung auch ohne Netz, und es wird nichts von dir an Dritte übertragen. Das Paket `bootstrap-icons` bringt kleine Symbole mit, die du erst in einem späteren Arbeitsblatt brauchst. Du installierst es gleich mit.
+
+<Task id="t3-ab01-a2-install">Beende im Terminal des Angular-Projekts, falls nötig, `npm start` mit **Strg + C**, und installiere Bootstrap:</Task>
+
+```bash
+npm install bootstrap bootstrap-icons
+```
+
+<Task id="t3-ab01-a2-css">**Tippe** den folgenden Code in `src/styles.css` **ab** und ersetze dabei den gesamten Inhalt. Die Datei gilt für die ganze Anwendung:</Task>
+
+```css title="src/styles.css"
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+```
+
+Die erste Zeile holt die Stile von Bootstrap, die zweite die Symbole.
+
+<Task id="t3-ab01-a2-start">Starte die Anwendung im Terminal des Angular-Projekts:</Task>
+
+```bash
+npm start
+```
+
+Öffne `http://localhost:4200/` im Browser. Du siehst die Willkommensseite von Angular, jetzt mit der Schrift von Bootstrap. Das zeigt, dass die Stile geladen sind.
+
+### Aufgabe 3 – Das Datenformat und die Serie
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_2 · Datenformat und Serie festlegen</TaskBadge>
+
+Was der Server schickt, sieht so aus:
+
+```json
+{ "id": 1, "title": "Vikings" }
+```
+
+Dein Programm bekommt dieses JSON als einfaches Objekt, **ohne Typ und ohne Methoden**. Du beschreibst es in zwei Schritten: Zuerst das **Datenformat des Servers**, dann die **Serie** deiner Anwendung.
+
+- Das **DTO** (*Data Transfer Object*) beschreibt, wie die Daten über die Leitung kommen. Es ist ein `interface` und gehört dem Server: Ändert er sein Format, ändert sich nur das DTO.
+- `Show` ist die Serie, wie deine Anwendung sie kennt. Sie ist eine **Klasse**. Das ist dir aus der Werkstatt vertraut. In den nächsten Arbeitsblättern bekommt sie Verhalten, zum Beispiel den Vergleich zweier Titel.
+
+Zwischen beiden steht ein Umwandler: `Show.fromDto(dto)` macht aus dem Format des Servers eine Serie.
+
+<Task id="t3-ab01-a3-dto">**Tippe** die Datei `src/app/show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+
+```ts title="src/app/show-dto.ts"
+/** So schickt der Server eine Serie. Das ist das Datenformat der API. */
+export interface ShowDto {
+  id: number;
+  title: string;
+}
+```
+
+<Task id="t3-ab01-a3-show">**Tippe** die Datei `src/app/show.ts` **ab**:</Task>
+
+```ts title="src/app/show.ts"
+import type { ShowDto } from './show-dto';
+
+/** Eine Serie in der Anwendung. */
+export class Show {
+  constructor(
+    readonly id: number,
+    readonly title: string,
+  ) {}
+
+  /** Macht aus dem Datenformat der API eine Serie. */
+  static fromDto(dto: ShowDto): Show {
+    return new Show(dto.id, dto.title);
+  }
+}
+```
+
+**Das ist neu:**
+
+- `static` hinter dem Methodennamen bedeutet: Die Methode gehört zur **Klasse**, nicht zu einem einzelnen Objekt. Du rufst sie so auf: `Show.fromDto(dto)`. Ein Objekt braucht man dafür nicht, im Gegenteil: Sie **erzeugt** das Objekt.
+- Der Konstruktor mit `readonly id` und `readonly title` legt, wie in der Werkstatt, die beiden Felder an. `readonly` heißt: Eine Serie ändert man nicht, man ersetzt sie durch eine neue. Das passt zu Signals.
+
+### Aufgabe 4 – Serien vom Server holen
+
+*Etwa 25 Minuten.*
+
+<TaskBadge>T_3 · Serien vom Server holen</TaskBadge>
+
+Eine Anfrage an einen Server dauert. Die Antwort ist nicht sofort da, vielleicht kommt sie gar nicht. Angular beschreibt so etwas mit einem **Observable**:
+
+- Ein `Observable<T>` ist die **Beschreibung** von Werten vom Typ `T`, die später ankommen.
+- Es meldet sich auf drei Wegen: `next` (ein Wert ist da), `error` (es ist etwas schiefgegangen) und `complete` (es kommt nichts mehr).
+- Es passiert **nichts**, bis jemand es **abonniert**, mit `subscribe`. Vorher ist es nur die Beschreibung.
+
+Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktion gegeben, die er bei jeder Änderung aufruft. `subscribe` tut etwas Ähnliches, nur mit drei Wegen statt einem und mit einem Ende.
+
+Der `HttpClient` von Angular schickt Anfragen und liefert Observables. Damit er zur Verfügung steht, meldest du ihn einmal in der Konfiguration der Anwendung an.
+
+<Task id="t3-ab01-a4-config">**Ergänze** in `src/app/app.config.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/app.config.ts" {1,9-10}
+import { provideHttpClient } from '@angular/common/http';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient()
+  ]
+};
+```
+
+<Task id="t3-ab01-a4-api">**Tippe** die Datei `src/app/show.api.ts` **ab**:</Task>
+
+```ts title="src/app/show.api.ts"
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { Show } from './show';
+import type { ShowDto } from './show-dto';
+
+/** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
+@Injectable({ providedIn: 'root' })
+export class ShowApi {
+  private readonly http = inject(HttpClient);
+
+  getShows(): Observable<Show[]> {
+    return this.http.get<ShowDto[]>('http://localhost:3000/api/shows').pipe(map((dtos) => dtos.map((dto) => Show.fromDto(dto))));
+  }
+}
+```
+
+**So ist die Klasse aufgebaut:**
+
+- `@Injectable({ providedIn: 'root' })` und `inject(HttpClient)` kennst du vom Service aus Tutorial 02.
+- `this.http.get<ShowDto[]>(…)` bereitet eine Anfrage an die Adresse vor und liefert ein `Observable<ShowDto[]>`. **Noch ist nichts abgeschickt.** Die Angabe `<ShowDto[]>` ist nur eine **Behauptung**: Du sagst TypeScript, wie die Antwort aussehen wird. Geprüft wird nichts. Kommt etwas anderes an, merkt es der Compiler nicht.
+- `.pipe(…)` hängt Schritte an das Observable, die mit jedem ankommenden Wert geschehen.
+- `map((dtos) => …)` ist so ein Schritt. Er verwandelt den Wert, hier von `ShowDto[]` in `Show[]`. Innen macht `dtos.map(…)` das Gleiche für die Liste, das kennst du aus der Werkstatt. Es sind also **zwei verschiedene `map`**: das des Observables und das der Liste.
+- Der Rückgabetyp `Observable<Show[]>` sagt: Wer die Methode aufruft, bekommt fertige `Show`-Objekte, keine Rohdaten.
+
+### Aufgabe 5 – Serien im Service halten
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_4 · Serien im Service halten</TaskBadge>
+
+Der Service ist die **einzige Stelle**, an der die Anwendung die Serien hält (Single Source of Truth, wie in Tutorial 02). Er ruft `ShowApi` auf, abonniert das Observable und legt das Ergebnis in ein **Signal**. Die Komponenten lesen nur dieses Signal. So bleiben die Observables im Service.
+
+<Task id="t3-ab01-a5-service">**Tippe** die Datei `src/app/show.service.ts` **ab**:</Task>
+
+```ts title="src/app/show.service.ts"
+import { inject, Injectable, signal } from '@angular/core';
+import { Show } from './show';
+import { ShowApi } from './show.api';
+
+/** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
+@Injectable({ providedIn: 'root' })
+export class ShowService {
+  private readonly api = inject(ShowApi);
+
+  private readonly writableShows = signal<readonly Show[]>([]);
+  private readonly writableLoading = signal(false);
+
+  readonly shows = this.writableShows.asReadonly();
+  readonly isLoading = this.writableLoading.asReadonly();
+
+  load(): void {
+    this.writableLoading.set(true);
+    this.api.getShows().subscribe({
+      next: (shows) => {
+        this.writableShows.set(shows);
+        this.writableLoading.set(false);
+      },
+    });
+  }
+}
+```
+
+**So ist der Service aufgebaut:**
+
+- `writableShows` und `shows` sind das Muster aus Tutorial 02: Das Signal ist `private`, nach außen gibt es mit `asReadonly()` nur eine Lese-Sicht. Der Anfangswert ist eine leere Liste.
+- `isLoading` sagt, ob gerade geladen wird. Daran hängt die Ladeanzeige.
+- `load()` setzt `isLoading` auf `true`, ruft `getShows()` und **abonniert** mit `subscribe`. Erst jetzt geht die Anfrage los.
+- `next: (shows) => { … }` ist die Funktion für den ersten Weg: Sie läuft, sobald die Serien angekommen sind. Sie legt die Liste ins Signal und schaltet die Ladeanzeige aus.
+- Für die beiden anderen Wege (`error`, `complete`) gibt es noch nichts. Mit `error` befasst sich AB 02.
+
+### Aufgabe 6 – Die Liste anzeigen
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_5 · Die Liste anzeigen</TaskBadge>
+
+Die Liste ist eine **darstellende Komponente**. Sie bekommt die Serien über einen Eingang und zeigt sie an. Sie kennt weder den Service noch den Server, und deshalb könntest du sie in jedem anderen Projekt wiederverwenden.
+
+<Task id="t3-ab01-a6-generate">Lege mit der Angular-CLI die Komponente `show-list` an:</Task>
+
+```bash
+npx ng generate component components/show-list --skip-tests
+```
+
+<Task id="t3-ab01-a6-class">**Ergänze** in `show-list.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/components/show-list/show-list.ts" {1-2,10-12}
+import { Component, input } from '@angular/core';
+import type { Show } from '../../show';
+
+@Component({
+  imports: [],
+  selector: 'app-show-list',
+  styleUrl: './show-list.css',
+  templateUrl: './show-list.html',
+})
+export class ShowList {
+  readonly shows = input.required<readonly Show[]>();
+}
+```
+
+Das kennst du aus Tutorial 02: `input.required` ist der Eingang, über den die Serien hereinkommen.
+
+<Task id="t3-ab01-a6-html">**Tippe** den folgenden Code in `show-list.html` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```html title="src/app/components/show-list/show-list.html"
+<table class="table table-striped table-hover">
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>Serientitel</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (show of shows(); track show.id) {
+      <tr>
+        <td>{{ show.id }}</td>
+        <td>{{ show.title }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+```
+
+**Das ist neu, die Bootstrap-Klassen an der Tabelle:**
+
+- `table` macht aus der Tabelle eine ansehnliche Tabelle mit Linien und Abständen.
+- `table-striped` färbt jede zweite Zeile ein, das erleichtert das Lesen.
+- `table-hover` hebt die Zeile hervor, über der die Maus steht.
+
+`@for` mit `track show.id` kennst du aus Tutorial 02. Die Nummer der Serie ist das Merkmal, an dem Angular sie wiedererkennt.
+
+### Aufgabe 7 – Die Hauptansicht
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_6 · Ladeanzeige und Hauptansicht</TaskBadge>
+
+Die **Hauptansicht** ist die Komponente, die alles zusammenhält: Sie holt den Service, stößt das Laden an und gibt der Liste die Serien. Sie ist die **Container-Komponente**. Die Liste und später das Formular und die Details sind ihre darstellenden **Kinder**, und sie steuert ihr Zusammenspiel. Das Muster nennt sich Container und Presentational.
+
+<Task id="t3-ab01-a7-generate">Lege die Komponente `main-view` an:</Task>
+
+```bash
+npx ng generate component components/main-view --skip-tests
+```
+
+<Task id="t3-ab01-a7-class">**Ergänze** in `main-view.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/components/main-view/main-view.ts" {1-3,6,11-17}
+import { Component, inject } from '@angular/core';
+import { ShowService } from '../../show.service';
+import { ShowList } from '../show-list/show-list';
+
+@Component({
+  imports: [ShowList],
+  selector: 'app-main-view',
+  styleUrl: './main-view.css',
+  templateUrl: './main-view.html',
+})
+export class MainView {
+  protected readonly service = inject(ShowService);
+
+  constructor() {
+    this.service.load();
+  }
+}
+```
+
+**Das ist neu:**
+
+- `inject(ShowService)` holt den Service, wie in Tutorial 02. `protected` macht ihn im Template sichtbar.
+- Der **Konstruktor** läuft einmal, wenn Angular die Ansicht anlegt. Dort stößt die Hauptansicht das Laden an. Das hast du in Tutorial 02 beim Timer-Experiment schon gesehen.
+- Die Liste steht in `imports`, weil das Template sie benutzt.
+
+<Task id="t3-ab01-a7-html">**Tippe** den folgenden Code in `main-view.html` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```html title="src/app/components/main-view/main-view.html"
+<div class="container">
+  <h1 class="mt-3">TV-Serien</h1>
+
+  <div class="row mt-3">
+    <div class="col-md-7">
+      @if (service.isLoading()) {
+        <div class="d-flex justify-content-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Lädt …</span>
+          </div>
+        </div>
+      }
+      <app-show-list [shows]="service.shows()" />
+    </div>
+    <div class="col-md-5"></div>
+  </div>
+</div>
+```
+
+**Das ist neu, das Bootstrap-Raster und die Hilfsklassen:**
+
+- `container` hält den Inhalt in der Mitte der Seite und gibt ihm einen Rand.
+- `row` und `col-md-7` teilen die Breite in **zwölf Spalten**. Die linke Spalte nimmt sieben, die rechte fünf. Auf einem schmalen Bildschirm (kleiner als `md`) stehen sie untereinander. Die rechte Spalte bleibt leer, hier kommen später die Details hin.
+- `mt-3`, `my-4` sind **Abstände**: `m` steht für Rand, `t` für oben, `y` für oben und unten, die Zahl für die Größe.
+- `d-flex justify-content-center` zentriert den Spinner.
+- `spinner-border` ist der Drehkreis. `visually-hidden` verbirgt den Text für das Auge, ein Screenreader liest ihn vor.
+- `@if (service.isLoading()) { … }` zeigt den Spinner **nur während des Ladens**: ein Kriterium, zwei Zustände.
+
+<Task id="t3-ab01-a7-app">**Kopiere** den folgenden Code in `src/app/app.ts` und ersetze dabei den gesamten Inhalt:</Task>
+
+```ts title="src/app/app.ts"
+import { Component } from '@angular/core';
+import { MainView } from './components/main-view/main-view';
+
+@Component({
+  selector: 'app-root',
+  imports: [MainView],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {}
+```
+
+<Task id="t3-ab01-a7-apphtml">**Kopiere** den folgenden Code in `src/app/app.html` und ersetze dabei den gesamten Inhalt:</Task>
+
+```html title="src/app/app.html"
+<app-main-view />
+```
+
+<Task id="t3-ab01-a7-check">Prüfe im Browser: Die Seite zeigt „TV-Serien“ und eine Tabelle mit den vier Serien, jede mit ihrer Nummer. Der Spinner war nur ganz kurz zu sehen. Willst du ihn sehen, beende den Server mit **Strg + C** und starte ihn mit `npm run slow` neu. Dann braucht jede Antwort eineinhalb Sekunden. Lade die Seite neu.</Task>
+
+### Aufgabe 8 – Experimente
+
+*Etwa 5 Minuten.*
+
+<Task id="t3-ab01-a8-nosubscribe">Prüfe, dass ein Observable erst mit `subscribe` etwas tut. Öffne die Entwicklerwerkzeuge (**F12**), den Reiter **Netzwerk**, und lade die Seite neu: Du siehst eine Anfrage an `shows`. Ersetze dann in `show.service.ts` die Methode `load()` durch die folgende Fassung. Sage vorher voraus: Geht die Anfrage noch ab? Lade die Seite neu und sieh nach. Stelle `load()` danach wieder so her, wie du es in Aufgabe 5 abgetippt hast.</Task>
+
+```ts
+load(): void {
+  this.writableLoading.set(true);
+  this.api.getShows(); // ohne subscribe
+}
+```
+
+<details>
+<summary>Auflösung</summary>
+
+Ohne `subscribe` geht **keine Anfrage** ab. `getShows()` liefert nur die Beschreibung der Anfrage. Erst das Abonnieren schickt sie los. Genauso lädt die Seite nicht von selbst, wenn niemand etwas mit dem Observable macht.
+
+</details>
+
+<Task id="t3-ab01-a8-noserver">Sage voraus: Du beendest den Server (**Strg + C** im Terminal des Servers) und lädst die Seite neu. Was zeigt der Browser, und was steht in der Konsole der Entwicklerwerkzeuge? Schreibe es auf und probiere es aus. Starte den Server danach wieder mit `npm start`.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Der Spinner **dreht sich immer weiter**, und in der Konsole steht eine Fehlermeldung. Der Service hat nur auf `next` gehört. Dass die Antwort **nicht** kommt, meldet das Observable über `error`, und darauf hat niemand reagiert. Die Anwendung wartet ewig. Das ist ein echtes Problem, und AB 02 löst es.
+
+</details>
+
+### Aufgabe 9 – Testfälle
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_7 · Testfälle ausführen</TaskBadge>
+
+<Task id="t3-ab01-a9">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
+
+<TestTable
+  storageKey="t3-ab01-tests"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Alle Serien mit Nummer und Titel',
+      vorbedingung: 'Der Server und die Anwendung laufen (zweimal npm start)',
+      schritte: ['http://localhost:4200 im Browser öffnen', 'Die Tabelle ansehen'],
+      erwartet: <>Die Tabelle zeigt vier Zeilen: 1 Vikings, 2 Friends, 3 Downton Abbey und 4 The Witcher.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_1) Die Liste kommt vom Server',
+      vorbedingung: 'TF-01 wurde ausgeführt',
+      schritte: ['Im Browser http://localhost:3000/api/shows öffnen', 'Die Einträge mit der Tabelle in der Anwendung vergleichen'],
+      erwartet: <>Der Server liefert dieselben vier Serien wie die Tabelle.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_2) Ladeanzeige während des Ladens',
+      vorbedingung: 'Der Server läuft mit npm run slow',
+      schritte: ['Die Anwendung im Browser neu laden', 'Sofort die Seite ansehen'],
+      erwartet: <>Für etwa eineinhalb Sekunden dreht sich ein Spinner, die Tabelle ist noch leer.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_3) Nach dem Laden ist die Anzeige weg',
+      vorbedingung: 'TF-03 wurde ausgeführt',
+      schritte: ['Warten, bis die Serien da sind'],
+      erwartet: <>Der Spinner ist verschwunden, die vier Serien stehen in der Tabelle.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(IT-Vorgabe) Die Oberfläche ist eine Angular-Anwendung',
+      vorbedingung: 'Das Projekt wurde mit der Angular-CLI angelegt',
+      schritte: ['Im Projektordner nach der Datei angular.json suchen', 'In app.html nachsehen, wie die Hauptansicht eingesetzt wird'],
+      erwartet: <>Die Datei <code>angular.json</code> existiert. In <code>app.html</code> steht <code>&lt;app-main-view /&gt;</code>.</>,
+    },
+  ]}
+/>
+
+## Das hast du gelernt
+
+- Ein **Server** liefert Daten als JSON. Das **DTO** beschreibt, wie sie ankommen, die **Klasse** `Show` ist die Serie in deiner Anwendung. `Show.fromDto` wandelt um.
+- Der **`HttpClient`** schickt Anfragen und liefert **Observables**. `get<T>(…)` ist eine Behauptung über die Antwort, keine Prüfung.
+- Ein **Observable** beschreibt Werte, die später kommen. Es meldet sich über `next`, `error` und `complete`. Es tut nichts, bevor jemand mit **`subscribe`** abonniert. Mit **`pipe`** und **`map`** verwandelt man die Werte unterwegs.
+- Observables bleiben in `ShowApi` und `ShowService`. Der Service legt das Ergebnis in ein **Signal**, die Komponenten lesen nur das Signal.
+- Die **Container-Komponente** (`MainView`) holt den Service und gibt den **darstellenden Komponenten** (`ShowList`) ihre Daten über `input()`.
+- **Bootstrap** liefert fertige Klassen für Tabelle, Raster, Abstände und Spinner.
+
+## Selbstkontrolle
+
+1. Was ist der Unterschied zwischen `ShowDto` und `Show`, und wofür braucht man beide?
+2. Warum geht keine Anfrage an den Server, wenn du `subscribe` weglässt?
+3. Welche drei Wege hat ein Observable, und auf welche reagiert der Service bisher?
+4. Warum kennt `ShowList` den Service nicht?
+
+<details>
+<summary>Antworten</summary>
+
+1. `ShowDto` beschreibt, wie der Server eine Serie schickt, `Show` ist die Serie in der Anwendung. Ändert der Server sein Format, ändert sich nur das DTO und `fromDto`. Die Klasse kann außerdem Verhalten bekommen.
+2. `getShows()` liefert nur die Beschreibung der Anfrage. Erst `subscribe` startet sie.
+3. `next` (ein Wert), `error` (ein Fehler) und `complete` (Ende). Der Service reagiert bisher nur auf `next`.
+4. Eine darstellende Komponente bekommt ihre Daten über Eingänge und meldet Ereignisse über Ausgänge. Dadurch ist sie einfach zu testen und in jedem Projekt zu verwenden. Wer die Daten holt, entscheidet die Hauptansicht.
+
+</details>
+
+## Geschafft
+
+Die Redaktionsliste zeigt die Serien vom Server. Aber du hast gesehen, was passiert, wenn der Server nicht antwortet: Die Anwendung wartet ewig. Im nächsten Arbeitsblatt bringst du ihr bei, mit Fehlern umzugehen.

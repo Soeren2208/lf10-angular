@@ -1,0 +1,350 @@
+---
+title: "AB 02 – Wenn etwas schiefgeht"
+sidebar_label: "02 – Wenn etwas schiefgeht"
+slug: 02-wenn-etwas-schiefgeht
+sidebar_position: 2
+---
+
+# AB 02 – Wenn etwas schiefgeht
+
+Am Ende von AB 01 hast du gesehen: Antwortet der Server nicht, dreht sich der Spinner endlos, und niemand sagt, warum. Jetzt bringst du der Anwendung bei, mit Fehlern umzugehen. Dabei lernst du, wie ein Observable einen Fehler meldet und wie du ihn in eine Meldung übersetzt, die Lena versteht.
+
+*Dauer: etwa eine Doppelstunde.*
+
+## Die Anforderung
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Redakteurin, die die Liste öffnet, <strong>möchte ich</strong> verstehen, was los ist, wenn die Liste nicht lädt, und es noch einmal versuchen können, <strong>damit</strong> ich weiß, ob ich warten, etwas tun oder jemanden anrufen muss.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Ist der Server nicht erreichbar, steht dort „Der Server ist nicht erreichbar. Läuft er?“.</>},
+    {id: 'A_2', text: <>Meldet der Server einen Fehler, steht dort „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“.</>},
+    {id: 'A_3', text: <>Bei einer Meldung kann ich die Liste mit „Erneut versuchen“ noch einmal laden.</>},
+    {id: 'A_4', text: <>Hat der erneute Versuch geklappt, steht keine Meldung mehr da.</>},
+    {id: 'A_5', text: <>Solange die Liste erneut lädt, sehe ich die Ladeanzeige.</>},
+  ]}
+/>
+
+Nicht Teil dieser Story: Fehler beim Anlegen, Ändern und Löschen und bei den Details kommen mit den Arbeitsblättern, in denen es diese Funktionen gibt.
+
+Daraus hat dein Team im Sprint-Planning-Meeting 2 folgende Tasks abgeleitet:
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Fehler in eine Meldung übersetzen | Voraussetzung für A_1, A_2 |
+| T_2 | Den Fehler weiterreichen | Voraussetzung für A_1, A_2 |
+| T_3 | Den Fehler im Service festhalten | A_4, A_5 |
+| T_4 | Meldung und „Erneut versuchen“ zeigen | A_1, A_2, A_3 |
+| T_5 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Die Meldung im Wireframe
+
+Der zweite Wireframe zeigt, wie Lena den Ausfall erlebt: eine rote Meldung über der Liste, mit einem Knopf „Erneut versuchen“.
+
+![Wireframe der Zustände: Liste lädt, Server nicht erreichbar mit Knopf Erneut versuchen, Server lehnt ab, Serie bei TVmaze nicht gefunden, Titel ändern in der Liste und Löschen mit Bestätigung](/img/tutorial-03/02-wenn-etwas-nicht-klappt.svg)
+
+## Was kann schiefgehen?
+
+Eine Anfrage an einen Server kann auf mehrere Arten scheitern. Für den Benutzer sind sie verschieden:
+
+| Was ist passiert? | Woran erkennt es die Anwendung? | Was soll der Benutzer tun? |
+|---|---|---|
+| Der Server läuft nicht, oder das Netz ist weg. Es kommt **gar keine Antwort**. | Der `HttpClient` meldet den Status **0**. | prüfen, ob der Server läuft |
+| Der Server hat ein Problem. | Der Status liegt bei **500 oder höher**. | kurz warten und noch einmal versuchen |
+| Der Server lehnt die Anfrage ab, weil sie falsch war (zum Beispiel 404 oder 409). | Der Status liegt bei **400 bis 499**. | die Eingabe ändern (kommt in späteren Arbeitsblättern) |
+
+Die Statuscodes kennst du aus Lernfeld 8. **Neu** ist der Status 0: Er heißt nicht, dass der Server „0“ geantwortet hat, sondern dass **keine Antwort** da ist.
+
+Wer einen Fehler meldet, ist ein Observable. Du erinnerst dich an die drei Wege: `next`, `error`, `complete`. Der `HttpClient` benutzt den Weg `error` mit einem **`HttpErrorResponse`**: Dieses Objekt enthält unter anderem den Status.
+
+Der `HttpErrorResponse` ist aber ein Begriff aus der Welt von HTTP. Die Komponenten sollen davon nichts wissen und nur eine verständliche Meldung bekommen. Deshalb übersetzt `ShowApi` ihn **gleich an der Quelle** in einen eigenen Fehler, den `ApiError`.
+
+## Aufgaben
+
+### Aufgabe 1 – Der Fehler der Anwendung
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_1 · Fehler in eine Meldung übersetzen</TaskBadge>
+
+Ein `ApiError` ist ein **Fehler**, der mehr kann als ein gewöhnlicher: Er sagt, **welche Art** von Fehler es war, und trägt eine Meldung, die man dem Benutzer zeigen darf.
+
+<Task id="t3-ab02-a1-error">**Tippe** die Datei `src/app/api-error.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+
+```ts title="src/app/api-error.ts"
+import { HttpErrorResponse } from '@angular/common/http';
+
+/** Was schiefgegangen ist, in der Sprache der Anwendung. */
+export type ApiErrorKind = 'offline' | 'server' | 'unknown';
+
+/** Ein Fehler beim Zugriff auf den Server, mit einer Meldung, die man dem Benutzer zeigen kann. */
+export class ApiError extends Error {
+  constructor(
+    readonly kind: ApiErrorKind,
+    message: string,
+  ) {
+    super(message);
+  }
+
+  /** Übersetzt, was HttpClient meldet, in einen ApiError. */
+  static from(error: unknown): ApiError {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return new ApiError('offline', 'Der Server ist nicht erreichbar. Läuft er?');
+      }
+      if (error.status >= 500) {
+        return new ApiError('server', 'Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.');
+      }
+    }
+    return new ApiError('unknown', 'Etwas ist schiefgegangen.');
+  }
+}
+```
+
+**Das ist neu:**
+
+- `extends Error` macht die Klasse zu einer Art von `Error`, dem Standardfehler von JavaScript. Er trägt die Meldung (`message`) und merkt sich, wo der Fehler entstanden ist. Mit `super(message)` gibst du die Meldung an `Error` weiter. Das Wort `extends` und `super` kennst du aus Java.
+- `type ApiErrorKind = 'offline' | 'server' | 'unknown'` ist ein Union-Typ aus der Werkstatt: Nur diese drei Wörter sind erlaubt. Die Komponenten könnten später je nach Art etwas anderes tun.
+- `static from(error: unknown)` übersetzt. Der Parameter ist `unknown`, denn **irgendetwas kann schiefgehen**, nicht nur ein HTTP-Fehler. Mit `error instanceof HttpErrorResponse` prüfst du, ob es einer ist. Wenn ja, schaust du auf den Status.
+- Der Status 0 wird zu `offline`, ein Status ab 500 zu `server`. Alles andere ist `unknown`. Für die Fälle ab 400 gibt es noch keine eigene Meldung. Sie kommen, sobald die Anwendung Daten sendet.
+
+### Aufgabe 2 – Den Fehler weiterreichen
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_2 · Den Fehler weiterreichen</TaskBadge>
+
+Jetzt hängst du an das Observable aus `ShowApi` einen Schritt, der den Fehler abfängt und übersetzt. In `pipe` steht neben `map` dafür **`catchError`**. Es greift nur auf dem Weg `error` ein.
+
+<Task id="t3-ab02-a2-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/show.api.ts" {3-4,14-17}
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { catchError, map, Observable, throwError } from 'rxjs';
+import { ApiError } from './api-error';
+import { Show } from './show';
+import type { ShowDto } from './show-dto';
+
+/** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
+@Injectable({ providedIn: 'root' })
+export class ShowApi {
+  private readonly http = inject(HttpClient);
+
+  getShows(): Observable<Show[]> {
+    return this.http.get<ShowDto[]>('http://localhost:3000/api/shows').pipe(
+      map((dtos) => dtos.map((dto) => Show.fromDto(dto))),
+      catchError((error) => throwError(() => ApiError.from(error))),
+    );
+  }
+}
+```
+
+**Das ist neu:**
+
+- `pipe` nimmt jetzt **zwei Schritte**, durch Komma getrennt. Die Werte gehen der Reihe nach durch sie hindurch: erst `map` (nur bei `next`), dann `catchError` (nur bei `error`).
+- `catchError((error) => …)` bekommt den Fehler und muss ein **neues Observable** zurückgeben. Es ersetzt das alte.
+- `throwError(() => ApiError.from(error))` erzeugt ein Observable, das **sofort mit einem Fehler endet**. So reichst du einen Fehler weiter: In einem `catch` in Java würdest du `throw new …` schreiben.
+- Nach dieser Stelle ist jeder Fehler aus `getShows()` ein `ApiError`. Wer das Observable abonniert, muss `HttpErrorResponse` nicht mehr kennen.
+
+### Aufgabe 3 – Den Fehler im Service festhalten
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_3 · Den Fehler im Service festhalten</TaskBadge>
+
+Der Service abonniert das Observable. Bisher hört er nur auf `next`. Jetzt hört er auch auf `error` und legt den Fehler in ein Signal, das die Hauptansicht lesen kann.
+
+<Task id="t3-ab02-a3-service">**Ergänze** in `show.service.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```ts title="src/app/show.service.ts" {2,13,17,21,27-30}
+import { inject, Injectable, signal } from '@angular/core';
+import type { ApiError } from './api-error';
+import { Show } from './show';
+import { ShowApi } from './show.api';
+
+/** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
+@Injectable({ providedIn: 'root' })
+export class ShowService {
+  private readonly api = inject(ShowApi);
+
+  private readonly writableShows = signal<readonly Show[]>([]);
+  private readonly writableLoading = signal(false);
+  private readonly writableError = signal<ApiError | null>(null);
+
+  readonly shows = this.writableShows.asReadonly();
+  readonly isLoading = this.writableLoading.asReadonly();
+  readonly error = this.writableError.asReadonly();
+
+  load(): void {
+    this.writableLoading.set(true);
+    this.writableError.set(null);
+    this.api.getShows().subscribe({
+      next: (shows) => {
+        this.writableShows.set(shows);
+        this.writableLoading.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableError.set(error);
+        this.writableLoading.set(false);
+      },
+    });
+  }
+}
+```
+
+**Das ist neu:**
+
+- `writableError` hält den Fehler oder `null`, wenn es keinen gibt. Wie bei den Serien ist es `private`, und nach außen gibt es mit `asReadonly()` nur die Lese-Sicht `error`.
+- Am Anfang von `load()` setzt `this.writableError.set(null)` den Fehler zurück. So verschwindet eine alte Meldung, sobald ein neuer Versuch beginnt (A_4, A_5: die Ladeanzeige ist durch `isLoading` schon da).
+- `error: (error: ApiError) => { … }` ist der zweite Weg im `subscribe`. Er läuft, wenn das Observable mit einem Fehler endet. Er legt den Fehler ins Signal und schaltet die Ladeanzeige aus, sonst drehte sich der Spinner endlos wie in AB 01.
+- Dass der Fehler ein `ApiError` ist, schreibst du **hin**: Du weißt es, weil `ShowApi` nur diese Fehler weiterreicht. Der Compiler prüft es nicht.
+
+### Aufgabe 4 – Die Meldung zeigen
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_4 · Meldung und „Erneut versuchen“ zeigen</TaskBadge>
+
+<Task id="t3-ab02-a4-html">**Ergänze** in `main-view.html` die hervorgehobenen Zeilen:</Task>
+
+```html title="src/app/components/main-view/main-view.html" {13-18}
+<div class="container">
+  <h1 class="mt-3">TV-Serien</h1>
+
+  <div class="row mt-3">
+    <div class="col-md-7">
+      @if (service.isLoading()) {
+        <div class="d-flex justify-content-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Lädt …</span>
+          </div>
+        </div>
+      }
+      @if (service.error(); as error) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+          <span>{{ error.message }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="service.load()">Erneut versuchen</button>
+        </div>
+      }
+      <app-show-list [shows]="service.shows()" />
+    </div>
+    <div class="col-md-5"></div>
+  </div>
+</div>
+```
+
+**Das ist neu:**
+
+- `@if (service.error(); as error) { … }` kennst du aus Tutorial 02: Ist der Fehler nicht `null`, steht er im Block unter dem Namen `error`. Die Meldung des `ApiError` kommt mit `error.message` ins Template.
+- `alert alert-danger` ist die rote Meldungsbox von Bootstrap (`alert-warning` wäre gelb, `alert-success` grün). `role="alert"` sagt Screenreadern, dass sie die Meldung sofort vorlesen sollen.
+- `d-flex justify-content-between align-items-center` stellt Text und Knopf nebeneinander: Der Text steht links, der Knopf rechts, beide in einer Höhe.
+- `btn btn-sm btn-outline-danger` macht einen kleinen Knopf mit roter Umrandung.
+- `(click)="service.load()"` startet die Anfrage noch einmal. Dass dabei die Meldung verschwindet und die Ladeanzeige erscheint, hast du im Service eingebaut.
+
+### Aufgabe 5 – Ausprobieren
+
+*Etwa 10 Minuten.*
+
+<Task id="t3-ab02-a5-offline">Beende den Server mit **Strg + C** und lade die Anwendung neu. Du siehst die rote Meldung „Der Server ist nicht erreichbar. Läuft er?“ und den Knopf. Starte den Server wieder mit `npm start` und klicke auf „Erneut versuchen“. Die Liste erscheint, die Meldung ist weg.</Task>
+
+<Task id="t3-ab02-a5-flaky">Beende den Server und starte ihn mit `npm run flaky`. Dann scheitern etwa vier von zehn Anfragen mit dem Status 503. Lade die Seite mehrmals neu und klicke bei einer Meldung auf „Erneut versuchen“. Sage vorher voraus: Welche Meldung erscheint bei einem 503? Starte den Server danach wieder mit `npm start`.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Es erscheint „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“ Der Status 503 liegt ab 500, deshalb wird er zu `server`. Mit etwas Glück klappt der nächste Versuch.
+
+</details>
+
+<Task id="t3-ab02-a5-slow">Beende den Server und starte ihn mit `npm run slow`. Klicke bei einer Meldung auf „Erneut versuchen“, während der Server noch beendet ist. Was siehst du, solange die Anfrage läuft? Starte den Server danach wieder mit `npm start`.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Beim Klick verschwindet die alte Meldung sofort, und die Ladeanzeige erscheint (A_4, A_5). Erst wenn die Anfrage scheitert, erscheint die neue Meldung. Genau so ist `load()` gebaut: erst Fehler zurücksetzen und Ladeanzeige an, dann abonnieren.
+
+</details>
+
+### Aufgabe 6 – Testfälle
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_5 · Testfälle ausführen</TaskBadge>
+
+<Task id="t3-ab02-a6">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
+
+<TestTable
+  storageKey="t3-ab02-tests"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Der Server ist nicht erreichbar',
+      vorbedingung: 'Der Server ist beendet, die Anwendung läuft',
+      schritte: ['http://localhost:4200 im Browser neu laden'],
+      erwartet: <>Eine rote Meldung „Der Server ist nicht erreichbar. Läuft er?“ steht über der Liste. Die Liste ist leer, der Spinner dreht sich nicht.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Der Server meldet einen Fehler',
+      vorbedingung: 'Der Server läuft mit npm run flaky',
+      schritte: ['Die Anwendung so oft neu laden, bis eine Meldung erscheint'],
+      erwartet: <>Eine rote Meldung „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“ steht über der Liste.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Erneut versuchen',
+      vorbedingung: 'TF-01 wurde ausgeführt, der Server ist beendet',
+      schritte: ['Den Server mit npm start starten', 'In der Anwendung auf „Erneut versuchen“ klicken'],
+      erwartet: <>Die vier Serien erscheinen in der Tabelle.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Nach dem Erfolg ist die Meldung weg',
+      vorbedingung: 'TF-03 wurde ausgeführt',
+      schritte: ['Die Seite ansehen'],
+      erwartet: <>Es steht keine Meldung mehr über der Liste, und der Knopf „Erneut versuchen“ ist weg.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Beim erneuten Laden zeigt die Anwendung die Ladeanzeige',
+      vorbedingung: 'Der Server ist beendet, die Meldung steht da',
+      schritte: ['Den Server mit npm run slow starten', 'Auf „Erneut versuchen“ klicken', 'Sofort die Seite ansehen'],
+      erwartet: <>Die Meldung verschwindet, der Spinner dreht sich etwa eineinhalb Sekunden, dann erscheinen die Serien.</>,
+    },
+  ]}
+/>
+
+## Das hast du gelernt
+
+- Eine Anfrage kann auf verschiedene Arten scheitern. Der Status **0** heißt: keine Antwort, ab **500** ein Fehler des Servers. Der `HttpClient` meldet beides über den Weg `error` des Observables, mit einem `HttpErrorResponse`.
+- **`catchError`** in `pipe` fängt einen Fehler ab, **`throwError`** erzeugt ein Observable, das mit einem Fehler endet. So übersetzt `ShowApi` den technischen Fehler in einen **`ApiError`** mit einer verständlichen Meldung.
+- Die Komponenten kennen `HttpErrorResponse` nicht. Die Übersetzung liegt an der Grenze zum Server, in `ShowApi`.
+- Der Service hört bei `subscribe` auf `next` **und** `error`. Den Fehler legt er in ein Signal, das er vor jedem Versuch zurücksetzt.
+- Eine Fehlermeldung braucht drei Dinge: **was** passiert ist, **wie es der Benutzer erkennt** und **was er tun kann** („Erneut versuchen“).
+
+## Selbstkontrolle
+
+1. Was bedeutet der Status 0 bei einem `HttpErrorResponse`?
+2. Was macht `catchError`, und warum gibst du darin `throwError(…)` zurück?
+3. Warum steht die Übersetzung in `ShowApi` und nicht in der Hauptansicht?
+4. Warum setzt `load()` den Fehler als Erstes zurück?
+
+<details>
+<summary>Antworten</summary>
+
+1. Es kam keine Antwort. Der Server läuft nicht, oder die Verbindung ist weg.
+2. `catchError` greift ein, wenn das Observable mit einem Fehler endet, und ersetzt es durch ein neues Observable. Mit `throwError(…)` ist dieses neue Observable wieder ein Fehler, aber mit dem **übersetzten** `ApiError`.
+3. Die Komponenten sollen nichts von HTTP wissen. Steht die Übersetzung an der Grenze, bekommen alle nur den `ApiError`. Ändert sich die Art, wie mit dem Server gesprochen wird, ändert sich nur `ShowApi`.
+4. Sonst bliebe die alte Meldung stehen, während der neue Versuch läuft. Der Benutzer sähe die Meldung und die Ladeanzeige zugleich.
+
+</details>
+
+## Geschafft
+
+Die Liste kommt vom Server, und die Anwendung sagt, wenn das nicht klappt. Im nächsten Arbeitsblatt kommt die zweite Richtung dazu: Du trägst eine neue Serie ein und schickst sie zum Server.

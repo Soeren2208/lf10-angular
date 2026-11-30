@@ -30,7 +30,7 @@ const tutorials = [
     id: 'tutorial-01',
     nummer: '01',
     titel: 'TypeScript-Werkstatt',
-    stichworte: 'Typen · Interfaces · Array-Methoden · Klassen · async/await',
+    stichworte: 'Typen · Interfaces · Array-Methoden · Klassen · Beobachter-Muster',
     beschreibung:
       'TypeScript für Angular: Die Support-Tickets der HiTec GmbH bekommen ' +
       'ein Datenmodell, eine Logik und einen Speicher – geprüft von Tests, ' +
@@ -44,6 +44,16 @@ const tutorials = [
     beschreibung:
       'Der Angular-Einstieg: Aus Personas, Nutzungsanforderungen und einem ' +
       'Wireframe wird ein Board für die Support-Tickets der HiTec GmbH.',
+  },
+  {
+    id: 'tutorial-03',
+    nummer: '03',
+    titel: 'TV-Serien',
+    stichworte: 'HttpClient · Observables · DTO · Fehlerbehandlung · Formulare',
+    beschreibung:
+      'Die Redaktionsliste eines Serienmagazins: Serien kommen von einem ' +
+      'Server, Bild und Beschreibung von TVmaze. Und wenn etwas nicht ' +
+      'klappt, versteht der Benutzer, warum.',
   },
 ];
 

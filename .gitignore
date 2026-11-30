@@ -31,3 +31,8 @@ website/src/data/
 02-angular-einstieg/solution-*/
 02-angular-einstieg/e2e/node_modules/
 02-angular-einstieg/e2e/bilder/
+
+# Tutorial 03: Musterlösungen und Testwerkzeuge werden erzeugt (node build-solution.mjs --stage=ab01)
+03-tv-serien/solution-*/
+03-tv-serien/e2e/node_modules/
+03-tv-serien/e2e/bilder/

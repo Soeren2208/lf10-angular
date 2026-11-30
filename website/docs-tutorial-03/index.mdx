@@ -1,0 +1,110 @@
+---
+title: "Tutorial 03 – TV-Serien"
+sidebar_label: Übersicht
+slug: /
+sidebar_position: 0
+---
+
+# Tutorial 03 – TV-Serien
+
+## Die Situation
+
+Das Online-Magazin **Abspann** schreibt über Fernsehserien. Welche Serien die Redaktion gerade im Blick hat, steht bisher in einer geteilten Textdatei. Das geht schief: Eine Serie steht doppelt drin, ein Titel ist falsch geschrieben, und niemand weiß, ob es die Serie so überhaupt gibt. Künftig führt die Redaktion die Liste in einer Webanwendung, die alle gemeinsam benutzen.
+
+Aus dem Gespräch mit der Chefredaktion:
+
+> „Wir brauchen eine Liste, in die jeder neue Serien einträgt und in der wir Tippfehler sofort korrigieren. Bevor wir einen Artikel einplanen, will ich mit einem Klick Bild und Beschreibung sehen und prüfen, ob es die richtige Serie ist. Und wenn etwas nicht klappt, will ich verstehen, warum.“
+
+**Dein Auftrag:** Baue die Redaktionsliste mit Angular, nach den Anforderungen und dem Wireframe auf dieser Seite.
+
+Die Anwendung arbeitet mit **zwei Schnittstellen**:
+
+- Die **Serienliste** liegt auf einem Server der Redaktion. Dort legst du Serien an, änderst und löschst sie. Diesen Server startest du selbst, du bekommst ihn als kleines Projekt ([lf10-tvshows-api](https://github.com/Soeren2208/lf10-tvshows-api)).
+- **Bild und Beschreibung** kommen aus der öffentlichen Serien-Datenbank [TVmaze](https://www.tvmaze.com/api). Sie gehört nicht dir, du kannst sie nur lesen.
+
+Beide verhalten sich verschieden, und beide können ausfallen. Auch damit geht dieses Tutorial um.
+
+## Die Nutzenden
+
+Die Persona ist für den Unterricht konstruiert.
+
+### Lena Hartmann, Redakteurin
+
+| | |
+|---|---|
+| **Alter** | 31 |
+| **Wohnort** | Bremen |
+| **Ausbildung** | Studium der Medienwissenschaft |
+| **Beruf** | Redakteurin beim Online-Magazin Abspann, seit fünf Jahren |
+| **Arbeitsplatz** | Laptop im Büro und zu Hause, dazu das Smartphone für unterwegs |
+| **Technikaffinität** | Mittel: sicher in Redaktionssystemen und Tabellen, programmiert nicht |
+
+> „Ich will nicht raten müssen, ob ein Titel stimmt. Ich will es sehen.“
+
+**Ziele:** Alle Serien der Redaktion auf einen Blick · neue Serien schnell eintragen · Fehler im Titel sofort beheben · vor einem Artikel prüfen, ob es die Serie so gibt.
+
+**Frustrationen:** In der Textdatei steht dieselbe Serie unter zwei Schreibweisen. Wenn zwei Kolleginnen gleichzeitig dasselbe eintragen, merkt es keine. Wenn etwas nicht klappt, weiß sie nicht, ob sie selbst etwas falsch gemacht hat oder ob es am System liegt.
+
+**Nutzungskontext:** Mehrmals täglich am Laptop, meist zwischen zwei Artikeln und unter Zeitdruck. Mehrere Kolleginnen arbeiten gleichzeitig mit derselben Liste. Das WLAN in der Redaktion fällt manchmal aus.
+
+## Erfordernisse und Nutzungsanforderungen
+
+Das Design-Team hat aus dem Nutzungskontext die folgenden Erfordernisse und Nutzungsanforderungen abgeleitet.
+
+| Erfordernis | Nutzungsanforderungen |
+|---|---|
+| **E1** Die Redakteurin muss alle erfassten Serien überblicken können, um eine Serie schnell wiederzufinden. | **NA 1.1** Der Nutzer muss am System alle gespeicherten Serien mit Nummer und Titel erkennen können.<br />**NA 1.2** Der Nutzer muss am System erkennen können, dass die Liste gerade geladen wird. |
+| **E2** Die Redakteurin muss eine neue Serie erfassen können, um die Liste zu erweitern. | **NA 2.1** Der Nutzer muss am System den Titel einer neuen Serie eingeben können.<br />**NA 2.2** Der Nutzer muss am System erkennen können, dass ein leerer Titel nicht angenommen wird.<br />**NA 2.3** Der Nutzer muss am System erkennen können, dass es einen Titel schon gibt.<br />**NA 2.4** Der Nutzer muss am System erkennen können, welche Nummer die neue Serie bekommen hat. |
+| **E3** Die Redakteurin muss den Titel einer Serie korrigieren können, um Fehler zu beheben. | **NA 3.1** Der Nutzer muss am System den Titel einer Serie direkt in der Liste ändern können.<br />**NA 3.2** Der Nutzer muss am System eine Änderung abbrechen können, ohne dass etwas übernommen wird.<br />**NA 3.3** Der Nutzer muss am System erkennen können, dass der geänderte Titel schon vergeben ist. |
+| **E4** Die Redakteurin muss eine Serie gezielt entfernen können, um die Liste aktuell zu halten, aber nicht versehentlich. | **NA 4.1** Der Nutzer muss am System ein Löschen bestätigen können, bevor die Serie entfernt wird. |
+| **E5** Die Redakteurin muss zu einer Serie Bild und Beschreibung sehen können, um zu prüfen, ob es die richtige Serie ist. | **NA 5.1** Der Nutzer muss am System eine Serie auswählen können, um ihr Bild und ihre Beschreibung zu sehen.<br />**NA 5.2** Der Nutzer muss am System erkennen können, dass die Details gerade geladen werden.<br />**NA 5.3** Der Nutzer muss am System erkennen können, dass es zu einer Serie keine Details gibt. |
+| **E6** Die Redakteurin muss einschätzen können, ob eine Aktion geklappt hat und woran es liegt, wenn nicht, um richtig zu reagieren. | **NA 6.1** Der Nutzer muss am System erkennen können, dass der Server nicht erreichbar ist.<br />**NA 6.2** Der Nutzer muss am System erkennen können, dass der Server einen Fehler gemeldet hat.<br />**NA 6.3** Der Nutzer muss am System erneut versuchen können, was nicht geklappt hat.<br />**NA 6.4** Der Nutzer muss am System erkennen können, warum der Server eine Aktion abgelehnt hat. |
+
+## Der Wireframe
+
+Aus den Nutzungsanforderungen hat das Team eine **Gestaltungslösung** entworfen: eine Ansicht, auf der alles zusammenliegt. Links stehen die Liste und darunter das Formular zum Anlegen, rechts die Details der gewählten Serie. Ändern und Löschen geschehen direkt in der Liste, ohne ein zusätzliches Formular.
+
+![Wireframe der Redaktionsliste: links die Serienliste mit den Knöpfen Ändern und Löschen und das Formular zum Anlegen, rechts die Details mit Bild und Zusammenfassung](/img/tutorial-03/01-redaktionsliste.svg)
+
+Wichtig ist, was **nicht** klappen kann. Der zweite Wireframe zeigt die Zustände, die Lena nicht übersehen soll: Laden, Server nicht erreichbar, Server lehnt ab, Serie bei TVmaze nicht gefunden, Ändern und Löschen mit Bestätigung. Dass sie eine Meldung versteht und weiß, was sie tun kann, ist hier die Anforderung (E6).
+
+![Wireframe der Zustände: Liste lädt, Server nicht erreichbar mit Knopf Erneut versuchen, Server lehnt ab, Serie bei TVmaze nicht gefunden, Titel ändern in der Liste und Löschen mit Bestätigung](/img/tutorial-03/02-wenn-etwas-nicht-klappt.svg)
+
+## Von den Anforderungen zu den Stories
+
+Jede Nutzungsanforderung wird in genau einem Arbeitsblatt umgesetzt. Die Stories sind dort als Karten abgedruckt: auf der Vorderseite die Story, auf der Rückseite die Akzeptanzkriterien.
+
+| Arbeitsblatt | Die Story in einem Satz | Nutzungsanforderungen |
+|---|---|---|
+| [01 Serien anzeigen](01-serien-anzeigen) | Alle Serien der Redaktion in einer Liste sehen | 1.1, 1.2 |
+| [02 Wenn etwas schiefgeht](02-wenn-etwas-schiefgeht) | Verstehen, was los ist, wenn die Liste nicht lädt, und es erneut versuchen | 6.1, 6.2, 6.3 |
+| 03 Serie anlegen | Eine neue Serie eintragen, auch wenn der Server sie ablehnt | 2.1 bis 2.4, 6.4 |
+| 04 Ändern und löschen | Einen Titel in der Liste korrigieren und eine Serie sicher löschen | 3.1 bis 3.3, 4.1 |
+| 05 Details | Zu einer Serie Bild und Beschreibung ansehen | 5.1 bis 5.3 |
+
+:::info Die weiteren Arbeitsblätter folgen
+Die Arbeitsblätter 03 bis 05 erscheinen nach und nach. Sie bauen auf die ersten beiden auf.
+:::
+
+## So arbeitest du
+
+Jedes Arbeitsblatt beginnt mit der **Story** und ihren **Akzeptanzkriterien** `A_1 …`. Daraus hat dein Team im Sprint-Planning **Tasks** `T_1 …` abgeleitet. Bei jeder Aufgabe steht, welchen Task sie erledigt. Am Ende prüfst du mit **Testfällen** `TF-01 …`, ob die Kriterien erfüllt sind. Ein Verb am Anfang jeder Aufgabe sagt dir, was zu tun ist: **Kopiere**, **Tippe ab**, **Ergänze** oder **Schreibe**. Was sie bedeuten, steht in AB 01.
+
+**Definition of Done**, für jede Story gleich:
+
+1. Jedes Kriterium der Story hast du im Browser ausprobiert und abgehakt.
+2. Die zugehörigen Testfälle hast du ausgeführt.
+3. Jemand anderes hat deinen Code angeschaut.
+
+## Was du am Ende kannst
+
+- Daten von einem **Server** holen und senden (**`HttpClient`**) und dabei **Observables** im Service einsetzen (`pipe`, `map`, `catchError`, `subscribe`)
+- Daten von außen als **DTO** entgegennehmen und in eine **Klasse** mit eigenem Verhalten umwandeln
+- **Fehler** erkennen, übersetzen und dem Benutzer verständlich zeigen, mit **Ladezustand** und **„Erneut versuchen“**
+- Eine Ansicht in eine **Container-Komponente** und mehrere **darstellende Komponenten** aufteilen
+- **Formulare** mit **Signal Forms** bauen und prüfen
+- **Bootstrap** als CSS-Framework einsetzen
+
+:::info Vorwissen zum Nachschlagen
+Dieses Tutorial setzt die Tutorials 01 und 02 voraus: TypeScript, Komponenten, Signals, Services. Neu ist hier alles, was mit einem Server zu tun hat.
+:::
