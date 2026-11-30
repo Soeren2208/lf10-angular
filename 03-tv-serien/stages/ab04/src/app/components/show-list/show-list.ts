@@ -1,6 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import type { Show } from '../../show';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [FormField],

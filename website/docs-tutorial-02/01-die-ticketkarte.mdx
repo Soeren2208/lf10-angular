@@ -74,11 +74,12 @@ Das Design-Team hat die Oberfläche im Wireframe in solche Bausteine zerlegt. Mi
 
 ## Aufgaben
 
-:::info Die vier Arten von Aufträgen
+:::info Die fünf Arten von Aufträgen
 Ein Verb am Anfang sagt dir, was du bei einer Aufgabe tun sollst:
 
 | Auftrag | Bedeutung |
 |---|---|
+| **Lege an** | Eine neue Datei entsteht, zum Beispiel mit der Angular-CLI (`npx ng generate …`) oder in WebStorm mit Rechtsklick auf den Ordner und **New**. Danach füllst du die Datei mit **Tippe ab** oder **Ergänze**. |
 | **Kopiere** | Code, den du nicht selbst schreiben musst, zum Beispiel das Design (CSS). Kopieren und einfügen genügt. |
 | **Tippe ab** | Neuer Stoff. Tippe den Code selbst ab, statt ihn zu kopieren. So prägst du dir Schreibweise und Aufbau ein, und WebStorm hilft dir mit Vorschlägen. |
 | **Ergänze** | Die Datei steht fast da. Schreibe nur die **hervorgehobenen** Zeilen (neue und geänderte) und importiere, was fehlt. WebStorm schlägt den Import mit **Alt + Enter** vor. |
@@ -280,7 +281,9 @@ Die Meldung nennt die Lösung gleich mit: Die Komponente muss in `imports` stehe
 
 Die Karte soll ein Ticket zeigen. Dafür braucht sie von außen ein Ticket und einen Text für die Priorität.
 
-<Task id="t2-ab01-a5-labels">**Tippe** die Datei `src/app/ticket-labels.ts` **ab**. Lege sie dafür im Ordner `src/app` neu an:</Task>
+<Task id="t2-ab01-a5-create">**Lege an** in WebStorm die Datei `ticket-labels.ts` im Ordner `src/app`: Rechtsklick auf den Ordner `app`, dann **New → TypeScript File**.</Task>
+
+<Task id="t2-ab01-a5-labels">**Tippe** den folgenden Code in `ticket-labels.ts` **ab**:</Task>
 
 <CodeFile data={stage} file="src/app/ticket-labels.ts" />
 

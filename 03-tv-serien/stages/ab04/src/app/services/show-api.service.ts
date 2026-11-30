@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { ApiError } from './api-error';
-import type { CreateShowDto } from './create-show-dto';
-import { Show } from './show';
-import type { ShowDto } from './show-dto';
-import type { UpdateShowDto } from './update-show-dto';
+import { ApiError } from '../models/api-error';
+import type { CreateShowDto } from '../models/create-show-dto';
+import { Show } from '../models/show';
+import type { ShowDto } from '../models/show-dto';
+import type { UpdateShowDto } from '../models/update-show-dto';
 
 const BASE_URL = 'http://localhost:3000/api/shows';
 
@@ -13,8 +13,8 @@ const BASE_URL = 'http://localhost:3000/api/shows';
 const toApiError = (error: unknown) => throwError(() => ApiError.from(error));
 
 /** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
-@Injectable({ providedIn: 'root' })
-export class ShowApi {
+@Service()
+export class ShowApiService {
   private readonly http = inject(HttpClient);
 
   getShows(): Observable<Show[]> {

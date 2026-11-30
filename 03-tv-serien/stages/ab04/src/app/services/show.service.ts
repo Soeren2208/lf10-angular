@@ -1,12 +1,12 @@
-import { inject, Injectable, signal } from '@angular/core';
-import type { ApiError } from './api-error';
-import { Show } from './show';
-import { ShowApi } from './show.api';
+import { inject, Service, signal } from '@angular/core';
+import type { ApiError } from '../models/api-error';
+import { Show } from '../models/show';
+import { ShowApiService } from './show-api.service';
 
 /** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ShowService {
-  private readonly api = inject(ShowApi);
+  private readonly api = inject(ShowApiService);
 
   private readonly writableShows = signal<readonly Show[]>([]);
   private readonly writableLoading = signal(false);
@@ -14,6 +14,8 @@ export class ShowService {
   private readonly writableSaving = signal(false);
   private readonly writableSaveError = signal<ApiError | null>(null);
   private readonly writableLastCreated = signal<Show | null>(null);
+  private readonly writableChanging = signal(false);
+  private readonly writableChangeError = signal<ApiError | null>(null);
 
   readonly shows = this.writableShows.asReadonly();
   readonly isLoading = this.writableLoading.asReadonly();
@@ -21,6 +23,8 @@ export class ShowService {
   readonly isSaving = this.writableSaving.asReadonly();
   readonly saveError = this.writableSaveError.asReadonly();
   readonly lastCreated = this.writableLastCreated.asReadonly();
+  readonly isChanging = this.writableChanging.asReadonly();
+  readonly changeError = this.writableChangeError.asReadonly();
 
   load(): void {
     this.writableLoading.set(true);
@@ -49,6 +53,36 @@ export class ShowService {
       error: (error: ApiError) => {
         this.writableSaveError.set(error);
         this.writableSaving.set(false);
+      },
+    });
+  }
+
+  rename(id: number, title: string): void {
+    this.writableChanging.set(true);
+    this.writableChangeError.set(null);
+    this.api.updateShow(id, title).subscribe({
+      next: (updated) => {
+        this.writableShows.update((shows) => shows.map((show) => (show.id === updated.id ? updated : show)));
+        this.writableChanging.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableChangeError.set(error);
+        this.writableChanging.set(false);
+      },
+    });
+  }
+
+  remove(id: number): void {
+    this.writableChanging.set(true);
+    this.writableChangeError.set(null);
+    this.api.deleteShow(id).subscribe({
+      next: () => {
+        this.writableShows.update((shows) => shows.filter((show) => show.id !== id));
+        this.writableChanging.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableChangeError.set(error);
+        this.writableChanging.set(false);
       },
     });
   }

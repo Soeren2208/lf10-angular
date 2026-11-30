@@ -89,11 +89,17 @@ Bisher kennst du zwei **HTTP-Methoden**: GET (lesen) und POST (anlegen). Für Ä
 
 <TaskBadge>T_1 · Ändern und Löschen beim Server</TaskBadge>
 
-Du bekommst zwei neue Methoden in `ShowApi`: `updateShow` (PUT) und `deleteShow` (DELETE). Die Adresse der einzelnen Serie baust du aus `BASE_URL` und der Nummer. Für den Körper beim Ändern gibt es wie beim Anlegen ein eigenes DTO.
+Du bekommst zwei neue Methoden in `ShowApiService`: `updateShow` (PUT) und `deleteShow` (DELETE). Die Adresse der einzelnen Serie baust du aus `BASE_URL` und der Nummer. Für den Körper beim Ändern gibt es wie beim Anlegen ein eigenes DTO.
 
-<Task id="t3-ab04-a1-dto">**Tippe** die Datei `src/app/update-show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+<Task id="t3-ab04-a1-generate">**Lege an** mit der Angular-CLI das Interface für den Körper der Anfrage:</Task>
 
-```ts title="src/app/update-show-dto.ts"
+```bash
+npx ng generate interface models/update-show-dto
+```
+
+<Task id="t3-ab04-a1-dto">**Tippe** den folgenden Code in `update-show-dto.ts` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```ts title="src/app/models/update-show-dto.ts"
 /** So schickst du dem Server den neuen Titel einer Serie. */
 export interface UpdateShowDto {
   title: string;
@@ -102,17 +108,17 @@ export interface UpdateShowDto {
 
 Das sieht aus wie `CreateShowDto`, ist aber ein **eigener Typ**: Er beschreibt eine andere Anfrage. Würde das Ändern später ein Feld bekommen, das es beim Anlegen nicht gibt, ändert sich nur dieser Typ.
 
-<Task id="t3-ab04-a1-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+<Task id="t3-ab04-a1-api">**Ergänze** in `show-api.service.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
 
-```ts title="src/app/show.api.ts" {8,12-13,23,31,35-45}
+```ts title="src/app/services/show-api.service.ts" {8,12-13,23,31,35-45}
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { ApiError } from './api-error';
-import type { CreateShowDto } from './create-show-dto';
-import { Show } from './show';
-import type { ShowDto } from './show-dto';
-import type { UpdateShowDto } from './update-show-dto';
+import { ApiError } from '../models/api-error';
+import type { CreateShowDto } from '../models/create-show-dto';
+import { Show } from '../models/show';
+import type { ShowDto } from '../models/show-dto';
+import type { UpdateShowDto } from '../models/update-show-dto';
 
 const BASE_URL = 'http://localhost:3000/api/shows';
 
@@ -120,8 +126,8 @@ const BASE_URL = 'http://localhost:3000/api/shows';
 const toApiError = (error: unknown) => throwError(() => ApiError.from(error));
 
 /** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
-@Injectable({ providedIn: 'root' })
-export class ShowApi {
+@Service()
+export class ShowApiService {
   private readonly http = inject(HttpClient);
 
   getShows(): Observable<Show[]> {
@@ -170,16 +176,16 @@ Der Service bekommt zwei Aufträge: `rename(id, title)` und `remove(id)`. Beide 
 
 <Task id="t3-ab04-a2-service">**Ergänze** in `show.service.ts` die hervorgehobenen Zeilen.</Task>
 
-```ts title="src/app/show.service.ts" {17-18,26-27,60-88}
-import { inject, Injectable, signal } from '@angular/core';
-import type { ApiError } from './api-error';
-import { Show } from './show';
-import { ShowApi } from './show.api';
+```ts title="src/app/services/show.service.ts" {17-18,26-27,60-88}
+import { inject, Service, signal } from '@angular/core';
+import type { ApiError } from '../models/api-error';
+import { Show } from '../models/show';
+import { ShowApiService } from './show-api.service';
 
 /** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ShowService {
-  private readonly api = inject(ShowApi);
+  private readonly api = inject(ShowApiService);
 
   private readonly writableShows = signal<readonly Show[]>([]);
   private readonly writableLoading = signal(false);
@@ -285,7 +291,7 @@ Für das Ändern gilt: Es gibt immer nur **ein** Formular, weil immer nur **eine
 ```ts title="src/app/components/show-list/show-list.ts" {1-2,6,13-43}
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import type { Show } from '../../show';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [FormField],
@@ -415,7 +421,7 @@ Eine gelöschte Serie ist weg. Deshalb löscht ein Klick auf „Löschen“ **ni
 ```ts title="src/app/components/show-list/show-list.ts" {15,18,32,48-59}
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import type { Show } from '../../show';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [FormField],

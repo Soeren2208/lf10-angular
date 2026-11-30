@@ -37,6 +37,12 @@ export const cliComponent = (className, selector, file) =>
     `export class ${className} {}`,
   ].join('\n');
 
+// So legt die Angular-CLI (Version 22) einen Service, eine Klasse und ein Interface an.
+export const cliService = (className) =>
+  ["import { Service } from '@angular/core';", '', '@Service()', `export class ${className} {}`].join('\n');
+export const cliClass = (className) => `export class ${className} {}`;
+export const cliInterface = (name) => `export interface ${name} {}`;
+
 /** Zeilen (1-basiert), die gegenüber dem vorigen Stand neu oder geändert sind (längste gemeinsame Teilfolge). */
 export function changedLines(before, after) {
   const a = normalize(before).split('\n');
@@ -91,7 +97,12 @@ export function blocksOf(mdx) {
  * Prüft die Erwartungen: [Titel, Nummer des Blocks mit diesem Titel, erwarteter Text,
  * vorheriger Stand (null = keine Hervorhebung erwartet), Beschreibung].
  */
-export function checkBlocks(blocks, expectations) {
+export function checkBlocks(blocks, expectations, mdxName) {
+  // Mit --fix werden die Blöcke im Arbeitsblatt auf den erwarteten Text und die erwartete Hervorhebung gesetzt.
+  if (process.argv.includes('--fix') && mdxName) {
+    fixMdx(mdxName, expectations);
+    blocks = blocksOf(readMdx(mdxName));
+  }
   for (const [title, index, expected, previous, description] of expectations) {
     const block = blocks.filter((candidate) => candidate.title === title)[index];
     if (!block) {
@@ -109,6 +120,25 @@ export function checkBlocks(blocks, expectations) {
       problems.push(`${description}: Dieser Block soll keine Hervorhebung haben.`);
     }
   }
+}
+
+/** Schreibt die erwarteten Blöcke (Text und Hervorhebung) ins Arbeitsblatt. Die Titel der Blöcke müssen schon stimmen. */
+function fixMdx(mdxName, expectations) {
+  const file = `${root}website/docs-tutorial-03/${mdxName}`;
+  const original = fs.readFileSync(file, 'utf8');
+  const crlf = original.includes('\r\n');
+  let text = original.replace(/\r\n/g, '\n');
+  const matches = [...text.matchAll(/```(\w+) title="([^"]+)"([^\n]*)\n([\s\S]*?)```/g)];
+  const edits = [];
+  for (const [title, index, expected, previous] of expectations) {
+    const match = matches.filter((candidate) => candidate[2] === title)[index];
+    if (!match) continue;
+    const meta = previous !== null ? toRanges(changedLines(previous, expected), expected) : '';
+    const header = '```' + match[1] + ' title="' + title + '"' + (meta ? ` {${meta}}` : '');
+    edits.push({ start: match.index, end: match.index + match[0].length, text: header + '\n' + normalize(expected) + '\n```' });
+  }
+  for (const edit of edits.sort((a, b) => b.start - a.start)) text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
+  fs.writeFileSync(file, crlf ? text.replace(/\n/g, '\r\n') : text);
 }
 
 export function finish(okMessage) {

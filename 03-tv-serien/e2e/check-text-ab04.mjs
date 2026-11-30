@@ -14,9 +14,9 @@ const list = 'app/components/show-list/show-list';
 
 checkBlocks(blocks, [
   // [Titel, Nummer des Blocks, erwarteter Text, vorheriger Stand (null = keine Hervorhebung), Beschreibung]
-  ['src/app/update-show-dto.ts', 0, now('app/update-show-dto.ts'), null, 'update-show-dto.ts (Aufgabe 1)'],
-  ['src/app/show.api.ts', 0, now('app/show.api.ts'), before('app/show.api.ts'), 'show.api.ts (Aufgabe 1, Ergänze)'],
-  ['src/app/show.service.ts', 0, now('app/show.service.ts'), before('app/show.service.ts'), 'show.service.ts (Aufgabe 2, Ergänze)'],
+  ['src/app/models/update-show-dto.ts', 0, now('app/models/update-show-dto.ts'), null, 'update-show-dto.ts (Aufgabe 1)'],
+  ['src/app/services/show-api.service.ts', 0, now('app/services/show-api.service.ts'), before('app/services/show-api.service.ts'), 'show-api.service.ts (Aufgabe 1, Ergänze)'],
+  ['src/app/services/show.service.ts', 0, now('app/services/show.service.ts'), before('app/services/show.service.ts'), 'show.service.ts (Aufgabe 2, Ergänze)'],
   ['src/app/components/show-list/show-list.ts', 0, middle(`${list}.ts`), before(`${list}.ts`), 'show-list.ts (Aufgabe 3, Ergänze)'],
   ['src/app/components/show-list/show-list.html', 0, middle(`${list}.html`), before(`${list}.html`), 'show-list.html (Aufgabe 3, Ergänze)'],
   ['src/app/components/show-list/show-list.ts', 1, now(`${list}.ts`), middle(`${list}.ts`), 'show-list.ts (Aufgabe 4, Ergänze)'],
@@ -28,6 +28,6 @@ checkBlocks(blocks, [
     before('app/components/main-view/main-view.html'),
     'main-view.html (Aufgabe 5, Ergänze)',
   ],
-]);
+], '04-aendern-und-loeschen.mdx');
 
 finish('Alle vollständigen Dateien im Arbeitsblatt stimmen mit den geprüften Zuständen von AB 04 überein.');

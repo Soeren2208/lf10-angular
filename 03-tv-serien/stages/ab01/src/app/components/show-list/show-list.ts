@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import type { Show } from '../../show';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [],

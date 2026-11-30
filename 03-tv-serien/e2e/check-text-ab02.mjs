@@ -10,9 +10,9 @@ const blocks = blocksOf(readMdx('02-wenn-etwas-schiefgeht.mdx'));
 
 checkBlocks(blocks, [
   // [Titel, Nummer des Blocks, erwarteter Text, vorheriger Stand (null = keine Hervorhebung), Beschreibung]
-  ['src/app/api-error.ts', 0, now('app/api-error.ts'), null, 'api-error.ts (Aufgabe 1)'],
-  ['src/app/show.api.ts', 0, now('app/show.api.ts'), before('app/show.api.ts'), 'show.api.ts (Aufgabe 2, Ergänze)'],
-  ['src/app/show.service.ts', 0, now('app/show.service.ts'), before('app/show.service.ts'), 'show.service.ts (Aufgabe 3, Ergänze)'],
+  ['src/app/models/api-error.ts', 0, now('app/models/api-error.ts'), null, 'api-error.ts (Aufgabe 1)'],
+  ['src/app/services/show-api.service.ts', 0, now('app/services/show-api.service.ts'), before('app/services/show-api.service.ts'), 'show-api.service.ts (Aufgabe 2, Ergänze)'],
+  ['src/app/services/show.service.ts', 0, now('app/services/show.service.ts'), before('app/services/show.service.ts'), 'show.service.ts (Aufgabe 3, Ergänze)'],
   [
     'src/app/components/main-view/main-view.html',
     0,
@@ -20,6 +20,6 @@ checkBlocks(blocks, [
     before('app/components/main-view/main-view.html'),
     'main-view.html (Aufgabe 4, Ergänze)',
   ],
-]);
+], '02-wenn-etwas-schiefgeht.mdx');
 
 finish('Alle vollständigen Dateien im Arbeitsblatt stimmen mit den geprüften Zuständen von AB 02 überein.');

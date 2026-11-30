@@ -62,7 +62,7 @@ Die Statuscodes kennst du aus Lernfeld 8. **Neu** ist der Status 0: Er heißt ni
 
 Wer einen Fehler meldet, ist ein Observable. Du erinnerst dich an die drei Wege: `next`, `error`, `complete`. Der `HttpClient` benutzt den Weg `error` mit einem **`HttpErrorResponse`**: Dieses Objekt enthält unter anderem den Status.
 
-Der `HttpErrorResponse` ist aber ein Begriff aus der Welt von HTTP. Die Komponenten sollen davon nichts wissen und nur eine verständliche Meldung bekommen. Deshalb übersetzt `ShowApi` ihn **gleich an der Quelle** in einen eigenen Fehler, den `ApiError`.
+Der `HttpErrorResponse` ist aber ein Begriff aus der Welt von HTTP. Die Komponenten sollen davon nichts wissen und nur eine verständliche Meldung bekommen. Deshalb übersetzt `ShowApiService` ihn **gleich an der Quelle** in einen eigenen Fehler, den `ApiError`.
 
 ## Aufgaben
 
@@ -74,9 +74,15 @@ Der `HttpErrorResponse` ist aber ein Begriff aus der Welt von HTTP. Die Komponen
 
 Ein `ApiError` ist ein **Fehler**, der mehr kann als ein gewöhnlicher: Er sagt, **welche Art** von Fehler es war, und trägt eine Meldung, die man dem Benutzer zeigen darf.
 
-<Task id="t3-ab02-a1-error">**Tippe** die Datei `src/app/api-error.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+<Task id="t3-ab02-a1-generate">**Lege an** mit der Angular-CLI die Klasse für den Fehler im Ordner `models`:</Task>
 
-```ts title="src/app/api-error.ts"
+```bash
+npx ng generate class models/api-error --skip-tests
+```
+
+<Task id="t3-ab02-a1-error">**Tippe** den folgenden Code in `api-error.ts` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```ts title="src/app/models/api-error.ts"
 import { HttpErrorResponse } from '@angular/common/http';
 
 /** Was schiefgegangen ist, in der Sprache der Anwendung. */
@@ -119,23 +125,23 @@ export class ApiError extends Error {
 
 <TaskBadge>T_2 · Den Fehler weiterreichen</TaskBadge>
 
-Jetzt hängst du an das Observable aus `ShowApi` einen Schritt, der den Fehler abfängt und übersetzt. In `pipe` steht neben `map` dafür **`catchError`**. Im Bild aus AB 01 hast du `map` als Station im Strom gesehen. Der Fehler läuft auf einem **eigenen Weg** durch denselben Strom: `map` lässt ihn vorbei, `catchError` ist die Station für ihn. Sie greift nur auf dem Weg `error` ein, die Werte lässt sie unberührt.
+Jetzt hängst du an das Observable aus `ShowApiService` einen Schritt, der den Fehler abfängt und übersetzt. In `pipe` steht neben `map` dafür **`catchError`**. Im Bild aus AB 01 hast du `map` als Station im Strom gesehen. Der Fehler läuft auf einem **eigenen Weg** durch denselben Strom: `map` lässt ihn vorbei, `catchError` ist die Station für ihn. Sie greift nur auf dem Weg `error` ein, die Werte lässt sie unberührt.
 
 ![Zwei Wege: Werte laufen durch map zu subscribe, ein Fehler läuft an map vorbei durch catchError, das ihn in einen ApiError übersetzt](/img/tutorial-03/05-observable-catcherror.svg)
 
-<Task id="t3-ab02-a2-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+<Task id="t3-ab02-a2-api">**Ergänze** in `show-api.service.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/show.api.ts" {3-4,14-17}
+```ts title="src/app/services/show-api.service.ts" {3-4,14-17}
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { ApiError } from './api-error';
-import { Show } from './show';
-import type { ShowDto } from './show-dto';
+import { ApiError } from '../models/api-error';
+import { Show } from '../models/show';
+import type { ShowDto } from '../models/show-dto';
 
 /** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
-@Injectable({ providedIn: 'root' })
-export class ShowApi {
+@Service()
+export class ShowApiService {
   private readonly http = inject(HttpClient);
 
   getShows(): Observable<Show[]> {
@@ -164,16 +170,16 @@ Der Service abonniert das Observable. Bisher hört er nur auf `next`. Jetzt hör
 
 <Task id="t3-ab02-a3-service">**Ergänze** in `show.service.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
 
-```ts title="src/app/show.service.ts" {2,13,17,21,27-30}
-import { inject, Injectable, signal } from '@angular/core';
-import type { ApiError } from './api-error';
-import { Show } from './show';
-import { ShowApi } from './show.api';
+```ts title="src/app/services/show.service.ts" {2,13,17,21,27-30}
+import { inject, Service, signal } from '@angular/core';
+import type { ApiError } from '../models/api-error';
+import { Show } from '../models/show';
+import { ShowApiService } from './show-api.service';
 
 /** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ShowService {
-  private readonly api = inject(ShowApi);
+  private readonly api = inject(ShowApiService);
 
   private readonly writableShows = signal<readonly Show[]>([]);
   private readonly writableLoading = signal(false);
@@ -205,7 +211,7 @@ export class ShowService {
 - `writableError` hält den Fehler oder `null`, wenn es keinen gibt. Wie bei den Serien ist es `private`, und nach außen gibt es mit `asReadonly()` nur die Lese-Sicht `error`.
 - Am Anfang von `load()` setzt `this.writableError.set(null)` den Fehler zurück. So verschwindet eine alte Meldung, sobald ein neuer Versuch beginnt (A_4, A_5: die Ladeanzeige ist durch `isLoading` schon da).
 - `error: (error: ApiError) => { … }` ist der zweite Weg im `subscribe`. Er läuft, wenn das Observable mit einem Fehler endet. Er legt den Fehler ins Signal und schaltet die Ladeanzeige aus, sonst drehte sich der Spinner endlos wie in AB 01.
-- Dass der Fehler ein `ApiError` ist, schreibst du **hin**: Du weißt es, weil `ShowApi` nur diese Fehler weiterreicht. Der Compiler prüft es nicht.
+- Dass der Fehler ein `ApiError` ist, schreibst du **hin**: Du weißt es, weil `ShowApiService` nur diese Fehler weiterreicht. Der Compiler prüft es nicht.
 
 ### Aufgabe 4 – Die Meldung zeigen
 
@@ -325,8 +331,8 @@ Beim Klick verschwindet die alte Meldung sofort, und die Ladeanzeige erscheint (
 ## Das hast du gelernt
 
 - Eine Anfrage kann auf verschiedene Arten scheitern. Der Status **0** heißt: keine Antwort, ab **500** ein Fehler des Servers. Der `HttpClient` meldet beides über den Weg `error` des Observables, mit einem `HttpErrorResponse`.
-- **`catchError`** in `pipe` fängt einen Fehler ab, **`throwError`** erzeugt ein Observable, das mit einem Fehler endet. So übersetzt `ShowApi` den technischen Fehler in einen **`ApiError`** mit einer verständlichen Meldung.
-- Die Komponenten kennen `HttpErrorResponse` nicht. Die Übersetzung liegt an der Grenze zum Server, in `ShowApi`.
+- **`catchError`** in `pipe` fängt einen Fehler ab, **`throwError`** erzeugt ein Observable, das mit einem Fehler endet. So übersetzt `ShowApiService` den technischen Fehler in einen **`ApiError`** mit einer verständlichen Meldung.
+- Die Komponenten kennen `HttpErrorResponse` nicht. Die Übersetzung liegt an der Grenze zum Server, in `ShowApiService`.
 - Der Service hört bei `subscribe` auf `next` **und** `error`. Den Fehler legt er in ein Signal, das er vor jedem Versuch zurücksetzt.
 - Eine Fehlermeldung braucht drei Dinge: **was** passiert ist, **wie es der Benutzer erkennt** und **was er tun kann** („Erneut versuchen“).
 
@@ -334,7 +340,7 @@ Beim Klick verschwindet die alte Meldung sofort, und die Ladeanzeige erscheint (
 
 1. Was bedeutet der Status 0 bei einem `HttpErrorResponse`?
 2. Was macht `catchError`, und warum gibst du darin `throwError(…)` zurück?
-3. Warum steht die Übersetzung in `ShowApi` und nicht in der Hauptansicht?
+3. Warum steht die Übersetzung in `ShowApiService` und nicht in der Hauptansicht?
 4. Warum setzt `load()` den Fehler als Erstes zurück?
 
 <details>
@@ -342,7 +348,7 @@ Beim Klick verschwindet die alte Meldung sofort, und die Ladeanzeige erscheint (
 
 1. Es kam keine Antwort. Der Server läuft nicht, oder die Verbindung ist weg.
 2. `catchError` greift ein, wenn das Observable mit einem Fehler endet, und ersetzt es durch ein neues Observable. Mit `throwError(…)` ist dieses neue Observable wieder ein Fehler, aber mit dem **übersetzten** `ApiError`.
-3. Die Komponenten sollen nichts von HTTP wissen. Steht die Übersetzung an der Grenze, bekommen alle nur den `ApiError`. Ändert sich die Art, wie mit dem Server gesprochen wird, ändert sich nur `ShowApi`.
+3. Die Komponenten sollen nichts von HTTP wissen. Steht die Übersetzung an der Grenze, bekommen alle nur den `ApiError`. Ändert sich die Art, wie mit dem Server gesprochen wird, ändert sich nur `ShowApiService`.
 4. Sonst bliebe die alte Meldung stehen, während der neue Versuch läuft. Der Benutzer sähe die Meldung und die Ladeanzeige zugleich.
 
 </details>

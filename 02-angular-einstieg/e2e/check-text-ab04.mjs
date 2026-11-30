@@ -82,6 +82,9 @@ const elseAt = detailHtmlFacts.indexOf('} @else {');
 if (elseAt < 0) problems.push('Ableitung nicht möglich: @else im Endstand der Ticket-Ansicht nicht gefunden.');
 detailHtmlFacts = detailHtmlFacts.slice(0, elseAt) + '}\n';
 
+// So legt die Angular-CLI einen Service an (Aufgabe 4):
+const cliTicketService = ["import { Service } from '@angular/core';", '', '@Service()', 'export class TicketService {}'].join('\n');
+
 // So legt die Angular-CLI die Komponente an (Aufgabe 1):
 const cliDetailTs = [
   "import { Component } from '@angular/core';",
@@ -117,7 +120,7 @@ const expectations = [
   ['src/app/ticket-detail/ticket-detail.html', 0, detailHtmlFacts, null, 'ticket-detail.html nach Aufgabe 2'],
   ['src/app/ticket-card/ticket-card.ts', 0, final('ticket-card/ticket-card.ts'), stageAb03('ticket-card/ticket-card.ts'), 'ticket-card.ts (Aufgabe 3)'],
   ['src/app/ticket-card/ticket-card.html', 0, final('ticket-card/ticket-card.html'), stageAb03('ticket-card/ticket-card.html'), 'ticket-card.html (Aufgabe 3)'],
-  ['src/app/ticket.service.ts', 0, final('ticket.service.ts'), null, 'ticket.service.ts (Aufgabe 4)'],
+  ['src/app/ticket.service.ts', 0, final('ticket.service.ts'), cliTicketService, 'ticket.service.ts (Aufgabe 4)'],
   ['src/app/ticket-board/ticket-board.ts', 0, boardTsFinal, stageAb03('ticket-board/ticket-board.ts'), 'ticket-board.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 1, detailTsService, detailTsOwn, 'ticket-detail.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 2, detailTsFinal, detailTsService, 'ticket-detail.ts nach Aufgabe 5'],

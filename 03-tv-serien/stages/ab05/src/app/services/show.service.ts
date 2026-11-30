@@ -1,12 +1,12 @@
-import { inject, Injectable, signal } from '@angular/core';
-import type { ApiError } from './api-error';
-import { Show } from './show';
-import { ShowApi } from './show.api';
+import { inject, Service, signal } from '@angular/core';
+import type { ApiError } from '../models/api-error';
+import { Show } from '../models/show';
+import { ShowApiService } from './show-api.service';
 
 /** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ShowService {
-  private readonly api = inject(ShowApi);
+  private readonly api = inject(ShowApiService);
 
   private readonly writableShows = signal<readonly Show[]>([]);
   private readonly writableLoading = signal(false);

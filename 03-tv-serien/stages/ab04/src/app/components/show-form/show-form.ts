@@ -1,7 +1,7 @@
 import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
-import type { ApiError } from '../../api-error';
-import type { Show } from '../../show';
+import type { ApiError } from '../../models/api-error';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [FormField, FormRoot],

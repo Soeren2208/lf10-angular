@@ -122,9 +122,16 @@ Zu `xyzxyz` antwortet TVmaze mit Status **404**: Es gibt nichts dazu. Zu `frends
 
 Du kennst das Muster aus AB 01 (nachzulesen im Infoblatt [DTO und Modell](/infoblaetter/dto-und-modell)): Das **DTO** beschreibt, wie die Daten über die Leitung kommen, die **Klasse** ist, was die Anwendung daraus macht. Hier ist es genauso. Das DTO von TVmaze enthält nur die vier Felder, die du brauchst.
 
-<Task id="t3-ab05-a2-dto">**Tippe** die Datei `src/app/tvmaze-show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+<Task id="t3-ab05-a2-generate">**Lege an** mit der Angular-CLI das Interface für das Datenformat von TVmaze und die Klasse für die Details:</Task>
 
-```ts title="src/app/tvmaze-show-dto.ts"
+```bash
+npx ng generate interface models/tvmaze-show-dto
+npx ng generate class models/show-details --skip-tests
+```
+
+<Task id="t3-ab05-a2-dto">**Tippe** den folgenden Code in `tvmaze-show-dto.ts` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```ts title="src/app/models/tvmaze-show-dto.ts"
 /** Was TVmaze zu einer Serie liefert, soweit wir es brauchen. TVmaze schickt noch viel mehr. */
 export interface TvmazeShowDto {
   name: string;
@@ -139,9 +146,9 @@ export interface TvmazeShowDto {
 - `string | null` heißt: **entweder ein Text oder `null`**. Das ist ein **Union-Typ**. TVmaze liefert bei Bild und Beschreibung manchmal nichts, und TypeScript zwingt dich, diesen Fall zu bedenken, bevor du den Text benutzt.
 - `{ medium: string; original: string } | null` ist ein Typ **ohne eigenen Namen**: ein Objekt mit zwei Textfeldern, oder `null`. Du schreibst ihn direkt hin, weil du ihn nur hier brauchst.
 
-<Task id="t3-ab05-a2-class">**Tippe** die Datei `src/app/show-details.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+<Task id="t3-ab05-a2-class">**Tippe** den folgenden Code in `show-details.ts` **ab** und ersetze dabei den gesamten Inhalt:</Task>
 
-```ts title="src/app/show-details.ts"
+```ts title="src/app/models/show-details.ts"
 import type { TvmazeShowDto } from './tvmaze-show-dto';
 
 /** Bild und Beschreibung einer Serie, wie die Anwendung sie zeigt. */
@@ -184,16 +191,22 @@ In `ShowService.load()` hast du alles **von Hand** gebaut: ein Signal für „l�
 | `load()` selbst aufrufen | lädt neu, **sobald sich ein Signal ändert**, das sie liest |
 | alte Anfrage abbrechen: selbst bauen | bricht die alte Anfrage **von selbst** ab |
 
-<Task id="t3-ab05-a3-service">**Tippe** die Datei `src/app/tvmaze.service.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+<Task id="t3-ab05-a3-generate">**Lege an** mit der Angular-CLI einen Service mit dem Namen `tvmaze`:</Task>
 
-```ts title="src/app/tvmaze.service.ts"
+```bash
+npx ng generate service services/tvmaze --type=service --skip-tests
+```
+
+<Task id="t3-ab05-a3-service">**Ergänze** in `tvmaze.service.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/services/tvmaze.service.ts" {1-32,34-55}
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
-import { ApiError } from './api-error';
-import { ShowDetails } from './show-details';
-import type { TvmazeShowDto } from './tvmaze-show-dto';
+import { ApiError } from '../models/api-error';
+import { ShowDetails } from '../models/show-details';
+import type { TvmazeShowDto } from '../models/tvmaze-show-dto';
 
 const SEARCH_URL = 'https://api.tvmaze.com/singlesearch/shows';
 
@@ -219,7 +232,7 @@ const toDetailsError = (error: unknown): Observable<ShowDetails | null> => {
 };
 
 /** Holt Bild und Beschreibung einer Serie aus der öffentlichen Datenbank TVmaze. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class TvmazeService {
   private readonly http = inject(HttpClient);
 
@@ -247,7 +260,7 @@ export class TvmazeService {
 **Das Laden (`find`):**
 
 - `this.http.get<TvmazeShowDto>(SEARCH_URL, { params: { q: title } })` schickt die Anfrage. Der zweite Parameter hängt `?q=…` an die Adresse **und kodiert den Titel richtig**. Ein Titel wie „Tom & Jerry“ enthält ein `&`, das in einer Adresse etwas anderes bedeutet. Mit `params` passiert das richtig, du musst nichts selbst zusammenkleben.
-- `map((dto) => ShowDetails.fromDto(dto))` macht aus der Antwort die Details, genau wie in `ShowApi`.
+- `map((dto) => ShowDetails.fromDto(dto))` macht aus der Antwort die Details, genau wie in `ShowApiService`.
 
 **„Nicht gefunden“ ist kein Fehler (`toDetailsError`):**
 
@@ -285,8 +298,8 @@ npx ng generate component components/show-detail --skip-tests
 
 ```ts title="src/app/components/show-detail/show-detail.ts" {1-3,11-17}
 import { Component, input, output } from '@angular/core';
-import type { Show } from '../../show';
-import type { ShowDetails } from '../../show-details';
+import type { Show } from '../../models/show';
+import type { ShowDetails } from '../../models/show-details';
 
 @Component({
   imports: [],
@@ -380,7 +393,7 @@ Die Liste soll **melden**, welche Serie Lena gewählt hat, und **zeigen**, welch
 ```ts title="src/app/components/show-list/show-list.ts" {13,15}
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import type { Show } from '../../show';
+import type { Show } from '../../models/show';
 
 @Component({
   imports: [FormField],
@@ -523,9 +536,9 @@ Die Hauptansicht ist der **Container**: Sie merkt sich die Auswahl, besitzt die 
 
 ```ts title="src/app/components/main-view/main-view.ts" {1-2,4-5,10,17-21,27-29}
 import { Component, computed, inject, signal } from '@angular/core';
-import type { Show } from '../../show';
-import { ShowService } from '../../show.service';
-import { TvmazeService } from '../../tvmaze.service';
+import type { Show } from '../../models/show';
+import { ShowService } from '../../services/show.service';
+import { TvmazeService } from '../../services/tvmaze.service';
 import { ShowDetail } from '../show-detail/show-detail';
 import { ShowForm } from '../show-form/show-form';
 import { ShowList } from '../show-list/show-list';

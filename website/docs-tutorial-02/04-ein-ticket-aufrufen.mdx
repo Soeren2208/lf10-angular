@@ -343,22 +343,30 @@ Die Detailansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in
 
 Zwei Ansichten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Ansichten gehören. In Aufgabe 3 hast du gesehen, was sonst passiert: Das Board hat seine Liste, die Detailansicht liest ihre eigene, und beide kennen verschiedene Stände. Es gibt zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**. Diese Stelle ist eine eigene Klasse, die beide Ansichten benutzen: ein **Service**.
 
-- Ein Service ist eine Klasse mit `@Injectable({ providedIn: 'root' })`. Angular legt von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
+- Ein Service ist eine Klasse mit `@Service()`. Angular legt von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
 - Eine Komponente holt sich diese Instanz mit `inject(TicketService)`.
-- Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es `@Injectable` und `inject()`, gemeint ist dasselbe.
+- Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es ebenfalls `@Service()`, und die Instanz holst du mit `inject()`. Gemeint ist dasselbe. In älteren Projekten und vielen Beispielen im Netz steht dafür `@Injectable({ providedIn: 'root' })`, das ist die frühere Schreibweise.
 - Hält der Service die Tickets in einem Signal, erneuern sich alle Ansichten, die es lesen, wenn sich etwas ändert.
 - Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Ansicht am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
 
-<Task id="t2-ab04-a4-service">**Tippe** die Datei `src/app/ticket.service.ts` **ab**. Lege sie dafür im Ordner `src/app` neu an:</Task>
+<Task id="t2-ab04-a4-generate">**Lege an** mit der Angular-CLI einen Service mit dem Namen `ticket`:</Task>
 
-```ts title="src/app/ticket.service.ts"
-import { Injectable, signal } from '@angular/core';
+```bash
+npx ng generate service ticket --type=service --skip-tests
+```
+
+Die CLI hängt `Service` an den Namen: Die Datei heißt `ticket.service.ts`, die Klasse `TicketService`.
+
+<Task id="t2-ab04-a4-service">**Ergänze** in `ticket.service.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/ticket.service.ts" {1-6,8-22}
+import { Service, signal } from '@angular/core';
 import { sampleTickets } from './sample-data';
 import type { Status, Ticket } from './ticket';
 import { findTicket, withStatus } from './ticket-list';
 
 /** Hält die Tickets für alle Ansichten. Wer sie ändert, ändert sie überall. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class TicketService {
   private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
 

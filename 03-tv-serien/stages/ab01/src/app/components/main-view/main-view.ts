@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ShowService } from '../../show.service';
+import { ShowService } from '../../services/show.service';
 import { ShowList } from '../show-list/show-list';
 
 @Component({

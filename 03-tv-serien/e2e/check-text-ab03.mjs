@@ -10,11 +10,11 @@ const blocks = blocksOf(readMdx('03-serie-anlegen.mdx'));
 
 checkBlocks(blocks, [
   // [Titel, Nummer des Blocks, erwarteter Text, vorheriger Stand (null = keine Hervorhebung), Beschreibung]
-  ['src/app/show.ts', 0, now('app/show.ts'), before('app/show.ts'), 'show.ts (Aufgabe 1, Ergänze)'],
-  ['src/app/create-show-dto.ts', 0, now('app/create-show-dto.ts'), null, 'create-show-dto.ts (Aufgabe 2)'],
-  ['src/app/show.api.ts', 0, now('app/show.api.ts'), before('app/show.api.ts'), 'show.api.ts (Aufgabe 2, Ergänze)'],
-  ['src/app/api-error.ts', 0, now('app/api-error.ts'), before('app/api-error.ts'), 'api-error.ts (Aufgabe 3, Ergänze)'],
-  ['src/app/show.service.ts', 0, now('app/show.service.ts'), before('app/show.service.ts'), 'show.service.ts (Aufgabe 4, Ergänze)'],
+  ['src/app/models/show.ts', 0, now('app/models/show.ts'), before('app/models/show.ts'), 'show.ts (Aufgabe 1, Ergänze)'],
+  ['src/app/models/create-show-dto.ts', 0, now('app/models/create-show-dto.ts'), null, 'create-show-dto.ts (Aufgabe 2)'],
+  ['src/app/services/show-api.service.ts', 0, now('app/services/show-api.service.ts'), before('app/services/show-api.service.ts'), 'show-api.service.ts (Aufgabe 2, Ergänze)'],
+  ['src/app/models/api-error.ts', 0, now('app/models/api-error.ts'), before('app/models/api-error.ts'), 'api-error.ts (Aufgabe 3, Ergänze)'],
+  ['src/app/services/show.service.ts', 0, now('app/services/show.service.ts'), before('app/services/show.service.ts'), 'show.service.ts (Aufgabe 4, Ergänze)'],
   [
     'src/app/components/show-form/show-form.ts',
     0,
@@ -37,6 +37,6 @@ checkBlocks(blocks, [
     before('app/components/main-view/main-view.html'),
     'main-view.html (Aufgabe 6, Ergänze)',
   ],
-]);
+], '03-serie-anlegen.mdx');
 
 finish('Alle vollständigen Dateien im Arbeitsblatt stimmen mit den geprüften Zuständen von AB 03 überein.');

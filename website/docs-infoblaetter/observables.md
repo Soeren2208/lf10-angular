@@ -109,7 +109,7 @@ Beides sind Mittel für Werte, die sich über die Zeit ändern, aber sie haben u
 | Wofür? | Zustand, den die Oberfläche anzeigt | Vorgänge: Anfragen, Eingaben, Zeitgeber |
 | Startet von selbst? | ja | erst mit `subscribe` |
 
-Im TV-Serien-Tutorial arbeiten beide zusammen: **Observables** holen die Daten vom Server. Der Service legt das Ergebnis in ein **Signal**. Die Komponenten lesen nur das Signal. So bleiben die Observables in `ShowApi` und `ShowService`.
+Im TV-Serien-Tutorial arbeiten beide zusammen: **Observables** holen die Daten vom Server. Der Service legt das Ergebnis in ein **Signal**. Die Komponenten lesen nur das Signal. So bleiben die Observables in `ShowApiService` und `ShowService`.
 
 ## 7. Die häufigsten Fehler
 

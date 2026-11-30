@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { Show } from './show';
-import type { ShowDto } from './show-dto';
+import { Show } from '../models/show';
+import type { ShowDto } from '../models/show-dto';
 
 /** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
-@Injectable({ providedIn: 'root' })
-export class ShowApi {
+@Service()
+export class ShowApiService {
   private readonly http = inject(HttpClient);
 
   getShows(): Observable<Show[]> {

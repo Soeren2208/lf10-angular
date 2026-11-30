@@ -1,10 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 import { sampleTickets } from './sample-data';
 import type { Status, Ticket } from './ticket';
 import { findTicket, withStatus } from './ticket-list';
 
 /** Hält die Tickets für alle Ansichten. Wer sie ändert, ändert sie überall. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class TicketService {
   private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
 

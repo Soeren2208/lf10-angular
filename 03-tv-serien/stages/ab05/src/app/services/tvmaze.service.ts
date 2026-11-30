@@ -1,10 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
-import { ApiError } from './api-error';
-import { ShowDetails } from './show-details';
-import type { TvmazeShowDto } from './tvmaze-show-dto';
+import { ApiError } from '../models/api-error';
+import { ShowDetails } from '../models/show-details';
+import type { TvmazeShowDto } from '../models/tvmaze-show-dto';
 
 const SEARCH_URL = 'https://api.tvmaze.com/singlesearch/shows';
 
@@ -30,7 +30,7 @@ const toDetailsError = (error: unknown): Observable<ShowDetails | null> => {
 };
 
 /** Holt Bild und Beschreibung einer Serie aus der öffentlichen Datenbank TVmaze. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class TvmazeService {
   private readonly http = inject(HttpClient);
 

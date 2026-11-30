@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import type { Show } from '../../show';
-import type { ShowDetails } from '../../show-details';
+import type { Show } from '../../models/show';
+import type { ShowDetails } from '../../models/show-details';
 
 @Component({
   imports: [],
