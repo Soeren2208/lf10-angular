@@ -251,7 +251,163 @@ async function checksAb03() {
   check((await page.locator('app-show-form .alert').count()) === 0, 'Nach dem Erfolg ist die Meldung weg');
 }
 
-const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03 };
+// =================================================================================================
+//  AB 04: Ändern und löschen
+// =================================================================================================
+async function checksAb04() {
+  console.log('\nAB 04: Ändern und löschen');
+  const ITEM_PATTERN = '**/api/shows/*';
+  const row = (id) => page.locator('tbody tr').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${id}$`) }) });
+  const editButton = (id) => row(id).getByRole('button', { name: 'Ändern', exact: true });
+  const deleteButton = (id) => row(id).getByRole('button', { name: 'Löschen', exact: true });
+  const field = (id) => row(id).locator('input');
+  const saveButton = (id) => row(id).getByRole('button', { name: 'Speichern', exact: true });
+  const cancelButton = (id) => row(id).getByRole('button', { name: 'Abbruch', exact: true });
+  const yes = (id) => row(id).getByRole('button', { name: 'Ja, löschen', exact: true });
+  const no = (id) => row(id).getByRole('button', { name: 'Nein', exact: true });
+  const rowError = (id) => row(id).locator('.text-danger.small');
+  const banner = () => page.locator('.col-md-7 > .alert');
+  const slowItem = async (method, ms) => {
+    await page.route(ITEM_PATTERN, async (route) => {
+      if (route.request().method() === method) await new Promise((resolve) => setTimeout(resolve, ms));
+      await route.continue();
+    });
+  };
+  const failItem = (method, how) =>
+    page.route(ITEM_PATTERN, (route) => (route.request().method() === method ? how(route) : route.continue()));
+  const tick = () => page.waitForTimeout(150);
+  const serverCall = (method, path, body) =>
+    fetch(`http://127.0.0.1:3000/api/shows${path}`, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+
+  await open();
+  await page.waitForSelector('tbody tr');
+  check((await page.getByRole('button', { name: 'Ändern', exact: true }).count()) === 4, 'In jeder Zeile gibt es einen Knopf „Ändern“');
+  check((await page.getByRole('button', { name: 'Löschen', exact: true }).count()) === 4, 'In jeder Zeile gibt es einen Knopf „Löschen“');
+  check((await page.locator('tbody tr .bi-pencil').count()) === 4 && (await page.locator('tbody tr .bi-trash').count()) === 4, 'Die Knöpfe tragen ein Symbol (Bootstrap Icons)');
+  check((await ids()) === '1,2,3,4' && (await banner().count()) === 0, 'Ausgangslage: vier Serien, keine Meldung');
+
+  // --- Ändern: A_1, A_3, A_4, A_5
+  await editButton(2).click();
+  check((await field(2).inputValue()) === 'Friends', 'A_1: Nach „Ändern“ steht der alte Titel im Feld');
+  check((await row(1).getByRole('button', { name: 'Ändern', exact: true }).count()) === 1, 'A_1: Die anderen Zeilen bleiben, wie sie sind');
+  check((await saveButton(2).isEnabled()) && (await cancelButton(2).isVisible()), 'A_1: „Speichern“ und „Abbruch“ stehen in der Zeile');
+  await field(2).fill('Etwas anderes');
+  await cancelButton(2).click();
+  await tick();
+  check((await titles()) === 'Vikings|Friends|Downton Abbey|The Witcher' && (await page.locator('tbody input').count()) === 0, 'A_3: Nach „Abbruch“ steht wieder der alte Titel da');
+  await editButton(2).click();
+  check((await field(2).inputValue()) === 'Friends', 'A_3: Beim erneuten Ändern steht wieder der Titel der Serie im Feld, nicht der abgebrochene Text');
+  await field(2).fill('');
+  check((await rowError(2).first().innerText()) === 'Der Titel darf nicht leer sein.', 'A_4: Ein leerer Titel meldet „Der Titel darf nicht leer sein.“');
+  check(await saveButton(2).isDisabled(), 'A_4: Bei einem leeren Titel ist „Speichern“ gesperrt');
+  await field(2).fill(' vikings');
+  check((await rowError(2).first().innerText()) === 'Eine andere Serie hat diesen Titel schon.', 'A_5: Der Titel einer anderen Serie meldet „Eine andere Serie hat diesen Titel schon.“');
+  check(await saveButton(2).isDisabled(), 'A_5: Bei einem vorhandenen Titel ist „Speichern“ gesperrt');
+  await field(2).fill('FRIENDS ');
+  check((await rowError(2).count()) === 0 && (await saveButton(2).isEnabled()), 'A_5: Der eigene Titel in anderer Schreibweise ist erlaubt');
+
+  // --- Speichern (A_2) mit langsamem Server
+  await slowItem('PUT', 700);
+  await field(2).fill('Friends US');
+  await saveButton(2).click();
+  await page.waitForTimeout(250);
+  check(await row(1).getByRole('button', { name: 'Ändern', exact: true }).isDisabled(), 'Während des Speicherns sind die anderen Knöpfe gesperrt');
+  await page.waitForFunction(() => document.querySelectorAll('tbody input').length === 0);
+  check((await titles()) === 'Vikings|Friends US|Downton Abbey|The Witcher', `A_2: Der neue Titel steht in der Liste (${await titles()})`);
+  check((await ids()) === '1,2,3,4', 'A_2: Die Nummer bleibt');
+  check((await page.getByRole('button', { name: 'Ändern', exact: true }).first().isEnabled()), 'Nach dem Speichern sind die Knöpfe wieder frei');
+  await page.unroute(ITEM_PATTERN);
+  const afterReload = await (await fetch('http://127.0.0.1:3000/api/shows')).json();
+  check(afterReload.find((show) => show.id === 2)?.title === 'Friends US', 'A_2: Der Server hat den neuen Titel wirklich gespeichert');
+
+  // Escape bricht ab, Enter speichert
+  await editButton(3).click();
+  await field(3).fill('x');
+  await field(3).press('Escape');
+  await tick();
+  check((await titles()).includes('Downton Abbey') && (await page.locator('tbody input').count()) === 0, 'Mit Escape bricht man das Ändern ab');
+  await editButton(4).click();
+  await field(4).fill('The Witcher 2');
+  await field(4).press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('tbody input').length === 0);
+  check((await titles()).endsWith('|The Witcher 2'), 'Mit der Eingabetaste speichert man');
+
+  // --- A_8 beim Ändern: der Server lehnt ab, sagt etwas Falsches oder ist weg
+  await serverCall('DELETE', '/3'); // eine Kollegin hat „Downton Abbey“ gelöscht, diese Liste ist veraltet
+  await editButton(3).click();
+  await field(3).fill('Downton');
+  await saveButton(3).click();
+  await banner().waitFor();
+  check((await banner().innerText()) === 'Diese Serie gibt es nicht.', 'A_8: Gibt es die Serie nicht mehr, steht die Begründung des Servers da („Diese Serie gibt es nicht.“)');
+  check((await field(3).inputValue()) === 'Downton' && (await ids()) === '1,2,3,4', 'A_8: Das Feld bleibt offen mit dem Text, die Liste bleibt unverändert');
+  await cancelButton(3).click();
+  await serverCall('POST', '', { title: 'Dune' }); // Nummer 5, die Liste in diesem Browser kennt sie nicht
+  await editButton(1).click();
+  await field(1).fill('Dune');
+  await saveButton(1).click();
+  await page.waitForFunction(() => document.querySelector('.col-md-7 > .alert')?.textContent?.includes('Eine Serie mit diesem Titel'));
+  check((await field(1).inputValue()) === 'Dune', 'A_8: Lehnt der Server als doppelt ab, steht die Begründung da und der Titel bleibt im Feld');
+  await field(1).fill('Fehler');
+  await saveButton(1).click();
+  await page.waitForFunction(() => document.querySelector('.col-md-7 > .alert')?.textContent?.startsWith('Auf dem Server'));
+  check(true, 'A_8: Bei einem Serverfehler steht „Auf dem Server ist etwas schiefgegangen …“');
+  await failItem('PUT', (route) => route.abort('connectionrefused'));
+  await field(1).fill('Wikinger');
+  await saveButton(1).click();
+  await page.waitForFunction(() => document.querySelector('.col-md-7 > .alert')?.textContent?.startsWith('Der Server ist nicht erreichbar'));
+  check(true, 'A_8: Ohne Server steht „Der Server ist nicht erreichbar. Läuft er?“');
+  await page.unroute(ITEM_PATTERN);
+  await saveButton(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('tbody input').length === 0);
+  check((await banner().count()) === 0, 'Ein neuer Versuch, der klappt, lässt die Meldung verschwinden');
+  check((await titles()) === 'Wikinger|Friends US|Downton Abbey|The Witcher 2', `Der Titel „Wikinger“ steht jetzt da (${await titles()})`);
+
+  // --- Löschen: A_6, A_7
+  await deleteButton(4).click();
+  await tick();
+  check((await row(4).innerText()).includes('Serie „The Witcher 2“ wirklich löschen?'), 'A_6: Vor dem Löschen fragt die Zeile „Serie „The Witcher 2“ wirklich löschen?“');
+  check((await yes(4).isVisible()) && (await no(4).isVisible()), 'A_6: „Ja, löschen“ und „Nein“ stehen in der Zeile');
+  await no(4).click();
+  await tick();
+  check((await titles()).endsWith('|The Witcher 2') && (await ids()) === '1,2,3,4', 'A_7: Nach „Nein“ bleibt die Serie');
+  await deleteButton(4).click();
+  await deleteButton(2).click();
+  await tick();
+  check((await yes(4).count()) === 0 && (await yes(2).count()) === 1, 'Es fragt immer nur eine Zeile: Die frühere Frage ist zu');
+  await editButton(1).click();
+  await tick();
+  check((await yes(2).count()) === 0 && (await field(1).count()) === 1, 'Wer „Ändern“ wählt, schließt die offene Frage');
+  await cancelButton(1).click();
+
+  await slowItem('DELETE', 700);
+  await deleteButton(2).click();
+  await yes(2).click();
+  await page.waitForTimeout(250);
+  check(await deleteButton(1).isDisabled(), 'Während des Löschens sind die anderen Knöpfe gesperrt');
+  await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 3);
+  check((await ids()) === '1,3,4', `A_6: Die Serie ist aus der Liste verschwunden (${await ids()})`);
+  await page.unroute(ITEM_PATTERN);
+  const onServer = await (await fetch('http://127.0.0.1:3000/api/shows')).json();
+  check(!onServer.some((show) => show.id === 2), 'A_6: Der Server hat die Serie wirklich gelöscht');
+
+  // --- A_8 beim Löschen
+  await deleteButton(3).click(); // „Downton Abbey“ gibt es auf dem Server nicht mehr
+  await yes(3).click();
+  await banner().waitFor();
+  check((await banner().innerText()) === 'Diese Serie gibt es nicht.' && (await ids()) === '1,3,4', 'A_8: Gibt es die Serie nicht mehr, steht die Begründung da, die Liste bleibt');
+  await no(3).click();
+  await failItem('DELETE', (route) => route.abort('connectionrefused'));
+  await deleteButton(1).click();
+  await yes(1).click();
+  await page.waitForFunction(() => document.querySelector('.col-md-7 > .alert')?.textContent?.startsWith('Der Server ist nicht erreichbar'));
+  check((await ids()) === '1,3,4' && (await yes(1).count()) === 1, 'A_8: Ohne Server steht die Meldung, die Serie bleibt, die Frage bleibt offen');
+  await page.unroute(ITEM_PATTERN);
+  await yes(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 2);
+  check((await ids()) === '3,4' && (await banner().count()) === 0, 'Ein neuer Versuch, der klappt, löscht die Serie und die Meldung verschwindet');
+}
+
+const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03, ab04: checksAb04 };
 if (!stages[stage]) throw new Error(`Unbekannter Stand: ${stage}`);
 await stages[stage]();
 

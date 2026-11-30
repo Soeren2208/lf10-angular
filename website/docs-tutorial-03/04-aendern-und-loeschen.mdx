@@ -1,0 +1,737 @@
+---
+title: "AB 04 – Ändern und löschen"
+sidebar_label: "04 – Ändern und löschen"
+slug: 04-aendern-und-loeschen
+sidebar_position: 4
+---
+
+# AB 04 – Ändern und löschen
+
+Lena kann Serien anlegen. Jetzt soll sie sie auch **korrigieren** und **entfernen** können, und zwar direkt in der Liste. Dabei lernst du, wie die Anwendung Daten **ändert** (PUT) und **löscht** (DELETE), wie eine Zeile der Liste zwischen „anzeigen“, „ändern“ und „Löschen bestätigen“ umschaltet und was die Anwendung tut, wenn etwas dabei schiefgeht.
+
+*Dauer: etwa anderthalb Doppelstunden.*
+
+## Die Anforderung
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Redakteurin, die einen Tippfehler in einem Titel entdeckt oder eine Serie nicht mehr braucht, <strong>möchte ich</strong> Titel in der Liste ändern und Serien löschen, <strong>damit</strong> die Liste stimmt und niemand mit falschen oder überflüssigen Einträgen arbeitet.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Ich kann den Titel einer Serie direkt in der Liste ändern.</>},
+    {id: 'A_2', text: <>Nach dem Speichern steht der neue Titel in der Liste, die Nummer der Serie bleibt gleich.</>},
+    {id: 'A_3', text: <>Ich kann das Ändern abbrechen, dann bleibt der alte Titel.</>},
+    {id: 'A_4', text: <>Ein leerer Titel wird nicht angenommen, und ich sehe, dass er fehlt.</>},
+    {id: 'A_5', text: <>Trägt eine andere Serie den Titel schon, sehe ich das und kann nicht speichern.</>},
+    {id: 'A_6', text: <>Ich kann eine Serie löschen, muss das aber vorher bestätigen.</>},
+    {id: 'A_7', text: <>Bestätige ich nicht, bleibt die Serie in der Liste.</>},
+    {id: 'A_8', text: <>Klappt das Ändern oder Löschen nicht, sehe ich eine Meldung, die sagt, woran es liegt, und die Liste bleibt, wie sie war.</>},
+  ]}
+/>
+
+Nicht Teil dieser Story: Die Details einer Serie kommen im nächsten Arbeitsblatt.
+
+Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Ändern und Löschen beim Server | Voraussetzung für A_2, A_6 |
+| T_2 | Ändern und Löschen im Service | A_2, A_6, Voraussetzung für A_8 |
+| T_3 | Ändern in der Liste | A_1, A_3, A_4, A_5 |
+| T_4 | Löschen in der Liste | A_6, A_7 |
+| T_5 | Die Liste mit dem Service verbinden | A_8, Voraussetzung für A_1–A_7 |
+| T_6 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Ändern und Löschen im Wireframe
+
+Der zweite Wireframe zeigt in den Bildern 5 und 6, wie es aussehen soll. Beim Ändern ersetzt ein Feld mit dem alten Titel den Text in der Zeile, daneben stehen „Speichern“ und „Abbruch“. Beim Löschen fragt die Zeile nach: „Serie „Friends“ wirklich löschen?“ mit den Knöpfen „Ja, löschen“ und „Nein“. Erst die Bestätigung löscht, ein Versehen kostet nichts.
+
+![Wireframe der Zustände: Liste lädt, Server nicht erreichbar mit Knopf Erneut versuchen, Server lehnt ab, Serie bei TVmaze nicht gefunden, Titel ändern in der Liste und Löschen mit Bestätigung](/img/tutorial-03/02-wenn-etwas-nicht-klappt.svg)
+
+Eine Zeile der Liste ist damit in **einem von drei Zuständen**: Sie zeigt den Titel (normal), sie lässt den Titel ändern, oder sie fragt, ob sie gelöscht werden soll. Immer nur **eine** Zeile ist in einem der beiden letzten Zustände, alle anderen sind normal.
+
+## Wie sagt man dem Server „ändere“ und „lösche“?
+
+Bisher kennst du zwei **HTTP-Methoden**: GET (lesen) und POST (anlegen). Für Ändern und Löschen gibt es zwei weitere. Beide zielen auf **eine bestimmte Serie**, deshalb steht ihre Nummer in der Adresse:
+
+| Was | Methode und Adresse | Körper der Anfrage | Antwort |
+|---|---|---|---|
+| Titel ändern | `PUT /api/shows/2` | `{ "title": "Neuer Titel" }` | `200` und die geänderte Serie |
+| Serie löschen | `DELETE /api/shows/2` | – | `204` ohne Inhalt |
+
+`204` heißt „No Content“: Es hat geklappt, und es gibt nichts zurückzugeben. Gibt es die Serie nicht (mehr), antwortet der Server in beiden Fällen mit `404` und der Begründung „Diese Serie gibt es nicht.“ Beim Ändern prüft er den Titel wieder streng: leer gibt `400`, schon vergeben `409`. Eine Serie darf dabei ihren **eigenen** Titel behalten oder nur anders schreiben, denn sie kann sich nicht selbst im Weg stehen.
+
+## Aufgaben
+
+### Aufgabe 1 – Ändern und Löschen beim Server
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_1 · Ändern und Löschen beim Server</TaskBadge>
+
+Du bekommst zwei neue Methoden in `ShowApi`: `updateShow` (PUT) und `deleteShow` (DELETE). Die Adresse der einzelnen Serie baust du aus `BASE_URL` und der Nummer. Für den Körper beim Ändern gibt es wie beim Anlegen ein eigenes DTO.
+
+<Task id="t3-ab04-a1-dto">**Tippe** die Datei `src/app/update-show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+
+```ts title="src/app/update-show-dto.ts"
+/** So schickst du dem Server den neuen Titel einer Serie. */
+export interface UpdateShowDto {
+  title: string;
+}
+```
+
+Das sieht aus wie `CreateShowDto`, ist aber ein **eigener Typ**: Er beschreibt eine andere Anfrage. Würde das Ändern später ein Feld bekommen, das es beim Anlegen nicht gibt, ändert sich nur dieser Typ.
+
+<Task id="t3-ab04-a1-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```ts title="src/app/show.api.ts" {8,12-13,23,31,35-45}
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { catchError, map, Observable, throwError } from 'rxjs';
+import { ApiError } from './api-error';
+import type { CreateShowDto } from './create-show-dto';
+import { Show } from './show';
+import type { ShowDto } from './show-dto';
+import type { UpdateShowDto } from './update-show-dto';
+
+const BASE_URL = 'http://localhost:3000/api/shows';
+
+/** Übersetzt jeden Fehler in einen ApiError und reicht ihn weiter. */
+const toApiError = (error: unknown) => throwError(() => ApiError.from(error));
+
+/** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
+@Injectable({ providedIn: 'root' })
+export class ShowApi {
+  private readonly http = inject(HttpClient);
+
+  getShows(): Observable<Show[]> {
+    return this.http.get<ShowDto[]>(BASE_URL).pipe(
+      map((dtos) => dtos.map((dto) => Show.fromDto(dto))),
+      catchError(toApiError),
+    );
+  }
+
+  createShow(title: string): Observable<Show> {
+    const body: CreateShowDto = { title };
+    return this.http.post<ShowDto>(BASE_URL, body).pipe(
+      map((dto) => Show.fromDto(dto)),
+      catchError(toApiError),
+    );
+  }
+
+  updateShow(id: number, title: string): Observable<Show> {
+    const body: UpdateShowDto = { title };
+    return this.http.put<ShowDto>(`${BASE_URL}/${id}`, body).pipe(
+      map((dto) => Show.fromDto(dto)),
+      catchError(toApiError),
+    );
+  }
+
+  deleteShow(id: number): Observable<void> {
+    return this.http.delete<void>(`${BASE_URL}/${id}`).pipe(catchError(toApiError));
+  }
+}
+```
+
+**Das ist neu:**
+
+- `this.http.put<ShowDto>(url, body)` bereitet eine PUT-Anfrage vor, wie `post` mit Adresse und Körper. Der Server antwortet mit der geänderten Serie, die `map` wieder zu einem `Show` macht.
+- `` `${BASE_URL}/${id}` `` ist ein **Textmuster** in Backticks (Schrägstrich-Akzent, nicht Anführungszeichen). Was in `${ … }` steht, wird eingesetzt: Bei `id` gleich 2 entsteht `http://localhost:3000/api/shows/2`. Das kennst du aus den Platzhaltern in Angular-Templates, nur dass es hier reiner TypeScript-Text ist.
+- `this.http.delete<void>(url)` löscht. Es gibt keinen Körper, und die Antwort hat keinen Inhalt. `Observable<void>` heißt: Das Observable liefert **keinen Wert**, es meldet nur, dass es geklappt hat (`next`) oder nicht (`error`). `void` kennst du von Methoden, die nichts zurückgeben.
+- `toApiError` ist die Fehlerübersetzung aus AB 02, die du bisher in jeder Methode hingeschrieben hast. Bei vier Methoden wäre das viermal dieselbe Zeile, deshalb steht sie jetzt **einmal** oben und wird benannt. `catchError(toApiError)` übergibt die Funktion selbst. `catchError` ruft sie auf, wenn ein Fehler kommt. Das Verhalten der ersten beiden Methoden ändert sich nicht.
+
+### Aufgabe 2 – Ändern und Löschen im Service
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_2 · Ändern und Löschen im Service</TaskBadge>
+
+Der Service bekommt zwei Aufträge: `rename(id, title)` und `remove(id)`. Beide arbeiten nach demselben Muster wie `add`: Zustand vorbereiten, Methode der API aufrufen, abonnieren, bei Erfolg die Liste anpassen, bei einem Fehler die Meldung merken. Sie brauchen zwei neue Signale: `isChanging` („es wird gerade geändert oder gelöscht“) und `changeError` (der Fehler dabei). Beide Vorgänge teilen sie sich, denn Lena kann immer nur einen auf einmal anstoßen: Während etwas läuft, sind die Knöpfe gesperrt.
+
+<Task id="t3-ab04-a2-service">**Ergänze** in `show.service.ts` die hervorgehobenen Zeilen.</Task>
+
+```ts title="src/app/show.service.ts" {17-18,26-27,60-88}
+import { inject, Injectable, signal } from '@angular/core';
+import type { ApiError } from './api-error';
+import { Show } from './show';
+import { ShowApi } from './show.api';
+
+/** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
+@Injectable({ providedIn: 'root' })
+export class ShowService {
+  private readonly api = inject(ShowApi);
+
+  private readonly writableShows = signal<readonly Show[]>([]);
+  private readonly writableLoading = signal(false);
+  private readonly writableError = signal<ApiError | null>(null);
+  private readonly writableSaving = signal(false);
+  private readonly writableSaveError = signal<ApiError | null>(null);
+  private readonly writableLastCreated = signal<Show | null>(null);
+  private readonly writableChanging = signal(false);
+  private readonly writableChangeError = signal<ApiError | null>(null);
+
+  readonly shows = this.writableShows.asReadonly();
+  readonly isLoading = this.writableLoading.asReadonly();
+  readonly error = this.writableError.asReadonly();
+  readonly isSaving = this.writableSaving.asReadonly();
+  readonly saveError = this.writableSaveError.asReadonly();
+  readonly lastCreated = this.writableLastCreated.asReadonly();
+  readonly isChanging = this.writableChanging.asReadonly();
+  readonly changeError = this.writableChangeError.asReadonly();
+
+  load(): void {
+    this.writableLoading.set(true);
+    this.writableError.set(null);
+    this.api.getShows().subscribe({
+      next: (shows) => {
+        this.writableShows.set(shows);
+        this.writableLoading.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableError.set(error);
+        this.writableLoading.set(false);
+      },
+    });
+  }
+
+  add(title: string): void {
+    this.writableSaving.set(true);
+    this.writableSaveError.set(null);
+    this.api.createShow(title).subscribe({
+      next: (show) => {
+        this.writableShows.update((shows) => [...shows, show]);
+        this.writableLastCreated.set(show);
+        this.writableSaving.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableSaveError.set(error);
+        this.writableSaving.set(false);
+      },
+    });
+  }
+
+  rename(id: number, title: string): void {
+    this.writableChanging.set(true);
+    this.writableChangeError.set(null);
+    this.api.updateShow(id, title).subscribe({
+      next: (updated) => {
+        this.writableShows.update((shows) => shows.map((show) => (show.id === updated.id ? updated : show)));
+        this.writableChanging.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableChangeError.set(error);
+        this.writableChanging.set(false);
+      },
+    });
+  }
+
+  remove(id: number): void {
+    this.writableChanging.set(true);
+    this.writableChangeError.set(null);
+    this.api.deleteShow(id).subscribe({
+      next: () => {
+        this.writableShows.update((shows) => shows.filter((show) => show.id !== id));
+        this.writableChanging.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableChangeError.set(error);
+        this.writableChanging.set(false);
+      },
+    });
+  }
+}
+```
+
+**Das ist neu:**
+
+- `isChanging` und `changeError` sind wie `isSaving` und `saveError` aufgebaut: privat beschreibbar, nach außen nur lesbar. `changeError` gehört zum **Ändern und Löschen**, `saveError` zum **Anlegen**. Die Meldung zum Anlegen steht am Formular, die zum Ändern und Löschen gehört zur Liste. Deshalb sind es getrennte Signale.
+- In `rename` ersetzt die Liste **eine** Serie: `shows.map(…)` geht jede Serie durch und baut eine **neue Liste**. Die Funktion in `map` entscheidet für jede Serie, was in die neue Liste kommt. `map` kennst du von `dtos.map(…)` in AB 01.
+- `show.id === updated.id ? updated : show` ist eine **Bedingung mit Ergebnis**: Vor dem `?` steht die Frage, dahinter, was herauskommt, wenn sie stimmt (`updated`), und nach dem `:`, was sonst herauskommt (`show`). Es ist ein `if`/`else`, das einen Wert liefert. Hat die Serie die Nummer der geänderten, kommt die **geänderte** in die Liste, sonst bleibt die alte.
+- In `remove` verschwindet eine Serie: `shows.filter((show) => show.id !== id)` baut eine neue Liste und behält nur die Serien, für die die Funktion `true` liefert. Hier sind es alle, deren Nummer **nicht** die gelöschte ist. `filter` ist neu: Wie `map` verändert es die Liste nicht, es liefert eine neue.
+- Der Service ändert die Liste **erst, wenn der Server Ja gesagt hat** (im `next`). Kommt ein Fehler, bleibt die Liste, wie sie war, und `changeError` hält den Grund (A_8). Der Service kennt weder die Liste noch die Zeilen.
+
+### Aufgabe 3 – Ändern in der Liste
+
+*Etwa 35 Minuten.*
+
+<TaskBadge>T_3 · Ändern in der Liste</TaskBadge>
+
+Bisher war die Liste eine reine Anzeige. Jetzt muss sie sich merken, **welche Zeile gerade geändert wird**, und sie braucht ein kleines Formular für den neuen Titel. Sie bleibt trotzdem eine **darstellende Komponente**: Sie kennt weder den Service noch den Server. Sie meldet über **Ausgänge**, was Lena will, und bekommt über **Eingänge**, was sie zeigen muss.
+
+Für das Ändern gilt: Es gibt immer nur **ein** Formular, weil immer nur **eine** Zeile geändert wird. Es gehört zur Liste, nicht zu den Zeilen.
+
+<Task id="t3-ab04-a3-class">**Ergänze** in `show-list.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```ts title="src/app/components/show-list/show-list.ts" {1-2,6,13-43}
+import { Component, input, output, signal } from '@angular/core';
+import { form, FormField, required, validate } from '@angular/forms/signals';
+import type { Show } from '../../show';
+
+@Component({
+  imports: [FormField],
+  selector: 'app-show-list',
+  styleUrl: './show-list.css',
+  templateUrl: './show-list.html',
+})
+export class ShowList {
+  readonly shows = input.required<readonly Show[]>();
+  readonly isChanging = input(false);
+  readonly rename = output<{ id: number; title: string }>();
+
+  protected readonly editing = signal<Show | null>(null);
+
+  private readonly model = signal({ title: '' });
+
+  protected readonly editForm = form(this.model, (path) => {
+    required(path.title, { message: 'Der Titel darf nicht leer sein.' });
+    validate(path.title, ({ value }) =>
+      this.shows().some((show) => show.id !== this.editing()?.id && show.sameTitleAs(value()))
+        ? { kind: 'taken', message: 'Eine andere Serie hat diesen Titel schon.' }
+        : undefined,
+    );
+  });
+
+  protected startEdit(show: Show): void {
+    this.editing.set(show);
+    this.editForm().reset({ title: show.title });
+  }
+
+  protected cancelEdit(): void {
+    this.editing.set(null);
+  }
+
+  protected save(show: Show): void {
+    if (this.editForm().invalid()) {
+      return;
+    }
+    this.rename.emit({ id: show.id, title: this.model().title });
+  }
+}
+```
+
+**Eingänge und Ausgang:**
+
+- `isChanging = input(false)` ist ein Eingang mit Vorgabewert wie in AB 03. Er sagt der Liste, dass gerade ein Auftrag läuft, damit sie ihre Knöpfe sperren kann.
+- `output<{ id: number; title: string }>()` ist der Ausgang `rename`. Er meldet, welche Serie (`id`) welchen neuen Titel (`title`) bekommen soll. Der Typ in den spitzen Klammern beschreibt ein **Objekt** mit zwei Feldern. Die Liste meldet nur, die Hauptansicht gibt es an den Service weiter.
+
+**Welche Zeile wird geändert:**
+
+- `editing` ist ein Signal mit der Serie, die gerade geändert wird, oder `null`, wenn keine. `startEdit` setzt es, `cancelEdit` setzt es auf `null` zurück.
+- `this.editForm().reset({ title: show.title })` füllt das Formular mit dem **aktuellen** Titel der Serie und setzt seine Zustände zurück (kennst du aus AB 03). So steht beim Ändern der alte Titel im Feld, auch wenn Lena vorher ein anderes Ändern abgebrochen hat.
+
+**Das Formular:**
+
+- Es ist wie in AB 03 aufgebaut: ein Modell als Signal, `form(…)`, `required` und `validate`. Die eigene Regel ist fast dieselbe: Sie prüft, ob eine Serie den Titel trägt, **außer** der, die gerade geändert wird. Sonst könnte Lena den Titel „Vikings“ nicht einmal als „vikings“ speichern, weil die Serie sich selbst im Weg stünde.
+- `show.id !== this.editing()?.id` vergleicht die Nummer mit der der Serie, die gerade geändert wird. Das `?.` (**optional chaining**) liest `id` nur, wenn `editing()` nicht `null` ist, sonst ergibt der Ausdruck `undefined`. So gibt es keinen Fehler, wenn gerade keine Zeile geändert wird.
+- `save(show)` meldet erst, wenn das Formular gültig ist. Den Server fragt die Liste nicht, sie kennt ihn nicht.
+
+<Task id="t3-ab04-a3-html">**Ergänze** in `show-list.html` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```html title="src/app/components/show-list/show-list.html" {1,6,13-38}
+<table class="table table-striped table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>Serientitel</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (show of shows(); track show.id) {
+      <tr>
+        <td>{{ show.id }}</td>
+        @if (editing() === show) {
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="text"
+              aria-label="Neuer Titel"
+              [formField]="editForm.title"
+              (keydown.enter)="save(show)"
+              (keydown.escape)="cancelEdit()"
+            />
+            @for (error of editForm.title().errors(); track error.kind) {
+              <div class="text-danger small mt-1">{{ error.message }}</div>
+            }
+          </td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-primary me-1" [disabled]="editForm().invalid() || isChanging()" (click)="save(show)">Speichern</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelEdit()">Abbruch</button>
+          </td>
+        } @else {
+          <td>{{ show.title }}</td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isChanging()" (click)="startEdit(show)">
+              <i class="bi bi-pencil" aria-hidden="true"></i> Ändern
+            </button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+```
+
+**Das ist neu:**
+
+- `@if (editing() === show) { … } @else { … }` entscheidet **pro Zeile**, welcher Zustand angezeigt wird. `===` vergleicht bei Objekten, ob es **dasselbe Objekt** ist, nicht nur ob es gleich aussieht. Nur die Zeile, deren `show` das ist, was in `editing` steht, zeigt das Feld.
+- Hat der Server die Änderung bestätigt, ersetzt der Service die Serie in der Liste durch ein **neues** Objekt (`updated`). `editing` zeigt noch auf das alte, also ist die Zeile nicht mehr „dieselbe“ und zeigt von selbst wieder den Titel. Die Liste muss das Ende des Änderns nicht eigens anordnen.
+- Die zweite Spalte hat zwei Gesichter. Beim Ändern steht dort ein `<input>`, das mit `[formField]="editForm.title"` mit dem Formular verbunden ist. Es hat **kein** `<form>` drumherum, denn eine Tabellenzeile ist kein Formular. Deshalb reagiert das Feld selbst auf Tasten: `(keydown.enter)` speichert, `(keydown.escape)` bricht ab. Angular kennt solche Tastennamen als Zusatz zu `keydown`.
+- Die Fehler (`@for (error of editForm.title().errors(); …)`) erscheinen **sofort** und ohne die Prüfung auf „angefasst“. Das Feld beginnt mit dem alten, gültigen Titel, also gibt es beim Öffnen nichts zu meckern.
+- Der Speichern-Knopf ist gesperrt, solange das Formular ungültig ist oder gerade ein Auftrag läuft. Die Ändern-Knöpfe der anderen Zeilen sind während eines Auftrags gesperrt, sodass Lena nichts doppelt anstößt.
+- `form-control-sm` und `btn-sm` sind die kleinen Bootstrap-Varianten. `align-middle` am Table zentriert die Zellen senkrecht, `text-end` rückt die Knöpfe nach rechts, `text-nowrap` verhindert Zeilenumbrüche, `me-1` gibt einen kleinen Abstand rechts neben dem Knopf. `btn-outline-secondary` ist ein Knopf mit grauem Rand statt Füllung.
+- `<i class="bi bi-pencil" aria-hidden="true"></i>` zeigt ein **Symbol** aus den Bootstrap Icons, die du in AB 01 installiert hast. `bi bi-pencil` ist der Stift. `aria-hidden="true"` versteckt es für Screenreader, denn der Text „Ändern“ steht direkt dabei.
+
+### Aufgabe 4 – Löschen mit Bestätigung
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_4 · Löschen in der Liste</TaskBadge>
+
+Eine gelöschte Serie ist weg. Deshalb löscht ein Klick auf „Löschen“ **nicht sofort**: Die Zeile fragt erst nach, und erst „Ja, löschen“ löst es aus. „Nein“ stellt die Zeile zurück, es ist nichts passiert (A_7). Die Liste braucht dafür einen zweiten Zustand pro Zeile, `confirming`, und einen zweiten Ausgang, `remove`.
+
+<Task id="t3-ab04-a4-class">**Ergänze** in `show-list.ts` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```ts title="src/app/components/show-list/show-list.ts" {15,18,32,48-59}
+import { Component, input, output, signal } from '@angular/core';
+import { form, FormField, required, validate } from '@angular/forms/signals';
+import type { Show } from '../../show';
+
+@Component({
+  imports: [FormField],
+  selector: 'app-show-list',
+  styleUrl: './show-list.css',
+  templateUrl: './show-list.html',
+})
+export class ShowList {
+  readonly shows = input.required<readonly Show[]>();
+  readonly isChanging = input(false);
+  readonly rename = output<{ id: number; title: string }>();
+  readonly remove = output<number>();
+
+  protected readonly editing = signal<Show | null>(null);
+  protected readonly confirming = signal<Show | null>(null);
+
+  private readonly model = signal({ title: '' });
+
+  protected readonly editForm = form(this.model, (path) => {
+    required(path.title, { message: 'Der Titel darf nicht leer sein.' });
+    validate(path.title, ({ value }) =>
+      this.shows().some((show) => show.id !== this.editing()?.id && show.sameTitleAs(value()))
+        ? { kind: 'taken', message: 'Eine andere Serie hat diesen Titel schon.' }
+        : undefined,
+    );
+  });
+
+  protected startEdit(show: Show): void {
+    this.confirming.set(null);
+    this.editing.set(show);
+    this.editForm().reset({ title: show.title });
+  }
+
+  protected cancelEdit(): void {
+    this.editing.set(null);
+  }
+
+  protected save(show: Show): void {
+    if (this.editForm().invalid()) {
+      return;
+    }
+    this.rename.emit({ id: show.id, title: this.model().title });
+  }
+
+  protected ask(show: Show): void {
+    this.editing.set(null);
+    this.confirming.set(show);
+  }
+
+  protected cancelRemove(): void {
+    this.confirming.set(null);
+  }
+
+  protected confirmRemove(show: Show): void {
+    this.remove.emit(show.id);
+  }
+}
+```
+
+**Das ist neu:**
+
+- `output<number>()` ist der Ausgang `remove`. Er meldet die Nummer der Serie, die gelöscht werden soll.
+- `confirming` ist wie `editing` ein Signal mit der Serie, bei der gerade nachgefragt wird, oder `null`. Beide Signale zusammen sorgen dafür, dass **immer nur eine** Zeile in einem besonderen Zustand ist.
+- `ask` und `startEdit` schließen jeweils den anderen Zustand (`this.editing.set(null)` bzw. `this.confirming.set(null)`). Wer „Löschen“ wählt, während eine andere Zeile geändert wird, beendet das Ändern. So stehen nie zwei Dialoge gleichzeitig da.
+- `confirmRemove` meldet nur: „Lösche die Serie mit dieser Nummer.“ Ob es klappt, entscheidet der Server. Die Frage bleibt offen, bis die Serie aus der Liste verschwindet (dann gibt es die Zeile nicht mehr) oder Lena auf „Nein“ klickt.
+
+<Task id="t3-ab04-a4-html">**Ergänze** in `show-list.html` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```html title="src/app/components/show-list/show-list.html" {31-36,40,43-45}
+<table class="table table-striped table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>Serientitel</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (show of shows(); track show.id) {
+      <tr>
+        <td>{{ show.id }}</td>
+        @if (editing() === show) {
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="text"
+              aria-label="Neuer Titel"
+              [formField]="editForm.title"
+              (keydown.enter)="save(show)"
+              (keydown.escape)="cancelEdit()"
+            />
+            @for (error of editForm.title().errors(); track error.kind) {
+              <div class="text-danger small mt-1">{{ error.message }}</div>
+            }
+          </td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-primary me-1" [disabled]="editForm().invalid() || isChanging()" (click)="save(show)">Speichern</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelEdit()">Abbruch</button>
+          </td>
+        } @else if (confirming() === show) {
+          <td class="text-danger">Serie „{{ show.title }}“ wirklich löschen?</td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-danger me-1" [disabled]="isChanging()" (click)="confirmRemove(show)">Ja, löschen</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelRemove()">Nein</button>
+          </td>
+        } @else {
+          <td>{{ show.title }}</td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary me-1" [disabled]="isChanging()" (click)="startEdit(show)">
+              <i class="bi bi-pencil" aria-hidden="true"></i> Ändern
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="isChanging()" (click)="ask(show)">
+              <i class="bi bi-trash" aria-hidden="true"></i> Löschen
+            </button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+```
+
+**Das ist neu:**
+
+- `@else if (confirming() === show) { … }` ist der **dritte Zustand** der Zeile, zwischen `@if` und `@else`. Angular prüft die Fälle der Reihe nach: Wird die Zeile gerade geändert, wird die Zeile gerade gefragt, sonst ist sie normal.
+- Die Frage nennt den Titel der Serie, damit Lena sieht, **was** sie löscht. Die Anführungszeichen „ “ sind einfach Text.
+- `btn-danger` ist ein roter, gefüllter Knopf, `btn-outline-danger` ein roter mit Rand. Der Knopf mit dem Papierkorb (`bi-trash`) sieht nach Löschen aus, aber erst der **gefüllte rote** „Ja, löschen“ löscht wirklich.
+- `text-danger` färbt die Frage rot, so fällt die Zeile auf.
+
+### Aufgabe 5 – Die Liste mit dem Service verbinden
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_5 · Die Liste mit dem Service verbinden</TaskBadge>
+
+Die Hauptansicht verbindet wieder alles: Sie gibt der Liste, was sie braucht, und reicht ihre Ausgänge an den Service weiter. Außerdem zeigt sie die Meldung, wenn Ändern oder Löschen nicht klappen. `main-view.ts` bleibt, wie es ist.
+
+<Task id="t3-ab04-a5-html">**Ergänze** in `main-view.html` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```html title="src/app/components/main-view/main-view.html" {19-27}
+<div class="container">
+  <h1 class="mt-3">TV-Serien</h1>
+
+  <div class="row mt-3">
+    <div class="col-md-7">
+      @if (service.isLoading()) {
+        <div class="d-flex justify-content-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Lädt …</span>
+          </div>
+        </div>
+      }
+      @if (service.error(); as error) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+          <span>{{ error.message }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="service.load()">Erneut versuchen</button>
+        </div>
+      }
+      @if (service.changeError(); as error) {
+        <div class="alert alert-danger" role="alert">{{ error.message }}</div>
+      }
+      <app-show-list
+        [shows]="service.shows()"
+        [isChanging]="service.isChanging()"
+        (rename)="service.rename($event.id, $event.title)"
+        (remove)="service.remove($event)"
+      />
+      <app-show-form
+        class="d-block mt-4"
+        [shows]="service.shows()"
+        [isSaving]="service.isSaving()"
+        [error]="service.saveError()"
+        [created]="service.lastCreated()"
+        (create)="service.add($event)"
+      />
+    </div>
+    <div class="col-md-5"></div>
+  </div>
+</div>
+```
+
+**Das ist neu:**
+
+- `[isChanging]="service.isChanging()"` gibt der Liste hinein, ob gerade ein Auftrag läuft.
+- `(rename)="service.rename($event.id, $event.title)"`: Der Ausgang liefert ein Objekt mit `id` und `title`, das in `$event` steht. Die Hauptansicht liest die beiden Felder und gibt sie dem Service. `(remove)="service.remove($event)"` ist einfacher, denn `$event` ist hier schon die Nummer.
+- `@if (service.changeError(); as error)` zeigt die Meldung zum **Ändern und Löschen** über der Liste. Sie bleibt stehen, bis Lena den nächsten Auftrag anstößt: Dann setzt der Service `changeError` zurück. Die Meldung zum **Laden** darüber hat einen Knopf „Erneut versuchen“, diese nicht, denn Lena kann einfach noch einmal auf „Speichern“ oder „Ja, löschen“ klicken.
+- Die Hauptansicht **orchestriert** weiter nur: Sie reicht durch, rechnet nicht.
+
+Ändern und Löschen funktionieren jetzt. Probiere beides aus.
+
+### Aufgabe 6 – Experimente
+
+*Etwa 10 Minuten.*
+
+<Task id="t3-ab04-a6-race">Sage voraus: Du öffnest die Anwendung in **zwei Browser-Tabs**. In Tab 2 löschst du „Friends“. In Tab 1, den du nicht neu geladen hast, änderst du den Titel von „Friends“ in „Freunde“ und klickst auf „Speichern“. Was steht danach da, und was passiert mit dem Feld und mit der Liste? Probiere es aus. Lade danach Tab 1 neu.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Über der Liste steht in einer roten Box „Diese Serie gibt es nicht.“, die Begründung des Servers. Das Feld bleibt offen und zeigt „Freunde“, und die Liste hat weiter die Zeile für „Friends“, denn der Service ändert die Liste nur, wenn der Server Ja sagt. Erst nach dem Neuladen ist „Friends“ verschwunden. Die Anwendung kannte den Stand des Servers nicht, und **der Server hatte das letzte Wort**, wie schon in AB 03.
+
+</details>
+
+<Task id="t3-ab04-a6-case">Ändere in der Liste den Titel „Vikings“ in „vikings“ und speichere. Sage vorher voraus: Meldet die Anwendung, dass es den Titel schon gibt? Was sagt der Server?</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Beide lassen es zu. Die Regel in der Liste prüft nur die **anderen** Serien (`show.id !== this.editing()?.id`), und der Server schließt die Serie, die er ändert, ebenfalls aus. Der Titel steht danach klein in der Liste. Würde die Regel die eigene Serie mitzählen, könnte man nicht einmal die Schreibweise eines Titels korrigieren.
+
+</details>
+
+<Task id="t3-ab04-a6-slow">Beende den Server mit **Strg + C** und starte ihn mit `npm run slow` neu. Jede Antwort kommt jetzt 1,5 Sekunden später. Ändere einen Titel und klicke auf „Speichern“. Was kannst du in dieser Zeit anklicken, und warum ist das so gewollt? Starte den Server danach wieder mit `npm start`.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Alle Knöpfe „Ändern“ und „Löschen“ sind gesperrt, auch „Speichern“. Das ist `isChanging`: Der Service setzt es beim Start des Auftrags auf `true` und erst danach wieder auf `false`. So kann Lena nicht zweimal speichern oder gleichzeitig zwei Serien löschen, solange der Server noch nicht geantwortet hat.
+
+</details>
+
+### Aufgabe 7 – Testfälle
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_6 · Testfälle ausführen</TaskBadge>
+
+<Task id="t3-ab04-a7">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet. Starte den Server vor dem ersten Testfall neu, damit er die vier Anfangsserien hat.</Task>
+
+<TestTable
+  storageKey="t3-ab04-tests"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1, A_2) Einen Titel ändern',
+      vorbedingung: 'Der Server und die Anwendung laufen, der Server ist frisch gestartet',
+      schritte: ['In der Zeile „Friends“ auf „Ändern“ klicken', 'Den Titel in Friends US ändern', 'Auf „Speichern“ klicken'],
+      erwartet: <>Zuerst steht der alte Titel „Friends“ im Feld. Nach dem Speichern steht in der Zeile 2 der Titel „Friends US“, die Nummer ist weiter 2, und die Zeile zeigt wieder „Ändern“ und „Löschen“.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_3) Das Ändern abbrechen',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In der Zeile „Vikings“ auf „Ändern“ klicken', 'Den Titel in Wikinger ändern', 'Auf „Abbruch“ klicken'],
+      erwartet: <>In der Zeile steht wieder „Vikings“. Auf dem Server hat sich nichts geändert, nach einem Neuladen steht dort weiter „Vikings“.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_4) Ein leerer Titel wird nicht angenommen',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In der Zeile „Vikings“ auf „Ändern“ klicken', 'Den Titel aus dem Feld löschen'],
+      erwartet: <>Unter dem Feld steht „Der Titel darf nicht leer sein.“ in Rot. Der Knopf „Speichern“ ist gesperrt.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_5) Ein vergebener Titel wird erkannt',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In der Zeile „Friends“ auf „Ändern“ klicken', 'Den Titel in vikings ändern', 'Den Titel in FRIENDS ändern'],
+      erwartet: <>Bei „vikings“ steht „Eine andere Serie hat diesen Titel schon.“ in Rot, „Speichern“ ist gesperrt. Bei „FRIENDS“ steht keine Meldung, und „Speichern“ ist frei, denn es ist der eigene Titel.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_6) Eine Serie löschen, mit Bestätigung',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In der Zeile „The Witcher“ auf „Löschen“ klicken', 'Die Frage lesen', 'Auf „Ja, löschen“ klicken'],
+      erwartet: <>Zuerst fragt die Zeile „Serie „The Witcher“ wirklich löschen?“ mit „Ja, löschen“ und „Nein“. Nach „Ja, löschen“ ist die Zeile weg, in der Liste stehen drei Serien.</>,
+    },
+    {
+      id: 'TF-06',
+      beschreibung: '(A_7) Das Löschen nicht bestätigen',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In der Zeile „Downton Abbey“ auf „Löschen“ klicken', 'Auf „Nein“ klicken'],
+      erwartet: <>Die Zeile zeigt wieder „Downton Abbey“ mit „Ändern“ und „Löschen“. Die Liste ist unverändert, auch nach einem Neuladen.</>,
+    },
+    {
+      id: 'TF-07',
+      beschreibung: '(A_8) Die Serie gibt es nicht mehr',
+      vorbedingung: 'Die Anwendung ist in zwei Browser-Tabs offen',
+      schritte: ['In Tab 2 die Serie „Friends“ löschen', 'In Tab 1, ohne neu zu laden, den Titel von „Friends“ in Freunde ändern und speichern'],
+      erwartet: <>In Tab 1 steht über der Liste in einer roten Box „Diese Serie gibt es nicht.“ Das Feld bleibt offen mit „Freunde“, und die Liste zeigt weiter „Friends“.</>,
+    },
+    {
+      id: 'TF-08',
+      beschreibung: '(A_8) Der Server lehnt den Titel ab',
+      vorbedingung: 'Die Anwendung ist in zwei Browser-Tabs offen',
+      schritte: ['In Tab 2 die Serie Dune anlegen', 'In Tab 1, ohne neu zu laden, den Titel von „Vikings“ in Dune ändern und speichern'],
+      erwartet: <>In Tab 1 steht über der Liste „Eine Serie mit diesem Titel gibt es schon.“ Die Zeile bleibt im Änderungsmodus, die Liste zeigt weiter „Vikings“.</>,
+    },
+    {
+      id: 'TF-09',
+      beschreibung: '(A_8) Serverfehler beim Ändern',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['In der Zeile „Vikings“ auf „Ändern“ klicken', 'Den Titel in Fehler ändern', 'Auf „Speichern“ klicken'],
+      erwartet: <>Über der Liste steht „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“ Das Feld bleibt offen, die Liste zeigt weiter „Vikings“.</>,
+    },
+    {
+      id: 'TF-10',
+      beschreibung: '(A_8) Server nicht erreichbar beim Löschen',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['Den Server mit Strg + C beenden', 'In der Zeile „Vikings“ auf „Löschen“ klicken', 'Auf „Ja, löschen“ klicken', 'Den Server mit npm start starten', 'Erneut auf „Ja, löschen“ klicken'],
+      erwartet: <>Nach dem ersten Klick steht über der Liste „Der Server ist nicht erreichbar. Läuft er?“, die Zeile „Vikings“ und die Frage bleiben. Nach dem zweiten Klick ist die Zeile weg und die Meldung auch.</>,
+    },
+  ]}
+/>
+
+## Das hast du gelernt
+
+- **PUT** ändert eine Serie (`http.put<…>(url, body)`), **DELETE** löscht sie (`http.delete<void>(url)`). Beide zielen mit der **Nummer in der Adresse** auf eine bestimmte Serie. Das Löschen antwortet mit `204` und ohne Inhalt, `Observable<void>` meldet nur Erfolg oder Fehler.
+- Ein Textmuster in Backticks setzt Werte ein: `` `${BASE_URL}/${id}` ``. Eine Fehlerübersetzung, die oft gebraucht wird, steht **einmal** als benannte Funktion (`catchError(toApiError)`).
+- Der Service ändert die Liste **erst, wenn der Server Ja gesagt hat**. `map` baut eine neue Liste mit einer ersetzten Serie, `filter` eine ohne die gelöschte. Bei einem Fehler bleibt die Liste, wie sie war.
+- Eine Zeile hat **drei Zustände** (normal, ändern, Löschen bestätigen). Zwei Signale (`editing`, `confirming`) halten fest, welche Zeile gerade nicht normal ist, und `@if` / `@else if` / `@else` zeigen sie an.
+- Eine **darstellende Komponente** meldet über **Ausgänge** (`rename`, `remove`), was Lena will, und bekommt über **Eingänge**, was sie zeigen soll. Die Hauptansicht verbindet beides mit dem Service.
+- Eine Prüfregel muss zum Fall passen: Beim Ändern zählt die **eigene** Serie nicht als „schon vergeben“.
+- **Der Server hat das letzte Wort.** Die Liste in deinem Browser kann veraltet sein, und die Meldungen des Servers erreichen Lena trotzdem.
+
+## Selbstkontrolle
+
+1. Warum fragt die Liste „wirklich löschen?“, bevor sie etwas meldet, statt sofort zu löschen?
+2. Was bewirkt `shows.filter((show) => show.id !== id)`, und warum ändert es die alte Liste nicht?
+3. Warum zeigt die Zeile nach dem Speichern von selbst wieder den Titel, obwohl niemand `editing` auf `null` setzt?
+4. Warum zählt die Prüfregel beim Ändern nicht die Serie mit, die gerade geändert wird?
+
+<details>
+<summary>Antworten</summary>
+
+1. Eine gelöschte Serie ist weg. Die Nachfrage fängt Versehen ab: Erst „Ja, löschen“ meldet, dass der Service löschen soll, und „Nein“ stellt die Zeile zurück, ohne dass etwas passiert ist.
+2. `filter` geht die Serien durch und behält die, für die die Funktion `true` liefert, hier alle außer der mit der gelöschten Nummer. Es liefert eine **neue** Liste. Die alte bleibt unverändert, so wie bei `map` und `[...shows, show]`.
+3. Der Service ersetzt die Serie durch ein **neues** Objekt. `editing` zeigt noch auf das alte, und `editing() === show` vergleicht, ob es dasselbe Objekt ist. Es ist nicht mehr dasselbe, also gilt die Zeile als normal.
+4. Sonst fände die Regel die Serie selbst und meldete „schon vergeben“, obwohl Lena nur einen Tippfehler in ihrem eigenen Titel behebt oder die Schreibweise ändert. Das Ändern wäre sinnlos blockiert.
+
+</details>
+
+## Geschafft
+
+Lena kann Serien anlegen, ändern und löschen, und die Anwendung sagt ihr, wenn etwas nicht klappt. Im nächsten Arbeitsblatt kommen die Details einer Serie von TVmaze dazu.
