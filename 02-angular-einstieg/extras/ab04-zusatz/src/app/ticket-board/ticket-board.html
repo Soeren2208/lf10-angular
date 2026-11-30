@@ -1,0 +1,55 @@
+<div class="toolbar">
+  <label class="switch">
+    <input type="checkbox" [checked]="urgentOnly()" (change)="toggleUrgent()" />
+    Nur dringende Tickets zeigen
+  </label>
+
+  <div class="open-ticket">
+    <input #nr type="text" inputmode="numeric" placeholder="Ticketnummer" aria-label="Ticketnummer" (keydown.enter)="openTicket(nr.value)" />
+    <button type="button" class="btn" (click)="openTicket(nr.value)">Ticket öffnen</button>
+  </div>
+</div>
+
+<div class="columns">
+  <section class="column open">
+    <h2 class="column-title">
+      <span class="dot" aria-hidden="true"></span>
+      Offen
+      <span class="count">{{ ticketsOf('offen').length }}</span>
+    </h2>
+
+    @for (ticket of ticketsOf('offen'); track ticket.id) {
+      <app-ticket-card [ticket]="ticket" (statusChange)="changeStatus(ticket.id, $event)" />
+    } @empty {
+      <p class="empty">Keine Tickets</p>
+    }
+  </section>
+
+  <section class="column progress">
+    <h2 class="column-title">
+      <span class="dot" aria-hidden="true"></span>
+      In Arbeit
+      <span class="count">{{ ticketsOf('in Arbeit').length }}</span>
+    </h2>
+
+    @for (ticket of ticketsOf('in Arbeit'); track ticket.id) {
+      <app-ticket-card [ticket]="ticket" (statusChange)="changeStatus(ticket.id, $event)" />
+    } @empty {
+      <p class="empty">Keine Tickets</p>
+    }
+  </section>
+
+  <section class="column done">
+    <h2 class="column-title">
+      <span class="dot" aria-hidden="true"></span>
+      Erledigt
+      <span class="count">{{ ticketsOf('erledigt').length }}</span>
+    </h2>
+
+    @for (ticket of ticketsOf('erledigt'); track ticket.id) {
+      <app-ticket-card [ticket]="ticket" (statusChange)="changeStatus(ticket.id, $event)" />
+    } @empty {
+      <p class="empty">Keine Tickets</p>
+    }
+  </section>
+</div>

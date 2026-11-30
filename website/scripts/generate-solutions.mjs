@@ -61,6 +61,8 @@ const worksheets = [
   {target: 'src/data/t2-stage-ab03.json', project: stageAb03, files: [{dir: 'src'}]},
   // AB 04: der Endstand (alle Quelltexte; die Datei ticket-list.append.ts gehört nicht zum Endstand der Schüler).
   {target: 'src/data/t2-stage-ab04.json', project: '02-angular-einstieg/overlay', files: [{dir: 'src'}]},
+  // AB 04, Zusatzaufgabe „Ticketnummer eingeben“: die drei Board-Dateien mit dem Feld.
+  {target: 'src/data/t2-zusatz-ab04.json', project: '02-angular-einstieg/extras/ab04-zusatz', files: [{dir: 'src'}]},
   // Fallback: die Listenfunktionen der Werkstatt, wie sie vor AB 02 sind.
   {
     target: 'src/data/t2-workshop-liste.json',

@@ -6,6 +6,7 @@ sidebar_position: 4
 ---
 
 import stage from '@site/src/data/t2-stage-ab04.json';
+import zusatz from '@site/src/data/t2-zusatz-ab04.json';
 
 # AB 04 – Ein Ticket aufrufen
 
@@ -24,14 +25,13 @@ Die Anwendung bekommt neben dem **Board** eine zweite **Ansicht**: die **Detaila
     {id: 'A_2', text: <>Das geöffnete Ticket zeigt Nummer, Titel, Stand, Priorität und Bearbeiter.</>},
     {id: 'A_3', text: <>Ein dringendes Ticket ist dort als dringend gekennzeichnet.</>},
     {id: 'A_4', text: <>Das geöffnete Ticket zeigt, wann es gemeldet wurde, als Datum in der Form TT.MM.JJJJ.</>},
-    {id: 'A_5', text: <>Ich kann auf dem Board eine Ticketnummer eingeben und das Ticket dazu öffnen.</>},
-    {id: 'A_6', text: <>Gibt es zu einer Nummer kein Ticket, steht dort „Ticket nicht gefunden“.</>},
-    {id: 'A_7', text: <>Jedes Ticket hat eine eigene Adresse. Wer sie aufruft, sieht direkt dieses Ticket.</>},
-    {id: 'A_8', text: <>Ich komme vom geöffneten Ticket zurück zum Board und sehe dort alle Änderungen, die ich vorher gemacht habe.</>},
+    {id: 'A_5', text: <>Gibt es zu einer Nummer kein Ticket, steht dort „Ticket nicht gefunden“.</>},
+    {id: 'A_6', text: <>Jedes Ticket hat eine eigene Adresse. Wer sie aufruft, sieht direkt dieses Ticket.</>},
+    {id: 'A_7', text: <>Ich komme vom geöffneten Ticket zurück zum Board und sehe dort alle Änderungen, die ich vorher gemacht habe.</>},
   ]}
 />
 
-Nicht Teil dieser Story: Ein Ticket in der Detailansicht ändern. Den Stand änderst du weiter auf dem Board. Die Tickets liegen weiter nur im Speicher der Seite und sind nach dem Neuladen wieder wie in den Beispieldaten.
+Nicht Teil dieser Story: Ein Ticket in der Detailansicht ändern. Den Stand änderst du weiter auf dem Board. Die Tickets liegen weiter nur im Speicher der Seite und sind nach dem Neuladen wieder wie in den Beispieldaten. Eine freiwillige Zusatzaufgabe am Ende ergänzt das Board um ein Feld, in dem man eine Ticketnummer eingibt.
 
 Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
@@ -39,13 +39,12 @@ Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
 | # | Task | Erfüllt |
 |---|---|---|
-| T_1 | Ansichten und Adressen festlegen | Voraussetzung für A_1, A_5, A_7 |
+| T_1 | Ansichten und Adressen festlegen | Voraussetzung für A_1, A_6 |
 | T_2 | Die Angaben eines Tickets anzeigen | A_2, A_3, A_4 |
 | T_3 | Von der Karte zur Detailansicht verlinken | A_1 |
-| T_4 | Tickets in einem Service für alle Ansichten halten | A_8 |
-| T_5 | Zurück zum Board und „Ticket nicht gefunden“ | A_6, A_8 |
-| T_6 | Ticketnummer eingeben | A_5 |
-| T_7 | Testfälle ausführen | alle |
+| T_4 | Tickets in einem Service für alle Ansichten halten | A_7 |
+| T_5 | Zurück zum Board und „Ticket nicht gefunden“ | A_5, A_7 |
+| T_6 | Testfälle ausführen | alle |
 
 </PlanningBox>
 
@@ -572,19 +571,80 @@ export class TicketDetail {
 
 <Task id="t2-ab04-a5-check">Öffne `http://localhost:4200/tickets/99` und `http://localhost:4200/tickets/abc`. Beide zeigen „Ticket nicht gefunden“. Bei einem vorhandenen Ticket führt „← Zurück zum Board“ zum Board.</Task>
 
-### Aufgabe 6 – Ticketnummer eingeben
+### Aufgabe 6 – Testfälle
 
-*Etwa 15 Minuten.*
+*Etwa 10 Minuten.*
 
-<TaskBadge>T_6 · Ticketnummer eingeben</TaskBadge>
+<TaskBadge>T_6 · Testfälle ausführen</TaskBadge>
 
-Jonas bekommt Rückfragen per Chat mit einer Ticketnummer. Er soll die Nummer direkt auf dem Board eingeben können, ohne eine Adresse zu tippen.
+<Task id="t2-ab04-a7">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
 
-<Task id="t2-ab04-a6-css">**Kopiere** den folgenden Code in `ticket-board.css` und ersetze dabei den gesamten Inhalt:</Task>
+<TestTable
+  storageKey="t2-ab04-tests"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Ticket von der Karte öffnen',
+      vorbedingung: 'Die Anwendung läuft (npm start), das Board ist offen',
+      schritte: ['Bei Ticket #4 auf „Öffnen“ klicken'],
+      erwartet: <>Die Detailansicht „Ticket #4“ erscheint. Die Adresse im Browser endet mit <code>/tickets/4</code>.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Alle Angaben stehen da',
+      vorbedingung: 'TF-01 wurde ausgeführt',
+      schritte: ['Die Angaben der Detailansicht ansehen'],
+      erwartet: <>Titel „E-Mail-Postfach der Geschäftsführung läuft voll“, Stand „Offen“, Priorität „Hoch“, Bearbeiter „Jonas Beck“.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Ein dringendes Ticket ist gekennzeichnet',
+      vorbedingung: 'TF-01 wurde ausgeführt',
+      schritte: ['Die Priorität von #4 ansehen', 'Die Detailansicht von #3 öffnen (Adresse /tickets/3) und die Priorität ansehen'],
+      erwartet: <>Bei #4 steht „Hoch“ und die Marke „dringend“. Bei #3 steht „Mittel“ ohne die Marke.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Das Meldedatum',
+      vorbedingung: 'TF-01 wurde ausgeführt',
+      schritte: ['„Gemeldet am“ bei #4 ansehen'],
+      erwartet: <>Dort steht <code>04.11.2026</code>.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Es gibt kein Ticket zur Nummer',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['Die Adresse http://localhost:4200/tickets/99 aufrufen', 'Danach die Adresse /tickets/abc aufrufen'],
+      erwartet: <>Beide Male steht „Ticket nicht gefunden“.</>,
+    },
+    {
+      id: 'TF-06',
+      beschreibung: '(A_6) Die Adresse genügt',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['In einem neuen Browser-Tab http://localhost:4200/tickets/3 aufrufen'],
+      erwartet: <>Die Detailansicht „Ticket #3“ erscheint sofort, mit Bearbeiter „nicht zugewiesen“.</>,
+    },
+    {
+      id: 'TF-07',
+      beschreibung: '(A_7) Zurück zum Board mit erhaltenen Änderungen',
+      vorbedingung: 'Das Board ist frisch geladen',
+      schritte: ['Bei #3 auf „In Arbeit →“ klicken', 'Bei #4 auf „Öffnen“ klicken', 'Auf „← Zurück zum Board“ klicken'],
+      erwartet: <>Das Board zeigt #3 in der Spalte „In Arbeit“.</>,
+    },
+  ]}
+/>
 
-<CodeFile data={stage} file="src/app/ticket-board/ticket-board.css" />
+### Zusatzaufgabe – Ticketnummer eingeben
 
-<Task id="t2-ab04-a6-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+*Freiwillig, etwa 15 Minuten.*
+
+Jonas bekommt Rückfragen per Chat mit einer Ticketnummer. Er soll die Nummer direkt auf dem Board eingeben können, ohne eine Adresse zu tippen. Das Kriterium dazu: **Z_1** – Ich kann auf dem Board eine Ticketnummer eingeben und das Ticket dazu öffnen.
+
+<Task id="t2-ab04-extra-css">**Kopiere** den folgenden Code in `ticket-board.css` und ersetze dabei den gesamten Inhalt:</Task>
+
+<CodeFile data={zusatz} file="src/app/ticket-board/ticket-board.css" />
+
+<Task id="t2-ab04-extra-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
 ```ts title="src/app/ticket-board/ticket-board.ts" {2,17,37-42}
 import { Component, computed, inject, signal } from '@angular/core';
@@ -636,9 +696,9 @@ export class TicketBoard {
 
 - `inject(Router)` holt den Router, der auch die Adressen verwaltet, genauso wie den Service.
 - `openTicket(input)` bekommt den eingegebenen Text. `trim()` entfernt Leerzeichen am Rand. Ist nichts eingegeben, passiert nichts.
-- `this.router.navigate(['/tickets', number])` wechselt per Code zur Adresse `/tickets/7`. Das ist das Gegenstück zu `routerLink` im Template. `navigate` braucht etwas Zeit und liefert deshalb ein **Promise**, eine Zusage auf ein Ergebnis, das später da ist. Du wartest hier nicht darauf, und `void` sagt das ausdrücklich.
+- `this.router.navigate(['/tickets', number])` wechselt per Code zur Adresse `/tickets/7`. Das ist das Gegenstück zu `routerLink` im Template. `void` steht davor, weil `navigate` ein Ergebnis zurückgibt, das du hier nicht brauchst. Schreibe es einfach so.
 
-<Task id="t2-ab04-a6-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen:</Task>
+<Task id="t2-ab04-extra-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen:</Task>
 
 ```html title="src/app/ticket-board/ticket-board.html" {7-10}
 <div class="toolbar">
@@ -704,81 +764,11 @@ export class TicketBoard {
 - Am Eingabefeld sind `type="text"` ein Textfeld, `inputmode="numeric"` die Zifferntastatur auf dem Handy, `placeholder` der graue Hinweistext und `aria-label` die Beschriftung für Screenreader.
 - `(keydown.enter)="…"` reagiert nur auf die Eingabetaste. `(click)` auf dem Knopf tut dasselbe, damit man die Nummer mit der Maus oder der Tastatur abschicken kann.
 
-<Task id="t2-ab04-a6-check">Gib im Board `7` ein und drücke Enter: Das Ticket #7 öffnet sich. Gib `99` ein und klicke auf „Ticket öffnen“: „Ticket nicht gefunden“.</Task>
-
-### Aufgabe 7 – Testfälle
-
-*Etwa 10 Minuten.*
-
-<TaskBadge>T_7 · Testfälle ausführen</TaskBadge>
-
-<Task id="t2-ab04-a7">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
-
-<TestTable
-  storageKey="t2-ab04-tests"
-  tests={[
-    {
-      id: 'TF-01',
-      beschreibung: '(A_1) Ticket von der Karte öffnen',
-      vorbedingung: 'Die Anwendung läuft (npm start), das Board ist offen',
-      schritte: ['Bei Ticket #4 auf „Öffnen“ klicken'],
-      erwartet: <>Die Detailansicht „Ticket #4“ erscheint. Die Adresse im Browser endet mit <code>/tickets/4</code>.</>,
-    },
-    {
-      id: 'TF-02',
-      beschreibung: '(A_2) Alle Angaben stehen da',
-      vorbedingung: 'TF-01 wurde ausgeführt',
-      schritte: ['Die Angaben der Detailansicht ansehen'],
-      erwartet: <>Titel „E-Mail-Postfach der Geschäftsführung läuft voll“, Stand „Offen“, Priorität „Hoch“, Bearbeiter „Jonas Beck“.</>,
-    },
-    {
-      id: 'TF-03',
-      beschreibung: '(A_3) Ein dringendes Ticket ist gekennzeichnet',
-      vorbedingung: 'TF-01 wurde ausgeführt',
-      schritte: ['Die Priorität von #4 ansehen', 'Die Detailansicht von #3 öffnen (Adresse /tickets/3) und die Priorität ansehen'],
-      erwartet: <>Bei #4 steht „Hoch“ und die Marke „dringend“. Bei #3 steht „Mittel“ ohne die Marke.</>,
-    },
-    {
-      id: 'TF-04',
-      beschreibung: '(A_4) Das Meldedatum',
-      vorbedingung: 'TF-01 wurde ausgeführt',
-      schritte: ['„Gemeldet am“ bei #4 ansehen'],
-      erwartet: <>Dort steht <code>04.11.2026</code>.</>,
-    },
-    {
-      id: 'TF-05',
-      beschreibung: '(A_5) Nummer eingeben',
-      vorbedingung: 'Das Board ist offen',
-      schritte: ['In das Feld „Ticketnummer“ 7 eingeben', 'Enter drücken'],
-      erwartet: <>Die Detailansicht „Ticket #7“ erscheint.</>,
-    },
-    {
-      id: 'TF-06',
-      beschreibung: '(A_6) Es gibt kein Ticket zur Nummer',
-      vorbedingung: 'Das Board ist offen',
-      schritte: ['In das Feld „Ticketnummer“ 99 eingeben und auf „Ticket öffnen“ klicken', 'Danach die Adresse /tickets/abc aufrufen'],
-      erwartet: <>Beide Male steht „Ticket nicht gefunden“.</>,
-    },
-    {
-      id: 'TF-07',
-      beschreibung: '(A_7) Die Adresse genügt',
-      vorbedingung: 'Die Anwendung läuft',
-      schritte: ['In einem neuen Browser-Tab http://localhost:4200/tickets/3 aufrufen'],
-      erwartet: <>Die Detailansicht „Ticket #3“ erscheint sofort, mit Bearbeiter „nicht zugewiesen“.</>,
-    },
-    {
-      id: 'TF-08',
-      beschreibung: '(A_8) Zurück zum Board mit erhaltenen Änderungen',
-      vorbedingung: 'Das Board ist frisch geladen',
-      schritte: ['Bei #3 auf „In Arbeit →“ klicken', 'Bei #4 auf „Öffnen“ klicken', 'Auf „← Zurück zum Board“ klicken'],
-      erwartet: <>Das Board zeigt #3 in der Spalte „In Arbeit“.</>,
-    },
-  ]}
-/>
+<Task id="t2-ab04-extra-check">Prüfe Z_1: Gib im Board `7` ein und drücke Enter: Das Ticket #7 öffnet sich. Gib `99` ein und klicke auf „Ticket öffnen“: „Ticket nicht gefunden“.</Task>
 
 ## Das hast du gelernt
 
-- Der **Router** zeigt je nach Adresse eine andere Komponente. Die Adressen stehen in `app.routes.ts`, `<router-outlet />` ist der Platz dafür, `routerLink` verlinkt, `Router.navigate` wechselt per Code.
+- Der **Router** zeigt je nach Adresse eine andere Komponente. Die Adressen stehen in `app.routes.ts`, `<router-outlet />` ist der Platz dafür, `routerLink` verlinkt.
 - Ein Platzhalter wie `:id` in der Adresse landet mit `withComponentInputBinding()` als Eingang in der Komponente, immer als Text.
 - Ein **Service** hält Daten, die mehrere Ansichten teilen. Angular legt eine Instanz an, jede Komponente holt sie mit `inject(…)`. Mit Signals darin erneuern sich alle Ansichten, die sie lesen. Er ist die **Single Source of Truth**: Es gibt nur eine Stelle, an der die Daten stehen, und von außen kann man sie nur lesen.
 - Mit `@if (…; as v)` und `@else` zeigst du etwas oder sein Gegenteil, und Pipes wie `date` formatieren Werte für die Anzeige.

@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { isUrgent } from '../ticket';
 import type { Status } from '../ticket';
 import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
@@ -14,7 +13,6 @@ import { TicketCard } from '../ticket-card/ticket-card';
 })
 export class TicketBoard {
   private readonly service = inject(TicketService);
-  private readonly router = inject(Router);
 
   protected readonly urgentOnly = signal(false);
 
@@ -32,12 +30,5 @@ export class TicketBoard {
 
   protected changeStatus(id: number, status: Status): void {
     this.service.setStatus(id, status);
-  }
-
-  protected openTicket(input: string): void {
-    const number = input.trim();
-    if (number !== '') {
-      void this.router.navigate(['/tickets', number]);
-    }
   }
 }

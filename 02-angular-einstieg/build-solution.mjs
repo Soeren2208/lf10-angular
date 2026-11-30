@@ -17,8 +17,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const stageArg = process.argv.find((arg) => arg.startsWith('--stage='));
 const stage = stageArg ? stageArg.slice('--stage='.length) : null;
+// ab04-zusatz: Endstand von AB 04 plus die Dateien der Zusatzaufgabe (extras/ab04-zusatz/)
+const extras = stage === 'ab04-zusatz' ? join(here, 'extras', 'ab04-zusatz') : null;
 const solution = join(here, stage ? `solution-${stage}` : 'solution');
-const overlay = join(here, stage ? join('stages', stage) : 'overlay');
+const overlay = join(here, stage && !extras ? join('stages', stage) : 'overlay');
 const workshop = join(here, '..', '01-typescript-werkstatt', 'solution', 'src');
 const keep = process.argv.includes('--keep');
 const withE2e = !process.argv.includes('--no-e2e');
@@ -69,6 +71,7 @@ if (!keep || !existsSync(solution)) {
 
 // 2. Quelltexte der Lösung darüberlegen
 copyTree(overlay, solution);
+if (extras) copyTree(extras, solution);
 rmSync(join(solution, 'src', 'app', 'app.spec.ts'), { force: true });
 
 // 2b. Seitentitel und Sprache (Aufgabe 1 der Schüler): lang="de" und <title>Ticket-Board</title>
@@ -97,6 +100,6 @@ if (withE2e) {
   if (!existsSync(join(here, 'e2e', 'node_modules'))) run('npm install --no-audit --no-fund', join(here, 'e2e'));
   run(`node verify.mjs ${stage ? `--stage=${stage}` : ''} ${prefix ? '--node26' : ''}`, join(here, 'e2e'));
   // Stimmen die Code-Teile im Arbeitsblatt mit der getesteten Stufe überein?
-  run(`node check-text.mjs ${stage ?? 'ab04'}`, join(here, 'e2e'));
+  run(`node check-text.mjs ${stage === 'ab04-zusatz' ? 'ab04' : (stage ?? 'ab04')}`, join(here, 'e2e'));
 }
 console.log('\nMusterlösung gebaut' + (withE2e ? ' und geprüft.' : '.'));

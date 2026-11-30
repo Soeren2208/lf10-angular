@@ -220,18 +220,12 @@ async function checksFinal() {
   check(facts3.includes('nicht zugewiesen') && facts3.includes('Drucker im Büro 2'), 'Die Adresse allein genügt (neu geladen, /tickets/3)');
 
   console.log('\nTicket nicht gefunden');
-  await page.goto(BASE);
-  await page.waitForSelector('.column');
-  await page.getByLabel('Ticketnummer').fill('99');
-  await page.getByRole('button', { name: 'Ticket öffnen' }).click();
-  await page.waitForURL('**/tickets/99');
+  await page.goto(`${BASE}/tickets/99`);
+  await page.waitForSelector('h1');
   check((await page.locator('h1').innerText()) === 'Ticket nicht gefunden', 'Nummer 99 gibt es nicht: „Ticket nicht gefunden“');
   await page.getByRole('link', { name: 'Zurück zum Board' }).click();
   await page.waitForSelector('.column');
-  await page.getByLabel('Ticketnummer').fill('7');
-  await page.getByLabel('Ticketnummer').press('Enter');
-  await page.waitForURL('**/tickets/7');
-  check((await page.locator('h1').innerText()) === 'Ticket #7', 'Nummer eingeben und Enter öffnet das Ticket');
+  check((await page.getByLabel('Ticketnummer').count()) === 0, 'Das Feld „Ticketnummer“ gehört zur Zusatzaufgabe und fehlt im Pflichtstand');
   await page.goto(`${BASE}/tickets/abc`);
   check((await page.locator('h1').innerText()) === 'Ticket nicht gefunden', 'Eine Adresse mit Buchstaben statt Nummer ergibt „Ticket nicht gefunden“');
   await page.goto(`${BASE}/irgendwas`);
@@ -239,7 +233,33 @@ async function checksFinal() {
   check(page.url() === `${BASE}/`, 'Eine unbekannte Adresse führt zum Board');
 }
 
-const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03, final: checksFinal };
+// =================================================================================================
+//  Zusatzaufgabe von AB 04: das Feld „Ticketnummer“ auf dem Board (Stand ab04-zusatz)
+// =================================================================================================
+async function checksZusatz() {
+  console.log('\nZusatzaufgabe: Ticketnummer eingeben');
+  await page.goto(BASE);
+  await page.waitForSelector('.column');
+  await page.getByLabel('Ticketnummer').fill('7');
+  await page.getByLabel('Ticketnummer').press('Enter');
+  await page.waitForURL('**/tickets/7');
+  check((await page.locator('h1').innerText()) === 'Ticket #7', 'Z_1: Nummer 7 eingeben und Enter öffnet das Ticket');
+  await page.getByRole('link', { name: '← Zurück zum Board' }).click();
+  await page.waitForSelector('.column');
+  await page.getByLabel('Ticketnummer').fill('99');
+  await page.getByRole('button', { name: 'Ticket öffnen' }).click();
+  await page.waitForURL('**/tickets/99');
+  check((await page.locator('h1').innerText()) === 'Ticket nicht gefunden', 'Z_1: Nummer 99 gibt „Ticket nicht gefunden“');
+  await page.getByRole('link', { name: 'Zurück zum Board' }).click();
+  await page.waitForSelector('.column');
+  await page.getByLabel('Ticketnummer').fill('   ');
+  await page.getByRole('button', { name: 'Ticket öffnen' }).click();
+  await page.waitForTimeout(300);
+  check(page.url() === `${BASE}/`, 'Z_1: Ein leeres Feld tut nichts');
+  check((await idsIn('open')) === '4,3,8,5', 'Das Board arbeitet mit dem Feld weiter wie vorher');
+}
+
+const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03, final: checksFinal, 'ab04-zusatz': checksZusatz };
 if (!stages[stage]) throw new Error(`Unbekannter Stand: ${stage}`);
 await stages[stage]();
 

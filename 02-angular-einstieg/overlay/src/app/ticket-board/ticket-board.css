@@ -1,9 +1,4 @@
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
   margin-bottom: 20px;
 }
 
@@ -19,22 +14,6 @@
   width: 18px;
   height: 18px;
   accent-color: var(--primary);
-}
-
-.open-ticket {
-  display: flex;
-  gap: 8px;
-}
-
-.open-ticket input {
-  width: 180px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
 }
 
 .columns {
@@ -75,6 +54,12 @@
   background: var(--done);
 }
 
+.empty {
+  padding: 16px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
 .count {
   min-width: 26px;
   padding: 0 8px;
@@ -83,11 +68,5 @@
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 600;
-  text-align: center;
-}
-
-.empty {
-  padding: 16px 0;
-  color: var(--muted);
   text-align: center;
 }

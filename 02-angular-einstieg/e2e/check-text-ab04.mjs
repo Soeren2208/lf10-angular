@@ -97,21 +97,9 @@ const cliDetailTs = [
 
 // --- Board ----------------------------------------------------------------------------------------
 const boardTsFinal = final('ticket-board/ticket-board.ts');
-let boardTsService = cut(boardTsFinal, "import { Router } from '@angular/router';\n");
-boardTsService = cut(boardTsService, '  private readonly router = inject(Router);\n');
-boardTsService = cut(
-  boardTsService,
-  [
-    '',
-    '  protected openTicket(input: string): void {',
-    '    const number = input.trim();',
-    "    if (number !== '') {",
-    "      void this.router.navigate(['/tickets', number]);",
-    '    }',
-    '  }',
-    '',
-  ].join('\n'),
-);
+// Die Zusatzaufgabe „Ticketnummer eingeben“ hat ihre eigenen Dateien (extras/ab04-zusatz/), der Pflichtstand enthält sie nicht.
+const extra = (name) => readFile('02-angular-einstieg/extras/ab04-zusatz/src/app/' + name);
+if (boardTsFinal.includes('Router') || boardTsFinal.includes('openTicket')) problems.push('Der Pflichtstand des Boards darf die Zusatzaufgabe nicht enthalten.');
 
 // --- Blöcke des Arbeitsblatts -----------------------------------------------------------------------
 const blocks = [...mdx.matchAll(/```(\w+) title="([^"]+)"([^\n]*)\n([\s\S]*?)```/g)].map((match) => ({
@@ -130,12 +118,12 @@ const expectations = [
   ['src/app/ticket-card/ticket-card.ts', 0, final('ticket-card/ticket-card.ts'), stageAb03('ticket-card/ticket-card.ts'), 'ticket-card.ts (Aufgabe 3)'],
   ['src/app/ticket-card/ticket-card.html', 0, final('ticket-card/ticket-card.html'), stageAb03('ticket-card/ticket-card.html'), 'ticket-card.html (Aufgabe 3)'],
   ['src/app/ticket.service.ts', 0, final('ticket.service.ts'), null, 'ticket.service.ts (Aufgabe 4)'],
-  ['src/app/ticket-board/ticket-board.ts', 0, boardTsService, stageAb03('ticket-board/ticket-board.ts'), 'ticket-board.ts nach Aufgabe 4'],
+  ['src/app/ticket-board/ticket-board.ts', 0, boardTsFinal, stageAb03('ticket-board/ticket-board.ts'), 'ticket-board.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 1, detailTsService, detailTsOwn, 'ticket-detail.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 2, detailTsFinal, detailTsService, 'ticket-detail.ts nach Aufgabe 5'],
   ['src/app/ticket-detail/ticket-detail.html', 1, detailHtmlFinal, detailHtmlFacts, 'ticket-detail.html nach Aufgabe 5'],
-  ['src/app/ticket-board/ticket-board.ts', 1, boardTsFinal, boardTsService, 'ticket-board.ts nach Aufgabe 6'],
-  ['src/app/ticket-board/ticket-board.html', 0, final('ticket-board/ticket-board.html'), stageAb03('ticket-board/ticket-board.html'), 'ticket-board.html (Aufgabe 6)'],
+  ['src/app/ticket-board/ticket-board.ts', 1, extra('ticket-board/ticket-board.ts'), boardTsFinal, 'ticket-board.ts (Zusatzaufgabe)'],
+  ['src/app/ticket-board/ticket-board.html', 0, extra('ticket-board/ticket-board.html'), final('ticket-board/ticket-board.html'), 'ticket-board.html (Zusatzaufgabe)'],
 ];
 
 for (const [title, index, expected, previous, description] of expectations) {
