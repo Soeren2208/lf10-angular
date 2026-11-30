@@ -16,7 +16,7 @@ Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe
 | [Listen auswerten: Array-Methoden](/infoblaetter/array-methoden) | Pfeilfunktionen, `filter`, `map`, `find`, `reduce` und `sort` – welche Methode wofür |
 | [Unveränderlich arbeiten](/infoblaetter/unveraenderlich) | Kopien mit dem Spread-Operator, `readonly` und warum Angular neue Objekte braucht |
 | [Klassen in TypeScript](/infoblaetter/klassen) | Aufbau, Konstruktor-Attribute, die Falle mit `this` – und was anders ist als in Java |
-| [Daten laden: async und await](/infoblaetter/async-await) | `Promise`, `await`, `fetch` und die Fehlerantwort, `try`/`catch`, das `Result` und warum Typen am Rand nur Behauptungen sind |
+| [Signals](/infoblaetter/signals) | `signal`, `computed`, `set` und `update`: Werte, die Angular beobachten kann, und die häufigsten Fehler |
 | [Single Page Application](/infoblaetter/single-page-application) | Klassische Seiten und SPA im Vergleich mit Simulation: was beim Wechsel der Adresse ersetzt wird, was erhalten bleibt, Vor- und Nachteile |
 
 :::info Rechner noch nicht eingerichtet?
