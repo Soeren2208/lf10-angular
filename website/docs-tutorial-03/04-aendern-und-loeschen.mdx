@@ -13,23 +13,39 @@ Lena kann Serien anlegen. Jetzt soll sie sie auch **korrigieren** und **entferne
 
 ## Die Anforderung
 
+Dieses Arbeitsblatt setzt zwei Stories um. Die Kriterien sind über beide Stories durchnummeriert.
+
+### Story 1 – Einen Titel korrigieren
+
 <StoryCard
   story={<>
-    <strong>Als</strong> Redakteurin, die einen Tippfehler in einem Titel entdeckt oder eine Serie nicht mehr braucht, <strong>möchte ich</strong> Titel in der Liste ändern und Serien löschen, <strong>damit</strong> die Liste stimmt und niemand mit falschen oder überflüssigen Einträgen arbeitet.
+    <strong>Als</strong> Redakteurin, die in einem Titel einen Tippfehler entdeckt, <strong>möchte ich</strong> den Titel einer Serie korrigieren, <strong>damit</strong> die Serie unter ihrem richtigen Titel zu finden ist und niemand sie wegen der falschen Schreibweise ein zweites Mal anlegt.
   </>}
   criteria={[
-    {id: 'A_1', text: <>Ich kann den Titel einer Serie direkt in der Liste ändern.</>},
-    {id: 'A_2', text: <>Nach dem Speichern steht der neue Titel in der Liste, die Nummer der Serie bleibt gleich.</>},
+    {id: 'A_1', text: <>Ich kann den Titel einer Serie ändern, ohne die Ansicht zu wechseln.</>},
+    {id: 'A_2', text: <>Nach dem Speichern zeigt die Serie den neuen Titel, ihre Nummer bleibt gleich.</>},
     {id: 'A_3', text: <>Ich kann das Ändern abbrechen, dann bleibt der alte Titel.</>},
     {id: 'A_4', text: <>Ein leerer Titel wird nicht angenommen, und ich sehe, dass er fehlt.</>},
-    {id: 'A_5', text: <>Trägt eine andere Serie den Titel schon, sehe ich das und kann nicht speichern.</>},
-    {id: 'A_6', text: <>Ich kann eine Serie löschen, muss das aber vorher bestätigen.</>},
-    {id: 'A_7', text: <>Bestätige ich nicht, bleibt die Serie in der Liste.</>},
-    {id: 'A_8', text: <>Klappt das Ändern oder Löschen nicht, sehe ich eine Meldung, die sagt, woran es liegt, und die Liste bleibt, wie sie war.</>},
+    {id: 'A_5', text: <>Trägt eine andere Serie den Titel schon, sehe ich das und kann nicht speichern. Die Serie selbst darf ihren Titel behalten oder nur anders schreiben.</>},
+    {id: 'A_6', text: <>Klappt das Ändern nicht, sehe ich eine Meldung, die sagt, woran es liegt, und die Serie behält ihren alten Titel.</>},
   ]}
 />
 
-Nicht Teil dieser Story: Die Details einer Serie kommen im nächsten Arbeitsblatt.
+### Story 2 – Eine Serie entfernen
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Redakteurin, die eine Serie nicht mehr braucht, <strong>möchte ich</strong> sie entfernen, <strong>damit</strong> die Redaktion nur mit Serien arbeitet, die sie noch braucht, und keine Serie durch einen Fehlklick verloren geht.
+  </>}
+  criteria={[
+    {id: 'A_7', text: <>Bevor eine Serie entfernt wird, muss ich das bestätigen.</>},
+    {id: 'A_8', text: <>Nach meiner Bestätigung ist die Serie entfernt und nicht mehr zu sehen.</>},
+    {id: 'A_9', text: <>Bestätige ich nicht, bleibt die Serie erhalten.</>},
+    {id: 'A_10', text: <>Klappt das Entfernen nicht, sehe ich eine Meldung, die sagt, woran es liegt, und die Serie bleibt erhalten.</>},
+  ]}
+/>
+
+Nicht Teil dieser Stories: Die Details einer Serie kommen im nächsten Arbeitsblatt.
 
 Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
@@ -37,11 +53,11 @@ Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
 | # | Task | Erfüllt |
 |---|---|---|
-| T_1 | Ändern und Löschen beim Server | Voraussetzung für A_2, A_6 |
-| T_2 | Ändern und Löschen im Service | A_2, A_6, Voraussetzung für A_8 |
+| T_1 | Ändern und Löschen beim Server | Voraussetzung für A_2, A_8 |
+| T_2 | Ändern und Löschen im Service | A_2, A_8, Voraussetzung für A_6, A_10 |
 | T_3 | Ändern in der Liste | A_1, A_3, A_4, A_5 |
-| T_4 | Löschen in der Liste | A_6, A_7 |
-| T_5 | Die Liste mit dem Service verbinden | A_8, Voraussetzung für A_1–A_7 |
+| T_4 | Löschen in der Liste | A_7, A_9 |
+| T_5 | Die Liste mit dem Service verbinden | A_6, A_10, Voraussetzung für A_1–A_5, A_7–A_9 |
 | T_6 | Testfälle ausführen | alle |
 
 </PlanningBox>
@@ -252,7 +268,7 @@ export class ShowService {
 - In `rename` ersetzt die Liste **eine** Serie: `shows.map(…)` geht jede Serie durch und baut eine **neue Liste**. Die Funktion in `map` entscheidet für jede Serie, was in die neue Liste kommt. `map` kennst du von `dtos.map(…)` in AB 01.
 - `show.id === updated.id ? updated : show` ist eine **Bedingung mit Ergebnis**: Vor dem `?` steht die Frage, dahinter, was herauskommt, wenn sie stimmt (`updated`), und nach dem `:`, was sonst herauskommt (`show`). Es ist ein `if`/`else`, das einen Wert liefert. Hat die Serie die Nummer der geänderten, kommt die **geänderte** in die Liste, sonst bleibt die alte.
 - In `remove` verschwindet eine Serie: `shows.filter((show) => show.id !== id)` baut eine neue Liste und behält nur die Serien, für die die Funktion `true` liefert. Hier sind es alle, deren Nummer **nicht** die gelöschte ist. `filter` ist neu: Wie `map` verändert es die Liste nicht, es liefert eine neue.
-- Der Service ändert die Liste **erst, wenn der Server Ja gesagt hat** (im `next`). Kommt ein Fehler, bleibt die Liste, wie sie war, und `changeError` hält den Grund (A_8). Der Service kennt weder die Liste noch die Zeilen.
+- Der Service ändert die Liste **erst, wenn der Server Ja gesagt hat** (im `next`). Kommt ein Fehler, bleibt die Liste, wie sie war, und `changeError` hält den Grund (A_6, A_10). Der Service kennt weder die Liste noch die Zeilen.
 
 ### Aufgabe 3 – Ändern in der Liste
 
@@ -392,7 +408,7 @@ export class ShowList {
 
 <TaskBadge>T_4 · Löschen in der Liste</TaskBadge>
 
-Eine gelöschte Serie ist weg. Deshalb löscht ein Klick auf „Löschen“ **nicht sofort**: Die Zeile fragt erst nach, und erst „Ja, löschen“ löst es aus. „Nein“ stellt die Zeile zurück, es ist nichts passiert (A_7). Die Liste braucht dafür einen zweiten Zustand pro Zeile, `confirming`, und einen zweiten Ausgang, `remove`.
+Eine gelöschte Serie ist weg. Deshalb löscht ein Klick auf „Löschen“ **nicht sofort**: Die Zeile fragt erst nach, und erst „Ja, löschen“ löst es aus. „Nein“ stellt die Zeile zurück, es ist nichts passiert (A_9). Die Liste braucht dafür einen zweiten Zustand pro Zeile, `confirming`, und einen zweiten Ausgang, `remove`.
 
 <Task id="t3-ab04-a4-class">**Ergänze** in `show-list.ts` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
 
@@ -662,42 +678,42 @@ Alle Knöpfe „Ändern“ und „Löschen“ sind gesperrt, auch „Speichern�
     },
     {
       id: 'TF-05',
-      beschreibung: '(A_6) Eine Serie löschen, mit Bestätigung',
+      beschreibung: '(A_7, A_8) Eine Serie entfernen, mit Bestätigung',
       vorbedingung: 'Die Anwendung ist frisch geladen',
       schritte: ['In der Zeile „The Witcher“ auf „Löschen“ klicken', 'Die Frage lesen', 'Auf „Ja, löschen“ klicken'],
       erwartet: <>Zuerst fragt die Zeile „Serie „The Witcher“ wirklich löschen?“ mit „Ja, löschen“ und „Nein“. Nach „Ja, löschen“ ist die Zeile weg, in der Liste stehen drei Serien.</>,
     },
     {
       id: 'TF-06',
-      beschreibung: '(A_7) Das Löschen nicht bestätigen',
+      beschreibung: '(A_9) Das Entfernen nicht bestätigen',
       vorbedingung: 'Die Anwendung ist frisch geladen',
       schritte: ['In der Zeile „Downton Abbey“ auf „Löschen“ klicken', 'Auf „Nein“ klicken'],
       erwartet: <>Die Zeile zeigt wieder „Downton Abbey“ mit „Ändern“ und „Löschen“. Die Liste ist unverändert, auch nach einem Neuladen.</>,
     },
     {
       id: 'TF-07',
-      beschreibung: '(A_8) Die Serie gibt es nicht mehr',
+      beschreibung: '(A_6) Die Serie gibt es nicht mehr',
       vorbedingung: 'Die Anwendung ist in zwei Browser-Tabs offen',
       schritte: ['In Tab 2 die Serie „Friends“ löschen', 'In Tab 1, ohne neu zu laden, den Titel von „Friends“ in Freunde ändern und speichern'],
       erwartet: <>In Tab 1 steht über der Liste in einer roten Box „Diese Serie gibt es nicht.“ Das Feld bleibt offen mit „Freunde“, und die Liste zeigt weiter „Friends“.</>,
     },
     {
       id: 'TF-08',
-      beschreibung: '(A_8) Der Server lehnt den Titel ab',
+      beschreibung: '(A_6) Der Server lehnt den Titel ab',
       vorbedingung: 'Die Anwendung ist in zwei Browser-Tabs offen',
       schritte: ['In Tab 2 die Serie Dune anlegen', 'In Tab 1, ohne neu zu laden, den Titel von „Vikings“ in Dune ändern und speichern'],
       erwartet: <>In Tab 1 steht über der Liste „Eine Serie mit diesem Titel gibt es schon.“ Die Zeile bleibt im Änderungsmodus, die Liste zeigt weiter „Vikings“.</>,
     },
     {
       id: 'TF-09',
-      beschreibung: '(A_8) Serverfehler beim Ändern',
+      beschreibung: '(A_6) Serverfehler beim Ändern',
       vorbedingung: 'Die Anwendung läuft',
       schritte: ['In der Zeile „Vikings“ auf „Ändern“ klicken', 'Den Titel in Fehler ändern', 'Auf „Speichern“ klicken'],
       erwartet: <>Über der Liste steht „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“ Das Feld bleibt offen, die Liste zeigt weiter „Vikings“.</>,
     },
     {
       id: 'TF-10',
-      beschreibung: '(A_8) Server nicht erreichbar beim Löschen',
+      beschreibung: '(A_10) Server nicht erreichbar beim Löschen',
       vorbedingung: 'Die Anwendung läuft',
       schritte: ['Den Server mit Strg + C beenden', 'In der Zeile „Vikings“ auf „Löschen“ klicken', 'Auf „Ja, löschen“ klicken', 'Den Server mit npm start starten', 'Erneut auf „Ja, löschen“ klicken'],
       erwartet: <>Nach dem ersten Klick steht über der Liste „Der Server ist nicht erreichbar. Läuft er?“, die Zeile „Vikings“ und die Frage bleiben. Nach dem zweiten Klick ist die Zeile weg und die Meldung auch.</>,

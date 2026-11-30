@@ -15,12 +15,12 @@ Die Redaktionsliste beginnt mit dem Wichtigsten: Du holst die Serien von einem S
 
 <StoryCard
   story={<>
-    <strong>Als</strong> Redakteurin, die für einen Artikel eine Serie sucht, <strong>möchte ich</strong> alle Serien der Redaktion in einer Liste sehen, <strong>damit</strong> ich schnell erkenne, ob eine Serie schon erfasst ist.
+    <strong>Als</strong> Redakteurin, die für einen Artikel eine Serie sucht, <strong>möchte ich</strong> alle Serien der Redaktion sehen, <strong>damit</strong> ich schnell erkenne, ob eine Serie schon erfasst ist.
   </>}
   criteria={[
     {id: 'A_1', text: <>Ich sehe alle erfassten Serien mit Nummer und Titel.</>},
-    {id: 'A_2', text: <>Solange die Liste lädt, sehe ich, dass etwas passiert.</>},
-    {id: 'A_3', text: <>Ist die Liste geladen, ist die Ladeanzeige weg.</>},
+    {id: 'A_2', text: <>Solange die Serien laden, sehe ich, dass etwas passiert.</>},
+    {id: 'A_3', text: <>Sind die Serien geladen, ist die Ladeanzeige weg.</>},
   ]}
 />
 
@@ -194,6 +194,7 @@ export class Show {
 
 - `static` hinter dem Methodennamen bedeutet: Die Methode gehört zur **Klasse**, nicht zu einem einzelnen Objekt. Du rufst sie so auf: `Show.fromDto(dto)`. Ein Objekt braucht man dafür nicht, im Gegenteil: Sie **erzeugt** das Objekt.
 - Der Konstruktor mit `readonly id` und `readonly title` legt, wie in der Werkstatt, die beiden Felder an. `readonly` heißt: Eine Serie ändert man nicht, man ersetzt sie durch eine neue. Das passt zu Signals.
+- Vor den beiden Feldern steht **kein** `private`. In der Werkstatt war `private tickets` Zustand, den nur der Speicher selbst anfasst. Eine Serie dagegen ist ein **Datensatz**, den andere lesen sollen: Die Liste zeigt `show.id` und `show.title`, und `Show` selbst kennt die Liste nicht. Ohne eine Angabe ist ein Feld in TypeScript `public`, also von außen lesbar. `private` würde das Lesen verbieten, `protected` nur Unterklassen erlauben. Ändern kann man die Felder trotzdem nicht, dafür sorgt `readonly`.
 
 ### Aufgabe 4 – Serien vom Server holen
 

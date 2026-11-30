@@ -15,16 +15,16 @@ Bisher liest die Anwendung nur. Jetzt schreibt sie: Lena trägt eine neue Serie 
 
 <StoryCard
   story={<>
-    <strong>Als</strong> Redakteurin, die eine neue Serie entdeckt hat, <strong>möchte ich</strong> sie mit ihrem Titel in die Liste eintragen, <strong>damit</strong> meine Kolleginnen sie sehen und niemand sie doppelt anlegt.
+    <strong>Als</strong> Redakteurin, die eine neue Serie entdeckt hat, <strong>möchte ich</strong> sie mit ihrem Titel erfassen, <strong>damit</strong> meine Kolleginnen sie sehen und niemand sie doppelt anlegt.
   </>}
   criteria={[
     {id: 'A_1', text: <>Ich kann den Titel einer neuen Serie eingeben und absenden.</>},
-    {id: 'A_2', text: <>Nach dem Absenden steht die Serie in der Liste, mit der Nummer, die der Server vergeben hat.</>},
-    {id: 'A_3', text: <>Das Formular sagt mir, welche Nummer die neue Serie bekommen hat.</>},
+    {id: 'A_2', text: <>Nach dem Absenden steht die Serie bei den erfassten Serien, mit einer Nummer, die das System vergeben hat.</>},
+    {id: 'A_3', text: <>Ich erfahre, welche Nummer die neue Serie bekommen hat.</>},
     {id: 'A_4', text: <>Ein leerer Titel wird nicht angenommen, und ich sehe, dass er fehlt.</>},
-    {id: 'A_5', text: <>Gibt es den Titel schon in der Liste, sehe ich das und kann nicht absenden.</>},
-    {id: 'A_6', text: <>Lehnt der Server den Titel ab, zum Beispiel weil eine Kollegin die Serie gerade angelegt hat, sehe ich seine Begründung am Formular, und mein Titel bleibt stehen.</>},
-    {id: 'A_7', text: <>Klappt das Anlegen aus einem anderen Grund nicht, weil der Server ein Problem hat oder nicht erreichbar ist, sehe ich die Meldung am Formular, und mein Titel bleibt stehen.</>},
+    {id: 'A_5', text: <>Gibt es den Titel schon, sehe ich das und kann nicht absenden. Groß- und Kleinschreibung und Leerzeichen am Rand zählen dabei nicht.</>},
+    {id: 'A_6', text: <>Wird der Titel abgelehnt, zum Beispiel weil eine Kollegin die Serie gerade angelegt hat, sehe ich die Begründung, und mein Titel bleibt stehen.</>},
+    {id: 'A_7', text: <>Klappt das Anlegen aus einem anderen Grund nicht, weil es ein technisches Problem gibt oder keine Verbindung besteht, sehe ich eine Meldung, und mein Titel bleibt stehen.</>},
   ]}
 />
 

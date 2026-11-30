@@ -21,11 +21,12 @@ Dieses Arbeitsblatt setzt zwei Stories um. Die Kriterien sind über beide Storie
 
 <StoryCard
   story={<>
-    <strong>Als</strong> Support-Mitarbeiter, der ein Ticket übernimmt, <strong>möchte ich</strong> den Stand des Tickets mit einem Klick ändern, <strong>damit</strong> das Team sofort sieht, woran gearbeitet wird.
+    <strong>Als</strong> Support-Mitarbeiter, der ein Ticket übernimmt, <strong>möchte ich</strong> den Stand des Tickets ändern, <strong>damit</strong> das Team sofort sieht, woran gearbeitet wird, und niemand ein Ticket doppelt übernimmt.
   </>}
   criteria={[
-    {id: 'A_1', text: <>Auf der Karte eines Tickets kann ich den Stand wählen, in den es wechseln soll: von „Offen“ nach „In Arbeit“, von „In Arbeit“ nach „Offen“ oder „Erledigt“, von „Erledigt“ zurück nach „In Arbeit“.</>},
-    {id: 'A_2', text: <>Nach meiner Wahl steht das Ticket sofort in der Spalte des neuen Standes.</>},
+    {id: 'A_1', text: <>Ich kann den Stand eines Tickets mit einem Klick ändern.</>},
+    {id: 'A_2', text: <>Zur Wahl stehen nur diese Wechsel: von „Offen“ nach „In Arbeit“, von „In Arbeit“ nach „Offen“ oder „Erledigt“, von „Erledigt“ zurück nach „In Arbeit“.</>},
+    {id: 'A_3', text: <>Nach meiner Wahl steht das Ticket sofort bei seinem neuen Stand, ohne dass ich die Seite neu laden muss.</>},
   ]}
 />
 
@@ -36,9 +37,9 @@ Dieses Arbeitsblatt setzt zwei Stories um. Die Kriterien sind über beide Storie
     <strong>Als</strong> Teamleiterin, die die Arbeit im Team verteilt, <strong>möchte ich</strong> sehen, wie viele Tickets in welchem Stand sind, <strong>damit</strong> ich erkenne, wo es sich staut.
   </>}
   criteria={[
-    {id: 'A_3', text: <>Über jeder Spalte steht die Anzahl ihrer Tickets.</>},
-    {id: 'A_4', text: <>Wechselt ein Ticket den Stand, stimmen die Anzahlen sofort.</>},
-    {id: 'A_5', text: <>Ist nur die Anzeige der dringenden Tickets gewählt, zählt die Anzahl nur die Tickets, die zu sehen sind.</>},
+    {id: 'A_4', text: <>Zu jedem Stand sehe ich die Anzahl seiner Tickets.</>},
+    {id: 'A_5', text: <>Wechselt ein Ticket den Stand, stimmen die Anzahlen sofort, ohne dass ich die Seite neu laden muss.</>},
+    {id: 'A_6', text: <>Ist nur die Anzeige der dringenden Tickets gewählt, zählt die Anzahl nur die Tickets, die zu sehen sind.</>},
   ]}
 />
 
@@ -50,12 +51,12 @@ Daraus hat dein Team im Sprint-Planning-Meeting 3 folgende Tasks abgeleitet:
 
 | # | Task | Erfüllt |
 |---|---|---|
-| T_1 | Karte: Wechsel anbieten und dem Board melden | A_1 |
-| T_2 | Board: Stand eines Tickets ändern | A_2 |
+| T_1 | Karte: Wechsel anbieten und dem Board melden | A_1, A_2 |
+| T_2 | Board: Stand eines Tickets ändern | A_3 |
 | T_3 | Experiment: Ein Kollege übernimmt ein Ticket | Voraussetzung für T_4 |
 | T_4 | Zustand des Boards als Signal halten | Voraussetzung für T_5 |
 | T_5 | Abgeleitete Werte mit `computed` berechnen | Voraussetzung für AB 04 |
-| T_6 | Anzahl über jeder Spalte zeigen | A_3, A_4, A_5 |
+| T_6 | Anzahl über jeder Spalte zeigen | A_4, A_5, A_6 |
 | T_7 | Testfälle ausführen | alle |
 
 </PlanningBox>
@@ -609,49 +610,49 @@ export class TicketCard {
   tests={[
     {
       id: 'TF-01',
-      beschreibung: '(A_1) Wechsel anbieten',
+      beschreibung: '(A_1, A_2) Wechsel anbieten',
       vorbedingung: 'Die Anwendung läuft (npm start), die Seite ist frisch geladen',
       schritte: ['Die Knöpfe der Karte #3 (Offen), #2 (In Arbeit) und #6 (Erledigt) ansehen'],
       erwartet: <>#3 hat „In Arbeit →“. #2 hat „← Offen“ und „Erledigt →“. #6 hat „← In Arbeit“.</>,
     },
     {
       id: 'TF-02',
-      beschreibung: '(A_2) Der Stand wechselt sofort',
+      beschreibung: '(A_3) Der Stand wechselt sofort',
       vorbedingung: 'Die Seite ist frisch geladen',
       schritte: ['Bei #3 auf „In Arbeit →“ klicken'],
       erwartet: <>#3 steht sofort in „In Arbeit“, zwischen #2 und #7. In „Offen“ stehen noch 4, 8 und 5.</>,
     },
     {
       id: 'TF-03',
-      beschreibung: '(A_2) Zurück in den vorigen Stand',
+      beschreibung: '(A_3) Zurück in den vorigen Stand',
       vorbedingung: 'TF-02 wurde ausgeführt',
       schritte: ['Bei #3 auf „← Offen“ klicken'],
       erwartet: <>#3 steht wieder in „Offen“, an dritter Stelle nach 4. Die Reihenfolge in „Offen“ ist 4, 3, 8, 5.</>,
     },
     {
       id: 'TF-04',
-      beschreibung: '(A_3) Anzahl über jeder Spalte',
+      beschreibung: '(A_4) Anzahl über jeder Spalte',
       vorbedingung: 'Die Seite ist frisch geladen',
       schritte: ['Die Zahlen hinter den Spaltenüberschriften ansehen'],
       erwartet: <>„Offen“ zeigt 4, „In Arbeit“ 2, „Erledigt“ 2.</>,
     },
     {
       id: 'TF-05',
-      beschreibung: '(A_4) Die Anzahlen folgen dem Wechsel',
+      beschreibung: '(A_5) Die Anzahlen folgen dem Wechsel',
       vorbedingung: 'Die Seite ist frisch geladen',
       schritte: ['Bei #3 auf „In Arbeit →“ klicken', 'Die Zahlen ansehen'],
       erwartet: <>Die Zahlen sind 3, 3 und 2.</>,
     },
     {
       id: 'TF-06',
-      beschreibung: '(A_5) Mit dem Schalter zählen die Anzahlen nur, was zu sehen ist',
+      beschreibung: '(A_6) Mit dem Schalter zählen die Anzahlen nur, was zu sehen ist',
       vorbedingung: 'Die Seite ist frisch geladen',
       schritte: ['Den Haken „Nur dringende Tickets zeigen“ setzen', 'Die Zahlen ansehen'],
       erwartet: <>Die Zahlen sind 1, 1 und 0.</>,
     },
     {
       id: 'TF-07',
-      beschreibung: '(A_2, A_5) Ein Wechsel bei gesetztem Schalter',
+      beschreibung: '(A_3, A_6) Ein Wechsel bei gesetztem Schalter',
       vorbedingung: 'TF-06 wurde ausgeführt, der Haken ist gesetzt',
       schritte: ['Bei #2 auf „Erledigt →“ klicken', 'Die Zahlen und die Spalten ansehen'],
       erwartet: <>#2 verschwindet vom Board, weil ein erledigtes Ticket nicht dringend ist. Die Zahlen sind 1, 0 und 0. „In Arbeit“ und „Erledigt“ zeigen „Keine Tickets“.</>,
