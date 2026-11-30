@@ -11,6 +11,7 @@ import PlanningBox from '@site/src/components/PlanningBox';
 import CodeFile from '@site/src/components/CodeFile';
 import DataFlow from '@site/src/components/DataFlow';
 import ClassDiagram from '@site/src/components/ClassDiagram';
+import SpaVergleich from '@site/src/components/SpaVergleich';
 
 export default {
   // Bestehende Docusaurus-MDX-Komponenten übernehmen ...
@@ -27,4 +28,5 @@ export default {
   CodeFile,
   DataFlow,
   ClassDiagram,
+  SpaVergleich,
 };

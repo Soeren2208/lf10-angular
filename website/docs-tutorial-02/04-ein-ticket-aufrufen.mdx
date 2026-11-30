@@ -61,11 +61,11 @@ Die Ansicht trägt die Nummer in der Überschrift, darunter stehen Titel, Stand,
 
 ### Aufgabe 1 – Seiten und Adressen
 
-*Etwa 15 Minuten.*
+*Etwa 20 Minuten.*
 
 <TaskBadge>T_1 · Seiten und Adressen festlegen</TaskBadge>
 
-Bisher besteht die Anwendung aus einer Seite. Jetzt kommt eine zweite dazu. In einer Angular-Anwendung wechselst du nicht zwischen HTML-Dateien. Der **Router** zeigt je nach Adresse im Browser eine andere Komponente: `/` zeigt das Board, `/tickets/4` das Ticket #4.
+Bisher besteht die Anwendung aus einer Seite. Jetzt kommt eine zweite dazu. In einer Angular-Anwendung wechselst du nicht zwischen HTML-Dateien. Der **Router** zeigt je nach Adresse im Browser eine andere Komponente: `/` zeigt das Board, `/tickets/4` das Ticket #4. Was dabei im Browser passiert und warum man Anwendungen so baut, erklärt das Infoblatt [Single Page Application](/infoblaetter/single-page-application) mit einer Simulation. Du musst es nicht vorher lesen, am Ende dieser Aufgabe prüfst du es in deinem eigenen Projekt.
 
 <Task id="t2-ab04-a1-generate">Lege mit der Angular-CLI die Komponente `ticket-detail` an, wie in AB 01 die Karte.</Task>
 
@@ -122,6 +122,15 @@ export class App {}
 - `routerLink="/"` macht den Titel zu einem Link zum Board. Die Seite wird dabei nicht neu geladen, nur die Komponente wechselt. Beide Teile, `RouterOutlet` und `RouterLink`, stehen in `imports`, sonst kennt die App sie nicht.
 
 <Task id="t2-ab04-a1-check">Prüfe im Browser: `http://localhost:4200/` zeigt das Board. `http://localhost:4200/tickets/4` zeigt „ticket-detail works!“. Eine unbekannte Adresse wie `http://localhost:4200/irgendwas` führt zurück zum Board.</Task>
+
+<Task id="t2-ab04-a1-network">**Beobachte**, was beim Wechsel der Adresse passiert. Öffne `http://localhost:4200/tickets/4`, danach die Entwicklerwerkzeuge des Browsers (**F12**) und den Reiter **Netzwerk** (Network). Leere die Liste mit dem Symbol „Clear“ (der durchgestrichene Kreis). Klicke dann in der Kopfzeile auf „Ticket-Board“. Das Board erscheint. Sieh dir die Liste an. Drücke danach **F5** und sieh sie dir noch einmal an. Schreibe in einem Satz auf, was der Router also tut, wenn du auf den Titel klickst.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Nach dem Klick auf den Titel bleibt die Liste **leer**: Es gibt keine neue Anfrage, denn der Router tauscht nur die Komponente aus (Board statt Ticket) und ändert die Adresse. Die Anwendung ist schon im Browser. Nach F5 füllt sich die Liste mit vielen Einträgen: Der Browser holt das Dokument, das JavaScript und die Stile neu, und die Anwendung startet von vorn. Das ist der Unterschied zu einer klassischen Seite, bei der jeder Klick auf einen Link so einen Ladevorgang auslöst. Im Infoblatt kannst du beides nebeneinander ausprobieren.
+
+</details>
 
 ### Aufgabe 2 – Die Angaben eines Tickets
 

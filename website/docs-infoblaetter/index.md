@@ -17,6 +17,7 @@ Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe
 | [Unveränderlich arbeiten](/infoblaetter/unveraenderlich) | Kopien mit dem Spread-Operator, `readonly` und warum Angular neue Objekte braucht |
 | [Klassen in TypeScript](/infoblaetter/klassen) | Aufbau, Konstruktor-Attribute, die Falle mit `this` – und was anders ist als in Java |
 | [Daten laden: async und await](/infoblaetter/async-await) | `Promise`, `await`, `fetch` und die Fehlerantwort, `try`/`catch`, das `Result` und warum Typen am Rand nur Behauptungen sind |
+| [Single Page Application](/infoblaetter/single-page-application) | Klassische Seiten und SPA im Vergleich mit Simulation: was beim Wechsel der Adresse ersetzt wird, was erhalten bleibt, Vor- und Nachteile |
 
 :::info Rechner noch nicht eingerichtet?
 Das ist kein Infoblatt, sondern die Voraussetzung für alle Tutorials: [Entwicklungsumgebung einrichten](/vorbereitung/einrichten).
