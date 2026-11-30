@@ -407,7 +407,145 @@ async function checksAb04() {
   check((await ids()) === '3,4' && (await banner().count()) === 0, 'Ein neuer Versuch, der klappt, löscht die Serie und die Meldung verschwindet');
 }
 
-const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03, ab04: checksAb04 };
+// =================================================================================================
+//  AB 05: Details von TVmaze
+// =================================================================================================
+async function checksAb05() {
+  console.log('\nAB 05: Details von TVmaze');
+  const detail = page.locator('app-show-detail');
+  const tick = () => page.waitForTimeout(150);
+  const pick = (title) => page.getByRole('button', { name: title, exact: true });
+  const row = (id) => page.locator('tbody tr').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${id}$`) }) });
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+  // TVmaze wird im Test nachgestellt: gleiche Antworten, jederzeit, ohne Anfragebegrenzung.
+  const cors = { 'access-control-allow-origin': '*' };
+  const known = {
+    vikings: { name: 'Vikings', premiered: '2013-03-03', image: { medium: 'https://static.tvmaze.com/v.jpg', original: 'https://static.tvmaze.com/v.jpg' }, summary: '<p><b>Vikings</b> erzählt von Ragnar.</p>' },
+    friends: { name: 'Friends', premiered: '1994-09-22', image: null, summary: '<p>Sechs Freunde.</p><img src="x" onerror="window.__xss=1"><script>window.__xss=2</script>' },
+    'downton abbey': { name: 'Downton Abbey', premiered: '2010-09-26', image: { medium: 'https://static.tvmaze.com/d.jpg', original: 'https://static.tvmaze.com/d.jpg' }, summary: null },
+    'the witcher': { name: 'The Witcher', premiered: '2019-12-20', image: { medium: 'https://static.tvmaze.com/w.jpg', original: 'https://static.tvmaze.com/w.jpg' }, summary: '<p>Geralt.</p>' },
+  };
+  const tvmaze = { delay: {}, mode: 'ok', urls: [] };
+  await page.route('https://static.tvmaze.com/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: PNG, headers: cors }));
+  await page.route('https://api.tvmaze.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    tvmaze.urls.push(route.request().url());
+    await new Promise((resolve) => setTimeout(resolve, tvmaze.delay[q.toLowerCase()] ?? 0));
+    if (tvmaze.mode === 'offline') return route.abort('connectionrefused');
+    if (tvmaze.mode === 'busy') return route.fulfill({ status: 429, contentType: 'application/json', body: '{}', headers: cors });
+    if (tvmaze.mode === 'broken') return route.fulfill({ status: 503, contentType: 'application/json', body: '{}', headers: cors });
+    const found = known[q.trim().toLowerCase()];
+    if (!found) return route.fulfill({ status: 404, contentType: 'application/json', body: '{"name":"Not Found","status":404}', headers: cors });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(found), headers: cors });
+  });
+
+  await open();
+  await page.waitForSelector('tbody tr');
+  check((await detail.count()) === 0, 'Ohne Auswahl gibt es noch keine Details');
+  check((await page.locator('.col-md-5').innerText()).includes('Wähle eine Serie aus der Liste'), 'Ohne Auswahl steht ein Hinweis „Wähle eine Serie aus der Liste …“ da');
+  check((await tvmaze.urls.length) === 0, 'Ohne Auswahl fragt die Anwendung TVmaze nichts');
+
+  // --- A_1 bis A_3: auswählen, laden, anzeigen
+  tvmaze.delay.vikings = 700;
+  await pick('Vikings').click();
+  await page.waitForTimeout(250);
+  check(await detail.locator('.spinner-border').isVisible(), 'A_3: Während die Details laden, dreht sich der Spinner');
+  check((await detail.locator('h2').innerText()) === 'Vikings', 'A_1: Die Überschrift nennt die ausgewählte Serie');
+  check((await row(1).getAttribute('class'))?.includes('table-active') === true && (await pick('Vikings').getAttribute('class'))?.includes('fw-bold') === true, 'A_1: Die ausgewählte Zeile ist hervorgehoben');
+  await detail.locator('img').waitFor();
+  check(!(await detail.locator('.spinner-border').isVisible()), 'A_3: Nach dem Laden ist der Spinner weg');
+  check((await detail.innerText()).includes('Gefunden bei TVmaze: Vikings (2013)'), 'A_2: „Gefunden bei TVmaze: Vikings (2013)“ steht da');
+  await page.waitForFunction(() => document.querySelector('app-show-detail img')?.naturalWidth > 0);
+  check(await detail.locator('img').isVisible(), 'A_2: Das Bild ist da');
+  check((await detail.locator('img').getAttribute('alt')) === 'Plakat von Vikings', 'Das Bild hat einen Alternativtext');
+  check((await detail.locator('b').innerText()) === 'Vikings' && (await detail.innerText()).includes('erzählt von Ragnar.'), 'A_2: Die Beschreibung ist da, fett gedruckt wie bei TVmaze');
+  check(!(await detail.innerText()).includes('<p>'), 'A_2: Die Beschreibung zeigt keine sichtbaren Tags (<p>)');
+  check(tvmaze.urls.some((url) => new URL(url).searchParams.get('q') === 'Vikings'), 'Die Anfrage an TVmaze enthält den Titel („q=Vikings“)');
+
+  // --- A_5: kein Bild, und die Beschreibung ist sicher
+  tvmaze.delay.vikings = 0;
+  await pick('Friends').click();
+  await detail.getByText('Zu dieser Serie gibt es kein Bild.').waitFor();
+  check((await detail.locator('img.img-fluid').count()) === 0, 'A_5: Ohne Bild steht der Hinweis „Zu dieser Serie gibt es kein Bild.“');
+  check((await detail.innerText()).includes('Sechs Freunde.'), 'A_5: Die Beschreibung steht trotzdem da');
+  check((await page.evaluate(() => window.__xss)) === undefined, 'Fremder Code in der Beschreibung (onerror, script) läuft nicht');
+  check((await detail.locator('script, [onerror]').count()) === 0, 'Angular hat gefährliche Teile aus der Beschreibung entfernt');
+  await pick('Downton Abbey').click();
+  await detail.getByText('Zu dieser Serie gibt es keine Beschreibung.').waitFor();
+  check(await detail.locator('img').isVisible(), 'A_5: Ohne Beschreibung stehen Bild und der Hinweis „Zu dieser Serie gibt es keine Beschreibung.“');
+
+  // --- A_6: eine andere Serie wählen, die letzte Wahl gewinnt
+  tvmaze.delay.vikings = 900;
+  tvmaze.delay.friends = 50;
+  await pick('Vikings').click();
+  await pick('Friends').click();
+  await page.waitForTimeout(1300);
+  check((await detail.locator('h2').innerText()) === 'Friends' && (await detail.innerText()).includes('Sechs Freunde.') && !(await detail.innerText()).includes('Ragnar'), 'A_6: Wählt Lena schnell eine andere Serie, zählt die letzte Wahl, die späte Antwort der ersten ändert nichts');
+  tvmaze.delay.vikings = 0;
+  tvmaze.delay.friends = 0;
+
+  // --- A_4: keine Details bei TVmaze (Tippfehler im Titel), und die Korrektur
+  const rename = async (id, title) => {
+    await row(id).getByRole('button', { name: 'Ändern', exact: true }).click();
+    await row(id).locator('input').fill(title);
+    await row(id).locator('input').press('Enter');
+    await page.waitForFunction(() => document.querySelectorAll('tbody input').length === 0);
+  };
+  await pick('The Witcher').click();
+  await detail.getByText('Geralt.').waitFor();
+  await rename(4, 'The Witcherr');
+  await detail.getByText('Vielleicht ist der Titel falsch geschrieben.').waitFor();
+  check((await detail.innerText()).includes('Zu „The Witcherr“ gibt es keine Details. Vielleicht ist der Titel falsch geschrieben.'), 'A_4: Zu einem unbekannten Titel steht „Zu „The Witcherr“ gibt es keine Details. Vielleicht ist der Titel falsch geschrieben.“');
+  check((await detail.locator('.spinner-border, img').count()) === 0 && (await detail.getByRole('button', { name: 'Erneut versuchen' }).count()) === 0, 'A_4: Das ist ein Hinweis, kein Fehler: kein Bild, kein Spinner, kein „Erneut versuchen“');
+  check((await row(4).getAttribute('class'))?.includes('table-active') === true, 'A_7: Die Auswahl bleibt nach dem Ändern erhalten (gleiche Nummer)');
+  await rename(4, 'The Witcher');
+  await detail.getByText('Geralt.').waitFor();
+  check((await detail.innerText()).includes('Gefunden bei TVmaze: The Witcher (2019)'), 'A_7: Nach der Korrektur des Titels erscheinen die Details von selbst');
+
+  // Sonderzeichen im Titel
+  tvmaze.urls.length = 0;
+  await rename(4, 'Tom & Jerry');
+  await detail.getByText('Vielleicht ist der Titel falsch geschrieben.').waitFor();
+  check(tvmaze.urls.some((url) => new URL(url).searchParams.get('q') === 'Tom & Jerry'), 'Ein Titel mit „&“ kommt bei TVmaze unverfälscht an (Parameter statt Textverkettung)');
+  await rename(4, 'The Witcher');
+  await detail.getByText('Geralt.').waitFor();
+
+  // --- A_9: TVmaze nicht erreichbar, zu viele Anfragen, Fehler bei TVmaze, erneut versuchen
+  tvmaze.mode = 'offline';
+  await pick('Vikings').click();
+  await detail.getByRole('button', { name: 'Erneut versuchen' }).waitFor();
+  check((await detail.locator('.alert p').innerText()) === 'TVmaze ist nicht erreichbar. Prüfe deine Internetverbindung.', 'A_9: Ohne Verbindung steht „TVmaze ist nicht erreichbar. Prüfe deine Internetverbindung.“');
+  check((await detail.locator('img').count()) === 0 && !(await detail.locator('.spinner-border').isVisible()), 'A_9: Bei einem Fehler: kein Bild, kein Spinner');
+  tvmaze.mode = 'busy';
+  await detail.getByRole('button', { name: 'Erneut versuchen' }).click();
+  await detail.getByText('zu viele Anfragen').waitFor();
+  check((await detail.locator('.alert p').innerText()).startsWith('TVmaze bekommt gerade zu viele Anfragen'), 'A_9: Bei Status 429 steht „TVmaze bekommt gerade zu viele Anfragen …“');
+  tvmaze.mode = 'broken';
+  await detail.getByRole('button', { name: 'Erneut versuchen' }).click();
+  await detail.getByText('Bei TVmaze ist etwas schiefgegangen.').waitFor();
+  check(true, 'A_9: Bei einem Serverfehler von TVmaze steht „Bei TVmaze ist etwas schiefgegangen …“');
+  tvmaze.mode = 'ok';
+  tvmaze.delay.vikings = 600;
+  await detail.getByRole('button', { name: 'Erneut versuchen' }).click();
+  await page.waitForTimeout(200);
+  check(await detail.locator('.spinner-border').isVisible() && (await detail.locator('.alert').count()) === 0, 'A_10: Beim erneuten Versuch dreht sich der Spinner und die Meldung ist weg');
+  await detail.locator('img').waitFor();
+  check((await detail.innerText()).includes('Gefunden bei TVmaze: Vikings (2013)'), 'A_10: „Erneut versuchen“ lädt die Details (jetzt klappt es)');
+  tvmaze.delay.vikings = 0;
+
+  // --- Löschen der gewählten Serie räumt die Details weg
+  await pick('Vikings').click();
+  await detail.locator('img').waitFor();
+  await row(1).getByRole('button', { name: 'Löschen', exact: true }).click();
+  await row(1).getByRole('button', { name: 'Ja, löschen', exact: true }).click();
+  await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 3);
+  await tick();
+  check((await detail.count()) === 0 && (await page.locator('.col-md-5').innerText()).includes('Wähle eine Serie aus der Liste'), 'A_8: Wird die gewählte Serie gelöscht, verschwinden ihre Details');
+}
+
+const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03, ab04: checksAb04, ab05: checksAb05 };
 if (!stages[stage]) throw new Error(`Unbekannter Stand: ${stage}`);
 await stages[stage]();
 
