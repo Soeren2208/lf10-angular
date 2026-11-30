@@ -18,6 +18,10 @@ Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe
 | [Klassen in TypeScript](/infoblaetter/klassen) | Aufbau, Konstruktor-Attribute, die Falle mit `this` – und was anders ist als in Java |
 | [Signals](/infoblaetter/signals) | `signal`, `computed`, `set` und `update`: Werte, die Angular beobachten kann, und die häufigsten Fehler |
 | [Single Page Application](/infoblaetter/single-page-application) | Klassische Seiten und SPA im Vergleich mit Simulation: was beim Wechsel der Adresse ersetzt wird, was erhalten bleibt, Vor- und Nachteile |
+| [Von onChange zu Observable](/infoblaetter/observables) | Observables als Datenstrom: `next`, `error`, `complete`, `subscribe` und `pipe`, der Vergleich mit `onChange` und Signals und die häufigsten Fehler |
+| [DTO und Modell](/infoblaetter/dto-und-modell) | Warum es für dieselbe Serie mehrere Typen gibt: das Datenformat des Servers, die Klasse der Anwendung und der Umwandler dazwischen |
+| [Container und Presentational](/infoblaetter/container-presentational) | Wer kennt den Service, wer zeigt nur an: Daten nach unten, Ereignisse nach oben |
+| [Bootstrap](/infoblaetter/bootstrap) | Fertige Klassen fürs Aussehen: Abstände, Farben, Raster, Symbole und die Klassen aus dem TV-Serien-Tutorial |
 
 :::info Rechner noch nicht eingerichtet?
 Das ist kein Infoblatt, sondern die Voraussetzung für alle Tutorials: [Entwicklungsumgebung einrichten](/vorbereitung/einrichten).

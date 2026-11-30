@@ -115,7 +115,7 @@ Das Anlegen dauert etwa zwei Minuten. Der Befehl ist derselbe wie in Tutorial 02
 
 <TaskBadge>T_1 · Server starten und Projekt anlegen</TaskBadge>
 
-In diesem Tutorial schreibst du das Aussehen nicht selbst. Du benutzt **Bootstrap**, ein CSS-Framework mit fertigen Klassen: `table` macht aus einer Tabelle eine ansehnliche Tabelle, `btn` aus einem Knopf einen Knopf, `alert` aus einem Absatz eine farbige Meldung. Du schreibst nur die Klassennamen ins HTML. In den Arbeitsblättern erfährst du bei jedem Bereich, welche Klassen was bewirken.
+In diesem Tutorial schreibst du das Aussehen nicht selbst. Du benutzt **Bootstrap**, ein CSS-Framework mit fertigen Klassen: `table` macht aus einer Tabelle eine ansehnliche Tabelle, `btn` aus einem Knopf einen Knopf, `alert` aus einem Absatz eine farbige Meldung. Du schreibst nur die Klassennamen ins HTML. In den Arbeitsblättern erfährst du bei jedem Bereich, welche Klassen was bewirken. Alles zum Nachschlagen, auch wie die Namen aufgebaut sind, steht im Infoblatt [Bootstrap](/infoblaetter/bootstrap).
 
 Bootstrap kommt als Paket in dein Projekt, nicht über das Internet. Dann funktioniert die Anwendung auch ohne Netz, und es wird nichts von dir an Dritte übertragen. Das Paket `bootstrap-icons` bringt kleine Symbole mit, die du erst in einem späteren Arbeitsblatt brauchst. Du installierst es gleich mit.
 
@@ -159,7 +159,7 @@ Dein Programm bekommt dieses JSON als einfaches Objekt, **ohne Typ und ohne Meth
 - Das **DTO** (*Data Transfer Object*) beschreibt, wie die Daten über die Leitung kommen. Es ist ein `interface` und gehört dem Server: Ändert er sein Format, ändert sich nur das DTO.
 - `Show` ist die Serie, wie deine Anwendung sie kennt. Sie ist eine **Klasse**. Das ist dir aus der Werkstatt vertraut. In den nächsten Arbeitsblättern bekommt sie Verhalten, zum Beispiel den Vergleich zweier Titel.
 
-Zwischen beiden steht ein Umwandler: `Show.fromDto(dto)` macht aus dem Format des Servers eine Serie.
+Zwischen beiden steht ein Umwandler: `Show.fromDto(dto)` macht aus dem Format des Servers eine Serie. Warum es zwei Typen gibt und wann das lohnt, erklärt das Infoblatt [DTO und Modell](/infoblaetter/dto-und-modell).
 
 <Task id="t3-ab01-a3-dto">**Tippe** die Datei `src/app/show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
 
@@ -211,7 +211,7 @@ Eine Anfrage an einen Server dauert. Die Antwort ist nicht sofort da, vielleicht
 - Er meldet sich auf drei Wegen: `next` (ein Wert ist da), `error` (es ist etwas schiefgegangen, danach kommt nichts mehr) und `complete` (es kommt nichts mehr, und es war kein Fehler).
 - Es passiert **nichts**, bis jemand ihn **abonniert**, mit `subscribe`. Vorher ist der Strom nur beschrieben, wie ein Rohr, das verlegt ist, aber durch das noch kein Wasser fließt.
 
-Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktion gegeben, die er bei jeder Änderung aufruft. `subscribe` tut etwas Ähnliches, nur mit drei Wegen statt einem und mit einem Ende.
+Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktion gegeben, die er bei jeder Änderung aufruft. `subscribe` tut etwas Ähnliches, nur mit drei Wegen statt einem und mit einem Ende. Mehr dazu, auch die häufigsten Fehler, steht im Infoblatt [Von onChange zu Observable](/infoblaetter/observables).
 
 Der `HttpClient` von Angular schickt Anfragen und liefert Observables. Damit er zur Verfügung steht, meldest du ihn einmal in der Konfiguration der Anwendung an.
 
@@ -378,7 +378,7 @@ Das kennst du aus Tutorial 02: `input.required` ist der Eingang, über den die S
 
 <TaskBadge>T_6 · Ladeanzeige und Hauptansicht</TaskBadge>
 
-Die **Hauptansicht** ist die Komponente, die alles zusammenhält: Sie holt den Service, stößt das Laden an und gibt der Liste die Serien. Sie ist die **Container-Komponente**. Die Liste und später das Formular und die Details sind ihre darstellenden **Kinder**, und sie steuert ihr Zusammenspiel. Das Muster nennt sich Container und Presentational.
+Die **Hauptansicht** ist die Komponente, die alles zusammenhält: Sie holt den Service, stößt das Laden an und gibt der Liste die Serien. Sie ist die **Container-Komponente**. Die Liste und später das Formular und die Details sind ihre darstellenden **Kinder**, und sie steuert ihr Zusammenspiel. Das Muster nennt sich Container und Presentational und ist im Infoblatt [Container und Presentational](/infoblaetter/container-presentational) erklärt.
 
 <Task id="t3-ab01-a7-generate">Lege die Komponente `main-view` an:</Task>
 

@@ -104,7 +104,7 @@ Darum arbeitet der Kurs mit Funktionen wie `withStatus`, die eine **Kopie** lief
 ## 8. Was du hier nicht brauchst
 
 - **`effect(() => …)`** führt Code aus, wenn sich Signals ändern, zum Beispiel um etwas ins Protokoll zu schreiben oder ein Formular zurückzusetzen. Er kommt im Kurs einmal vor (Tutorial 03, AB 03). Meist ist ein `computed` die bessere Lösung: Was sich berechnen lässt, berechnest du. Ein `effect` ist für Dinge, die **geschehen** sollen.
-- **Observables** sind ein verwandtes Mittel für Werte, die sich über die Zeit ändern. Ein Signal hat **immer** einen aktuellen Wert, den man lesen kann, ein Observable ist ein **Strom** von Werten, auf den man sich anmeldet. Sie kommen im TV-Serien-Tutorial dran.
+- **Observables** sind ein verwandtes Mittel für Werte, die sich über die Zeit ändern. Ein Signal hat **immer** einen aktuellen Wert, den man lesen kann, ein Observable ist ein **Strom** von Werten, auf den man sich anmeldet. Sie kommen im TV-Serien-Tutorial dran und sind im Infoblatt [Von onChange zu Observable](/infoblaetter/observables) erklärt.
 
 ## 9. Wo du Signals im Kurs triffst
 
