@@ -7,7 +7,7 @@ sidebar_position: 8
 
 # Single Page Application: eine Seite, viele Ansichten
 
-In AB 04 bekommt dein Board eine zweite Ansicht, das Ticket. Dabei wechselst du die Adresse im Browser, und trotzdem lädt die Seite nicht neu. Dieses Infoblatt erklärt, was dabei passiert und warum Angular-Anwendungen so gebaut werden.
+In AB 04 bekommt die Anwendung neben dem Board eine zweite Ansicht: die Detailansicht eines Tickets. Dabei wechselst du die Adresse im Browser, und trotzdem lädt die Seite nicht neu. Dieses Infoblatt erklärt, was dabei passiert und warum Angular-Anwendungen so gebaut werden.
 
 ## 1. Der klassische Weg: jede Adresse ein Dokument
 

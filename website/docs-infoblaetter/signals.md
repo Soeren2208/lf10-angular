@@ -113,4 +113,4 @@ Darum arbeitet der Kurs mit Funktionen wie `withStatus`, die eine **Kopie** lief
 | AB 01 | `input()` liefert ein Signal, ohne dass es schon so heißt |
 | AB 03, Aufgabe 3 und 4 | das Experiment, dann `signal`, `update` |
 | AB 03, Aufgabe 5 | `computed` im Board und in der Karte |
-| AB 04 | `computed` für die Ansicht, ein Service mit einem Signal für alle Seiten |
+| AB 04 | `computed` für die Detailansicht, ein Service mit einem Signal für alle Ansichten |

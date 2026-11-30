@@ -9,7 +9,7 @@ import stage from '@site/src/data/t2-stage-ab04.json';
 
 # AB 04 – Ein Ticket aufrufen
 
-Die Anwendung bekommt eine zweite Seite: die Ansicht eines einzelnen Tickets, mit einer eigenen Adresse. Dafür lernst du den **Router** und **Services** kennen.
+Die Anwendung bekommt neben dem **Board** eine zweite **Ansicht**: die **Detailansicht** eines einzelnen Tickets, mit einer eigenen Adresse. Dafür lernst du den **Router** und **Services** kennen.
 
 *Dauer: etwas mehr als eine Doppelstunde.*
 
@@ -31,7 +31,7 @@ Die Anwendung bekommt eine zweite Seite: die Ansicht eines einzelnen Tickets, mi
   ]}
 />
 
-Nicht Teil dieser Story: Ein Ticket in seiner Ansicht ändern. Den Stand änderst du weiter auf dem Board. Die Tickets liegen weiter nur im Speicher der Seite und sind nach dem Neuladen wieder wie in den Beispieldaten.
+Nicht Teil dieser Story: Ein Ticket in der Detailansicht ändern. Den Stand änderst du weiter auf dem Board. Die Tickets liegen weiter nur im Speicher der Seite und sind nach dem Neuladen wieder wie in den Beispieldaten.
 
 Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
@@ -39,33 +39,33 @@ Daraus hat dein Team im Sprint-Planning-Meeting 4 folgende Tasks abgeleitet:
 
 | # | Task | Erfüllt |
 |---|---|---|
-| T_1 | Seiten und Adressen festlegen | Voraussetzung für A_1, A_5, A_7 |
+| T_1 | Ansichten und Adressen festlegen | Voraussetzung für A_1, A_5, A_7 |
 | T_2 | Die Angaben eines Tickets anzeigen | A_2, A_3, A_4 |
-| T_3 | Von der Karte zur Ticket-Ansicht verlinken | A_1 |
-| T_4 | Tickets in einem Service für alle Seiten halten | A_8 |
+| T_3 | Von der Karte zur Detailansicht verlinken | A_1 |
+| T_4 | Tickets in einem Service für alle Ansichten halten | A_8 |
 | T_5 | Zurück zum Board und „Ticket nicht gefunden“ | A_6, A_8 |
 | T_6 | Ticketnummer eingeben | A_5 |
 | T_7 | Testfälle ausführen | alle |
 
 </PlanningBox>
 
-## Die Ticket-Ansicht im Wireframe
+## Die Detailansicht im Wireframe
 
-![Wireframe der Ticket-Ansicht mit Titel, Stand, Priorität, Bearbeiter, Meldedatum und einem Knopf zurück zum Board](/img/tutorial-02/02-ticket.png)
+![Wireframe der Detailansicht mit Titel, Stand, Priorität, Bearbeiter, Meldedatum und einem Knopf zurück zum Board](/img/tutorial-02/02-ticket.png)
 
-Die Ansicht trägt die Nummer in der Überschrift, darunter stehen Titel, Stand, Priorität mit dem Hinweis „dringend“, Bearbeiter und Meldedatum. Gibt es das Ticket nicht, zeigt der dritte Bildschirm des Wireframes „Ticket nicht gefunden“:
+Die Detailansicht trägt die Nummer in der Überschrift, darunter stehen Titel, Stand, Priorität mit dem Hinweis „dringend“, Bearbeiter und Meldedatum. Gibt es das Ticket nicht, zeigt der dritte Bildschirm des Wireframes „Ticket nicht gefunden“:
 
 ![Wireframe der Meldung Ticket nicht gefunden mit einem Knopf zurück zum Board](/img/tutorial-02/03-ticket-nicht-gefunden.png)
 
 ## Aufgaben
 
-### Aufgabe 1 – Seiten und Adressen
+### Aufgabe 1 – Ansichten und Adressen
 
 *Etwa 20 Minuten.*
 
-<TaskBadge>T_1 · Seiten und Adressen festlegen</TaskBadge>
+<TaskBadge>T_1 · Ansichten und Adressen festlegen</TaskBadge>
 
-Bisher besteht die Anwendung aus einer Seite. Jetzt kommt eine zweite dazu. In einer Angular-Anwendung wechselst du nicht zwischen HTML-Dateien. Der **Router** zeigt je nach Adresse im Browser eine andere Komponente: `/` zeigt das Board, `/tickets/4` das Ticket #4. Was dabei im Browser passiert und warum man Anwendungen so baut, erklärt das Infoblatt [Single Page Application](/infoblaetter/single-page-application) mit einer Simulation. Du musst es nicht vorher lesen, am Ende dieser Aufgabe prüfst du es in deinem eigenen Projekt.
+Bisher besteht die Anwendung aus einer Ansicht, dem Board. Jetzt kommt eine zweite dazu, die Detailansicht. In einer Angular-Anwendung wechselst du nicht zwischen HTML-Dateien. Der **Router** zeigt je nach Adresse im Browser eine andere Komponente: `/` zeigt das Board, `/tickets/4` das Ticket #4. Was dabei im Browser passiert und warum man Anwendungen so baut, erklärt das Infoblatt [Single Page Application](/infoblaetter/single-page-application) mit einer Simulation. Du musst es nicht vorher lesen, am Ende dieser Aufgabe prüfst du es in deinem eigenen Projekt.
 
 <Task id="t2-ab04-a1-generate">Lege mit der Angular-CLI die Komponente `ticket-detail` an, wie in AB 01 die Karte.</Task>
 
@@ -128,7 +128,7 @@ export class App {}
 <details>
 <summary>Auflösung</summary>
 
-Nach dem Klick auf den Titel bleibt die Liste **leer**: Es gibt keine neue Anfrage, denn der Router tauscht nur die Komponente aus (Board statt Ticket) und ändert die Adresse. Die Anwendung ist schon im Browser. Nach F5 füllt sich die Liste mit vielen Einträgen: Der Browser holt das Dokument, das JavaScript und die Stile neu, und die Anwendung startet von vorn. Das ist der Unterschied zu einer klassischen Seite, bei der jeder Klick auf einen Link so einen Ladevorgang auslöst. Im Infoblatt kannst du beides nebeneinander ausprobieren.
+Nach dem Klick auf den Titel bleibt die Liste **leer**: Es gibt keine neue Anfrage, denn der Router tauscht nur die Komponente aus (Board statt Detailansicht) und ändert die Adresse. Die Anwendung ist schon im Browser. Nach F5 füllt sich die Liste mit vielen Einträgen: Der Browser holt das Dokument, das JavaScript und die Stile neu, und die Anwendung startet von vorn. Das ist der Unterschied zu einer klassischen Seite, bei der jeder Klick auf einen Link so einen Ladevorgang auslöst. Im Infoblatt kannst du beides nebeneinander ausprobieren.
 
 </details>
 
@@ -138,7 +138,7 @@ Nach dem Klick auf den Titel bleibt die Liste **leer**: Es gibt keine neue Anfra
 
 <TaskBadge>T_2 · Die Angaben eines Tickets anzeigen</TaskBadge>
 
-Die Ansicht muss wissen, welches Ticket sie zeigen soll. Das steht in der Adresse, im Platzhalter `:id`. Der Router kann diesen Wert an die Komponente weiterreichen, wie das Board der Karte ein Ticket gibt: als Eingang `input()`. Das musst du einmal in der Konfiguration der Anwendung einschalten.
+Die Detailansicht muss wissen, welches Ticket sie zeigen soll. Das steht in der Adresse, im Platzhalter `:id`. Der Router kann diesen Wert an die Komponente weiterreichen, wie das Board der Karte ein Ticket gibt: als Eingang `input()`. Das musst du einmal in der Konfiguration der Anwendung einschalten.
 
 <Task id="t2-ab04-a2-config">**Ergänze** in `app.config.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -154,7 +154,7 @@ export const appConfig: ApplicationConfig = {
 
 `withComponentInputBinding()` sorgt dafür, dass der Router Werte aus der Adresse in gleichnamige Eingänge der Komponente schreibt. Aus dem Platzhalter `:id` wird der Eingang `id`.
 
-Die Ansicht schreibt auch den Stand des Tickets aus, so wie die Karte die Priorität. Dafür braucht sie die Texte für die Stände.
+Die Detailansicht schreibt auch den Stand des Tickets aus, so wie die Karte die Priorität. Dafür braucht sie die Texte für die Stände.
 
 <Task id="t2-ab04-a2-labels">**Schreibe** in `ticket-labels.ts` die Tabelle `STATUS_LABEL`. Sie ordnet jedem Stand den Text zu: „Offen“, „In Arbeit“ und „Erledigt“. Sie ist aufgebaut wie `PRIORITY_LABEL`. Den Typ `Status` importierst du aus `./ticket`, wie dort `Priority`.</Task>
 
@@ -185,7 +185,7 @@ export class TicketDetail {
   /** Die Nummer aus der Adresse (`/tickets/:id`). Der Router liefert sie als Text. */
   readonly id = input.required<string>();
 
-  /** Alles, was die Seite zeigt. `undefined`, wenn es das Ticket nicht gibt. */
+  /** Alles, was die Detailansicht zeigt. `undefined`, wenn es das Ticket nicht gibt. */
   protected readonly view = computed(() => {
     const number = Number(this.id());
     const ticket = Number.isInteger(number) ? findTicket(sampleTickets, number) : undefined;
@@ -206,7 +206,7 @@ export class TicketDetail {
 **Das ist neu:**
 
 - `id = input.required<string>()` ist der Eingang für die Nummer aus der Adresse. Eine Adresse besteht aus Text, deshalb ist es ein `string`, auch wenn eine Zahl darin steht.
-- `view` ist ein `computed`, denn es hängt vom Signal `id()` ab. Es bereitet alles vor, was die Seite zeigt, und ist `undefined`, wenn es das Ticket nicht gibt.
+- `view` ist ein `computed`, denn es hängt vom Signal `id()` ab. Es bereitet alles vor, was die Detailansicht zeigt, und ist `undefined`, wenn es das Ticket nicht gibt.
 - `Number(this.id())` macht aus dem Text eine Zahl. Aus `"abc"` wird `NaN`, und `Number.isInteger` ist dafür `false`. Dann ist `ticket` `undefined`, ohne dass etwas abstürzt.
 - `findTicket` ist deine Funktion aus der Werkstatt. Sie sucht hier noch direkt in den Beispieldaten.
 - `DatePipe` steht in `imports`, weil das Template gleich eine Pipe benutzt.
@@ -248,21 +248,21 @@ Im Netz und in älteren Büchern findest du oft `inject(ActivatedRoute)` und `th
 - `@if (view(); as v) { … }` ist ein `@if` mit einem Namen für den Wert: Ist `view()` nicht `undefined`, steht es im Block als `v` zur Verfügung. So rufst du `view()` nur einmal auf.
 - `{{ … | date: 'dd.MM.yyyy' }}` ist eine **Pipe**. Das Zeichen `|` schickt den Wert durch eine Umwandlung, bevor er angezeigt wird. `date` macht aus dem Text `2026-11-04` die Anzeige `04.11.2026`. `dd` ist der Tag, `MM` der Monat, `yyyy` das Jahr.
 - `<dl>` ist die HTML-Liste für Bezeichnung und Wert, `<dt>` die Bezeichnung, `<dd>` der Wert.
-- `<h1>` ist die wichtigste Überschrift der Seite. Auf dieser Seite gibt es nur sie, darum steht sie eine Ebene über den Überschriften des Boards.
+- `<h1>` ist die wichtigste Überschrift einer Ansicht. In der Detailansicht gibt es nur sie, darum steht sie eine Ebene über den Überschriften des Boards.
 
 <Task id="t2-ab04-a2-css">**Kopiere** den folgenden Code in `ticket-detail.css` und ersetze dabei den gesamten Inhalt:</Task>
 
 <CodeFile data={stage} file="src/app/ticket-detail/ticket-detail.css" />
 
-<Task id="t2-ab04-a2-check">Öffne `http://localhost:4200/tickets/4`. Die Ansicht zeigt Titel, Stand, Priorität mit „dringend“, Bearbeiter und das Meldedatum 04.11.2026. Probiere auch `/tickets/3`: Dort steht „nicht zugewiesen“. Bei `/tickets/99` bleibt die Seite leer, dafür sorgst du in Aufgabe 5.</Task>
+<Task id="t2-ab04-a2-check">Öffne `http://localhost:4200/tickets/4`. Die Detailansicht zeigt Titel, Stand, Priorität mit „dringend“, Bearbeiter und das Meldedatum 04.11.2026. Probiere auch `/tickets/3`: Dort steht „nicht zugewiesen“. Bei `/tickets/99` bleibt die Detailansicht leer, dafür sorgst du in Aufgabe 5.</Task>
 
-### Aufgabe 3 – Von der Karte zur Ansicht
+### Aufgabe 3 – Von der Karte zur Detailansicht
 
 *Etwa 10 Minuten.*
 
-<TaskBadge>T_3 · Von der Karte zur Ticket-Ansicht verlinken</TaskBadge>
+<TaskBadge>T_3 · Von der Karte zur Detailansicht verlinken</TaskBadge>
 
-Auf jeder Karte soll ein Link „Öffnen“ zur Ansicht des Tickets führen.
+Auf jeder Karte soll ein Link „Öffnen“ zur Detailansicht des Tickets führen.
 
 <Task id="t2-ab04-a3-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -327,28 +327,28 @@ export class TicketCard {
 
 **Das ist neu:** `[routerLink]="['/tickets', ticket().id]"` setzt die Adresse aus ihren Teilen zusammen: aus `'/tickets'` und der Nummer des Tickets wird `/tickets/4`. Die eckigen Klammern kennst du: Der Wert wird berechnet. Der Link braucht `RouterLink` in `imports`, wie jede Komponente, die du im Template benutzt.
 
-<Task id="t2-ab04-a3-predict">Sage voraus: Du setzt auf dem Board Ticket #3 mit „In Arbeit →“ auf „In Arbeit“ und klickst dann bei #3 auf „Öffnen“. Welchen Stand zeigt die Ansicht? Du gehst danach über den Titel in der Kopfzeile zurück zum Board. In welcher Spalte steht #3 dann? Schreibe es auf und probiere es aus.</Task>
+<Task id="t2-ab04-a3-predict">Sage voraus: Du setzt auf dem Board Ticket #3 mit „In Arbeit →“ auf „In Arbeit“ und klickst dann bei #3 auf „Öffnen“. Welchen Stand zeigt die Detailansicht? Du gehst danach über den Titel in der Kopfzeile zurück zum Board. In welcher Spalte steht #3 dann? Schreibe es auf und probiere es aus.</Task>
 
 <details>
 <summary>Auflösung</summary>
 
-Die Ansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in „Offen“. Der Grund ist derselbe: Jede Seite hält ihre eigenen Tickets. Das Board hat seine Liste im Signal `tickets`, und mit dem Board verschwindet sie, sobald du die Seite wechselst. Beim Zurückkommen legt Angular ein neues Board an, das wieder bei den Beispieldaten beginnt. Die Ansicht liest die Beispieldaten selbst und kennt deine Änderung nie.
+Die Detailansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in „Offen“. Der Grund ist derselbe: Jede Ansicht hält ihre eigenen Tickets. Das Board hat seine Liste im Signal `tickets`, und mit dem Board verschwindet sie, sobald du die Ansicht wechselst. Beim Zurückkommen legt Angular ein neues Board an, das wieder bei den Beispieldaten beginnt. Die Detailansicht liest die Beispieldaten selbst und kennt deine Änderung nie.
 
 </details>
 
-### Aufgabe 4 – Ein Service für alle Seiten
+### Aufgabe 4 – Ein Service für alle Ansichten
 
 *Etwa 25 Minuten.*
 
-<TaskBadge>T_4 · Tickets in einem Service für alle Seiten halten</TaskBadge>
+<TaskBadge>T_4 · Tickets in einem Service für alle Ansichten halten</TaskBadge>
 
-Zwei Seiten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Seiten gehören. In Aufgabe 3 hast du gesehen, was sonst passiert: Das Board hat seine Liste, die Ansicht liest ihre eigene, und beide kennen verschiedene Stände. Es gibt zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**. Diese Stelle ist eine eigene Klasse, die beide Seiten benutzen: ein **Service**.
+Zwei Ansichten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Ansichten gehören. In Aufgabe 3 hast du gesehen, was sonst passiert: Das Board hat seine Liste, die Detailansicht liest ihre eigene, und beide kennen verschiedene Stände. Es gibt zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**. Diese Stelle ist eine eigene Klasse, die beide Ansichten benutzen: ein **Service**.
 
 - Ein Service ist eine Klasse mit `@Injectable({ providedIn: 'root' })`. Angular legt von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
 - Eine Komponente holt sich diese Instanz mit `inject(TicketService)`.
 - Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es `@Injectable` und `inject()`, gemeint ist dasselbe.
-- Hält der Service die Tickets in einem Signal, erneuern sich alle Seiten, die es lesen, wenn sich etwas ändert.
-- Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Seite am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
+- Hält der Service die Tickets in einem Signal, erneuern sich alle Ansichten, die es lesen, wenn sich etwas ändert.
+- Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Ansicht am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
 
 <Task id="t2-ab04-a4-service">**Tippe** die Datei `src/app/ticket.service.ts` **ab**. Lege sie dafür im Ordner `src/app` neu an:</Task>
 
@@ -358,7 +358,7 @@ import { sampleTickets } from './sample-data';
 import type { Status, Ticket } from './ticket';
 import { findTicket, withStatus } from './ticket-list';
 
-/** Hält die Tickets für alle Seiten. Wer sie ändert, ändert sie überall. */
+/** Hält die Tickets für alle Ansichten. Wer sie ändert, ändert sie überall. */
 @Injectable({ providedIn: 'root' })
 export class TicketService {
   private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
@@ -428,7 +428,7 @@ export class TicketBoard {
 
 - `private readonly service = inject(TicketService);` holt die geteilte Instanz. `private` heißt wie in Java: Nur das Board selbst benutzt das Feld, nicht das Template.
 - Das Board besitzt keine eigene Liste mehr. Es liest `this.service.tickets()` und ändert sie über `this.service.setStatus(…)`.
-- `urgentOnly` bleibt im Board, denn die Auswahl „Nur dringende“ gehört zu dieser Seite und nicht zu den Tickets.
+- `urgentOnly` bleibt im Board, denn die Auswahl „Nur dringende“ gehört zu dieser Ansicht und nicht zu den Tickets.
 
 <Task id="t2-ab04-a4-readonly">Probiere aus, dass man die Tickets von außen nicht ändern kann: Schreibe in `ticket-board.ts` in `changeStatus` die Zeile `this.service.tickets.set([]);` und lies die Meldung. Lösche die Zeile danach wieder.</Task>
 
@@ -439,7 +439,7 @@ export class TicketBoard {
 
 </details>
 
-<Task id="t2-ab04-a4-detail">Die Ansicht soll dieselbe Quelle benutzen. **Schreibe** `ticket-detail.ts` um: Hole dir den Service, wie das Board es tut, und suche das Ticket mit `this.service.find(…)` statt direkt in den Beispieldaten.</Task>
+<Task id="t2-ab04-a4-detail">Die Detailansicht soll dieselbe Quelle benutzen. **Schreibe** `ticket-detail.ts` um: Hole dir den Service, wie das Board es tut, und suche das Ticket mit `this.service.find(…)` statt direkt in den Beispieldaten.</Task>
 
 <details>
 <summary>Lösung: ticket-detail.ts</summary>
@@ -463,7 +463,7 @@ export class TicketDetail {
   /** Die Nummer aus der Adresse (`/tickets/:id`). Der Router liefert sie als Text. */
   readonly id = input.required<string>();
 
-  /** Alles, was die Seite zeigt. `undefined`, wenn es das Ticket nicht gibt. */
+  /** Alles, was die Detailansicht zeigt. `undefined`, wenn es das Ticket nicht gibt. */
   protected readonly view = computed(() => {
     const number = Number(this.id());
     const ticket = Number.isInteger(number) ? this.service.find(number) : undefined;
@@ -483,7 +483,7 @@ export class TicketDetail {
 
 </details>
 
-<Task id="t2-ab04-a4-check">Wiederhole den Versuch aus Aufgabe 3: Setze #3 auf „In Arbeit“ und öffne es. Die Ansicht zeigt jetzt „In Arbeit“. Wenn du über die Kopfzeile zurückgehst, steht #3 noch in „In Arbeit“.</Task>
+<Task id="t2-ab04-a4-check">Wiederhole den Versuch aus Aufgabe 3: Setze #3 auf „In Arbeit“ und öffne es. Die Detailansicht zeigt jetzt „In Arbeit“. Wenn du über die Kopfzeile zurückgehst, steht #3 noch in „In Arbeit“.</Task>
 
 ### Aufgabe 5 – Zurück zum Board und „Ticket nicht gefunden“
 
@@ -491,7 +491,7 @@ export class TicketDetail {
 
 <TaskBadge>T_5 · Zurück zum Board und „Ticket nicht gefunden“</TaskBadge>
 
-Die Ansicht braucht noch einen Link zurück zum Board. Und sie soll, wenn es das Ticket nicht gibt, das auch sagen, statt leer zu bleiben.
+Die Detailansicht braucht noch einen Link zurück zum Board. Und sie soll, wenn es das Ticket nicht gibt, das auch sagen, statt leer zu bleiben.
 
 <Task id="t2-ab04-a5-class">**Ergänze** in `ticket-detail.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -515,7 +515,7 @@ export class TicketDetail {
   /** Die Nummer aus der Adresse (`/tickets/:id`). Der Router liefert sie als Text. */
   readonly id = input.required<string>();
 
-  /** Alles, was die Seite zeigt. `undefined`, wenn es das Ticket nicht gibt. */
+  /** Alles, was die Detailansicht zeigt. `undefined`, wenn es das Ticket nicht gibt. */
   protected readonly view = computed(() => {
     const number = Number(this.id());
     const ticket = Number.isInteger(number) ? this.service.find(number) : undefined;
@@ -722,20 +722,20 @@ export class TicketBoard {
       beschreibung: '(A_1) Ticket von der Karte öffnen',
       vorbedingung: 'Die Anwendung läuft (npm start), das Board ist offen',
       schritte: ['Bei Ticket #4 auf „Öffnen“ klicken'],
-      erwartet: <>Die Ansicht „Ticket #4“ erscheint. Die Adresse im Browser endet mit <code>/tickets/4</code>.</>,
+      erwartet: <>Die Detailansicht „Ticket #4“ erscheint. Die Adresse im Browser endet mit <code>/tickets/4</code>.</>,
     },
     {
       id: 'TF-02',
       beschreibung: '(A_2) Alle Angaben stehen da',
       vorbedingung: 'TF-01 wurde ausgeführt',
-      schritte: ['Die Angaben der Ansicht ansehen'],
+      schritte: ['Die Angaben der Detailansicht ansehen'],
       erwartet: <>Titel „E-Mail-Postfach der Geschäftsführung läuft voll“, Stand „Offen“, Priorität „Hoch“, Bearbeiter „Jonas Beck“.</>,
     },
     {
       id: 'TF-03',
       beschreibung: '(A_3) Ein dringendes Ticket ist gekennzeichnet',
       vorbedingung: 'TF-01 wurde ausgeführt',
-      schritte: ['Die Priorität von #4 ansehen', 'Die Ansicht von #3 öffnen (Adresse /tickets/3) und die Priorität ansehen'],
+      schritte: ['Die Priorität von #4 ansehen', 'Die Detailansicht von #3 öffnen (Adresse /tickets/3) und die Priorität ansehen'],
       erwartet: <>Bei #4 steht „Hoch“ und die Marke „dringend“. Bei #3 steht „Mittel“ ohne die Marke.</>,
     },
     {
@@ -750,7 +750,7 @@ export class TicketBoard {
       beschreibung: '(A_5) Nummer eingeben',
       vorbedingung: 'Das Board ist offen',
       schritte: ['In das Feld „Ticketnummer“ 7 eingeben', 'Enter drücken'],
-      erwartet: <>Die Ansicht „Ticket #7“ erscheint.</>,
+      erwartet: <>Die Detailansicht „Ticket #7“ erscheint.</>,
     },
     {
       id: 'TF-06',
@@ -764,7 +764,7 @@ export class TicketBoard {
       beschreibung: '(A_7) Die Adresse genügt',
       vorbedingung: 'Die Anwendung läuft',
       schritte: ['In einem neuen Browser-Tab http://localhost:4200/tickets/3 aufrufen'],
-      erwartet: <>Die Ansicht „Ticket #3“ erscheint sofort, mit Bearbeiter „nicht zugewiesen“.</>,
+      erwartet: <>Die Detailansicht „Ticket #3“ erscheint sofort, mit Bearbeiter „nicht zugewiesen“.</>,
     },
     {
       id: 'TF-08',
@@ -780,21 +780,21 @@ export class TicketBoard {
 
 - Der **Router** zeigt je nach Adresse eine andere Komponente. Die Adressen stehen in `app.routes.ts`, `<router-outlet />` ist der Platz dafür, `routerLink` verlinkt, `Router.navigate` wechselt per Code.
 - Ein Platzhalter wie `:id` in der Adresse landet mit `withComponentInputBinding()` als Eingang in der Komponente, immer als Text.
-- Ein **Service** hält Daten, die mehrere Seiten teilen. Angular legt eine Instanz an, jede Komponente holt sie mit `inject(…)`. Mit Signals darin erneuern sich alle Seiten, die sie lesen.
+- Ein **Service** hält Daten, die mehrere Ansichten teilen. Angular legt eine Instanz an, jede Komponente holt sie mit `inject(…)`. Mit Signals darin erneuern sich alle Ansichten, die sie lesen. Er ist die **Single Source of Truth**: Es gibt nur eine Stelle, an der die Daten stehen, und von außen kann man sie nur lesen.
 - Mit `@if (…; as v)` und `@else` zeigst du etwas oder sein Gegenteil, und Pipes wie `date` formatieren Werte für die Anzeige.
 
 ## Selbstkontrolle
 
 1. Welche Aufgabe haben `<router-outlet />` und `routerLink`?
-2. Warum zeigte die Ansicht in Aufgabe 3 den alten Stand, und was hat der Service daran geändert?
+2. Warum zeigte die Detailansicht in Aufgabe 3 den alten Stand, und was hat der Service daran geändert?
 3. Warum ist `id` in `TicketDetail` ein `string`, obwohl eine Zahl in der Adresse steht?
-4. Was zeigt die Ansicht für `/tickets/abc`, und welche Zeilen im Code sorgen dafür?
+4. Was zeigt die Detailansicht für `/tickets/abc`, und welche Zeilen im Code sorgen dafür?
 
 <details>
 <summary>Antworten</summary>
 
 1. `<router-outlet />` ist der Platz, an dem der Router die Komponente zur aktuellen Adresse zeigt. `routerLink` macht ein Element zu einem Link auf eine Adresse, ohne dass die Seite neu geladen wird.
-2. Board und Ansicht hielten je ihre eigenen Tickets. Der Service hält sie an einer Stelle, und beide lesen von dort. Änderungen sind überall sichtbar.
+2. Board und Detailansicht hielten je ihre eigenen Tickets. Der Service hält sie an einer Stelle, und beide lesen von dort. Änderungen sind überall sichtbar.
 3. Eine Adresse besteht aus Text. Der Router gibt den Wert, wie er dort steht. Die Umwandlung in eine Zahl machst du selbst mit `Number(…)`.
 4. „Ticket nicht gefunden“. `Number('abc')` ist `NaN`, `Number.isInteger` liefert `false`, `ticket` ist `undefined`, `view()` ebenfalls, und der `@else`-Zweig des Templates greift.
 

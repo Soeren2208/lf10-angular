@@ -17,7 +17,7 @@ export class TicketDetail {
   /** Die Nummer aus der Adresse (`/tickets/:id`). Der Router liefert sie als Text. */
   readonly id = input.required<string>();
 
-  /** Alles, was die Seite zeigt. `undefined`, wenn es das Ticket nicht gibt. */
+  /** Alles, was die Detailansicht zeigt. `undefined`, wenn es das Ticket nicht gibt. */
   protected readonly view = computed(() => {
     const number = Number(this.id());
     const ticket = Number.isInteger(number) ? this.service.find(number) : undefined;

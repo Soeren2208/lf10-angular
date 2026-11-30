@@ -7,7 +7,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
   3: 'Niedrig',
 };
 
-/** Der Text, der für den Stand eines Tickets in der Ansicht steht. */
+/** Der Text, der für den Stand eines Tickets in der Detailansicht steht. */
 export const STATUS_LABEL: Record<Status, string> = {
   offen: 'Offen',
   'in Arbeit': 'In Arbeit',
