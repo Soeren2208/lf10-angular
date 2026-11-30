@@ -173,7 +173,85 @@ async function checksAb02() {
   check((await page.locator('.alert span').innerText()).startsWith('Auf dem Server'), 'Ein erneuter Versuch kann wieder scheitern: die neue Meldung ersetzt die alte');
 }
 
-const stages = { ab01: checksAb01, ab02: checksAb02 };
+// =================================================================================================
+//  AB 03: Serie anlegen
+// =================================================================================================
+async function checksAb03() {
+  console.log('\nAB 03: Serie anlegen');
+  const field = () => page.locator('#show-title');
+  const submit = () => page.getByRole('button', { name: 'Anlegen' });
+  const formAlert = () => page.locator('app-show-form .alert');
+  const clientError = () => page.locator('app-show-form .text-danger');
+
+  await open();
+  await page.waitForSelector('tbody tr');
+  check(await field().isVisible(), 'Das Formular „Serie hinzufügen“ ist da');
+  check(await submit().isDisabled(), 'A_4: Ohne Titel ist „Anlegen“ gesperrt');
+
+  // A_4: leerer Titel
+  await field().focus();
+  await field().blur();
+  check((await clientError().first().innerText()) === 'Der Titel darf nicht leer sein.', 'A_4: Ein leerer Titel meldet „Der Titel darf nicht leer sein.“');
+
+  // A_5: Duplikat, ohne auf Schreibweise zu achten
+  await field().fill('  vIkInGs ');
+  check((await clientError().first().innerText()) === 'Eine Serie mit diesem Titel gibt es schon.', 'A_5: Ein vorhandener Titel meldet „Eine Serie mit diesem Titel gibt es schon.“ (auch anders geschrieben)');
+  check(await submit().isDisabled(), 'A_5: Bei einem vorhandenen Titel ist „Anlegen“ gesperrt');
+
+  // A_1, A_2, A_3: anlegen, mit langsamem Server (Sperre während des Speicherns)
+  await page.route(API_PATTERN, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await field().fill('Breaking Bad');
+  check(!(await submit().isDisabled()), 'A_1: Mit neuem Titel ist „Anlegen“ frei');
+  await submit().click();
+  await page.waitForTimeout(250);
+  check(await submit().isDisabled(), 'Während des Speicherns ist „Anlegen“ gesperrt');
+  await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 5);
+  check((await ids()) === '1,2,3,4,5', `A_2: Die neue Serie steht mit der Nummer 5 in der Liste (${await ids()})`);
+  check((await titles()).endsWith('|Breaking Bad'), 'A_2: Der Titel „Breaking Bad“ steht in der Liste');
+  check((await page.locator('app-show-form .text-success').innerText()) === 'Angelegt: „Breaking Bad“ hat die Nummer 5.', 'A_3: Das Formular nennt die Nummer: „Angelegt: „Breaking Bad“ hat die Nummer 5.“');
+  check((await field().inputValue()) === '', 'Nach dem Anlegen ist das Feld wieder leer');
+  check((await clientError().count()) === 0, 'Nach dem Anlegen steht keine Fehlermeldung am Feld');
+  await field().fill('x');
+  check((await page.locator('app-show-form .text-success').count()) === 0, 'Sobald ich weitertippe, verschwindet die Erfolgsmeldung');
+  await page.unroute(API_PATTERN);
+
+  // A_6: Der Server lehnt ab, weil eine Kollegin schneller war (die Liste hier ist veraltet)
+  await fetch('http://127.0.0.1:3000/api/shows', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Dune' }) });
+  await field().fill('Dune');
+  check(!(await submit().isDisabled()), 'A_6: Die Anwendung kennt „Dune“ nicht und lässt das Absenden zu');
+  await submit().click();
+  await formAlert().waitFor();
+  check((await formAlert().innerText()) === 'Eine Serie mit diesem Titel gibt es schon.', 'A_6: Die Begründung des Servers steht am Formular');
+  check((await field().inputValue()) === 'Dune', 'A_6: Der eingegebene Titel bleibt stehen');
+  check((await ids()) === '1,2,3,4,5', 'A_6: Die Liste bleibt unverändert');
+
+  // Leerzeichen allein: Der Browser lässt es zu, der Server lehnt ab
+  await field().fill('   ');
+  await submit().click();
+  await page.waitForFunction(() => document.querySelector('app-show-form .alert')?.textContent?.includes('Titel darf nicht leer'));
+  check(true, 'Nur Leerzeichen: Der Server begründet die Ablehnung („Der Titel darf nicht leer sein.“)');
+
+  // A_7: Serverfehler und Server nicht erreichbar
+  await field().fill('Fehler');
+  await submit().click();
+  await page.waitForFunction(() => document.querySelector('app-show-form .alert')?.textContent?.startsWith('Auf dem Server'));
+  check((await field().inputValue()) === 'Fehler', 'A_7: Bei einem Serverfehler bleibt der Titel stehen');
+  await page.route(API_PATTERN, (route) => (route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue()));
+  await field().fill('Severance');
+  await submit().click();
+  await page.waitForFunction(() => document.querySelector('app-show-form .alert')?.textContent?.startsWith('Der Server ist nicht erreichbar'));
+  check((await field().inputValue()) === 'Severance', 'A_7: Ohne Server steht „Der Server ist nicht erreichbar. Läuft er?“ und der Titel bleibt stehen');
+  await page.unroute(API_PATTERN);
+  await submit().click();
+  await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 6);
+  check((await ids()) === '1,2,3,4,5,7', `Der erneute Versuch klappt: „Severance“ kommt mit der Nummer 7 dazu, die 6 hat die Kollegin mit „Dune“ (${await ids()})`);
+  check((await page.locator('app-show-form .alert').count()) === 0, 'Nach dem Erfolg ist die Meldung weg');
+}
+
+const stages = { ab01: checksAb01, ab02: checksAb02, ab03: checksAb03 };
 if (!stages[stage]) throw new Error(`Unbekannter Stand: ${stage}`);
 await stages[stage]();
 

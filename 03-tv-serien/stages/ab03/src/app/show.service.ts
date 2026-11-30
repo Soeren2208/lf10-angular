@@ -1,0 +1,55 @@
+import { inject, Injectable, signal } from '@angular/core';
+import type { ApiError } from './api-error';
+import { Show } from './show';
+import { ShowApi } from './show.api';
+
+/** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
+@Injectable({ providedIn: 'root' })
+export class ShowService {
+  private readonly api = inject(ShowApi);
+
+  private readonly writableShows = signal<readonly Show[]>([]);
+  private readonly writableLoading = signal(false);
+  private readonly writableError = signal<ApiError | null>(null);
+  private readonly writableSaving = signal(false);
+  private readonly writableSaveError = signal<ApiError | null>(null);
+  private readonly writableLastCreated = signal<Show | null>(null);
+
+  readonly shows = this.writableShows.asReadonly();
+  readonly isLoading = this.writableLoading.asReadonly();
+  readonly error = this.writableError.asReadonly();
+  readonly isSaving = this.writableSaving.asReadonly();
+  readonly saveError = this.writableSaveError.asReadonly();
+  readonly lastCreated = this.writableLastCreated.asReadonly();
+
+  load(): void {
+    this.writableLoading.set(true);
+    this.writableError.set(null);
+    this.api.getShows().subscribe({
+      next: (shows) => {
+        this.writableShows.set(shows);
+        this.writableLoading.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableError.set(error);
+        this.writableLoading.set(false);
+      },
+    });
+  }
+
+  add(title: string): void {
+    this.writableSaving.set(true);
+    this.writableSaveError.set(null);
+    this.api.createShow(title).subscribe({
+      next: (show) => {
+        this.writableShows.update((shows) => [...shows, show]);
+        this.writableLastCreated.set(show);
+        this.writableSaving.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableSaveError.set(error);
+        this.writableSaving.set(false);
+      },
+    });
+  }
+}

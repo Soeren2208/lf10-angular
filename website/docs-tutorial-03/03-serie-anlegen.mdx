@@ -1,0 +1,640 @@
+---
+title: "AB 03 – Serie anlegen"
+sidebar_label: "03 – Serie anlegen"
+slug: 03-serie-anlegen
+sidebar_position: 3
+---
+
+# AB 03 – Serie anlegen
+
+Bisher liest die Anwendung nur. Jetzt schreibt sie: Lena trägt eine neue Serie ein, und die Anwendung schickt sie an den Server. Dabei lernst du, wie ein Formular mit **Signal Forms** gebaut wird, wie die Anwendung Daten **zum** Server schickt und warum zwei Stellen prüfen, ob ein Titel in Ordnung ist.
+
+*Dauer: etwa anderthalb Doppelstunden.*
+
+## Die Anforderung
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Redakteurin, die eine neue Serie entdeckt hat, <strong>möchte ich</strong> sie mit ihrem Titel in die Liste eintragen, <strong>damit</strong> meine Kolleginnen sie sehen und niemand sie doppelt anlegt.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Ich kann den Titel einer neuen Serie eingeben und absenden.</>},
+    {id: 'A_2', text: <>Nach dem Absenden steht die Serie in der Liste, mit der Nummer, die der Server vergeben hat.</>},
+    {id: 'A_3', text: <>Das Formular sagt mir, welche Nummer die neue Serie bekommen hat.</>},
+    {id: 'A_4', text: <>Ein leerer Titel wird nicht angenommen, und ich sehe, dass er fehlt.</>},
+    {id: 'A_5', text: <>Gibt es den Titel schon in der Liste, sehe ich das und kann nicht absenden.</>},
+    {id: 'A_6', text: <>Lehnt der Server den Titel ab, zum Beispiel weil eine Kollegin die Serie gerade angelegt hat, sehe ich seine Begründung am Formular, und mein Titel bleibt stehen.</>},
+    {id: 'A_7', text: <>Klappt das Anlegen aus einem anderen Grund nicht, weil der Server ein Problem hat oder nicht erreichbar ist, sehe ich die Meldung am Formular, und mein Titel bleibt stehen.</>},
+  ]}
+/>
+
+Nicht Teil dieser Story: Ändern und Löschen und die Details einer Serie kommen in den Arbeitsblättern danach.
+
+Daraus hat dein Team im Sprint-Planning-Meeting 3 folgende Tasks abgeleitet:
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Die Regel „gleicher Titel“ in `Show` | Voraussetzung für A_5 |
+| T_2 | Eine Serie zum Server schicken | Voraussetzung für A_1–A_3 |
+| T_3 | Die Begründung des Servers lesen | Voraussetzung für A_6 |
+| T_4 | Das Anlegen im Service | A_2, Voraussetzung für A_3, A_6, A_7 |
+| T_5 | Das Formular bauen | A_1, A_3, A_4, A_5, A_6, A_7 |
+| T_6 | Das Formular in die Hauptansicht setzen | Voraussetzung für A_1–A_7 |
+| T_7 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Das Formular im Wireframe
+
+Unter der Liste steht das Formular: ein Feld für den Titel und ein Knopf. Der zweite Wireframe zeigt im dritten Bild, was Lena sieht, wenn der Server ablehnt: Der Titel bleibt im Feld stehen, und darunter steht, warum.
+
+![Wireframe der Redaktionsliste: links die Serienliste mit den Knöpfen Ändern und Löschen und das Formular zum Anlegen, rechts die Details mit Bild und Zusammenfassung](/img/tutorial-03/01-redaktionsliste.svg)
+
+![Wireframe der Zustände: Liste lädt, Server nicht erreichbar mit Knopf Erneut versuchen, Server lehnt ab, Serie bei TVmaze nicht gefunden, Titel ändern in der Liste und Löschen mit Bestätigung](/img/tutorial-03/02-wenn-etwas-nicht-klappt.svg)
+
+## Wer prüft den Titel?
+
+Ein Titel kann aus zwei Gründen nicht in Ordnung sein: Er ist leer, oder es gibt ihn schon. Beides prüft **die Anwendung** schon beim Tippen, damit Lena sofort Bescheid weiß. Aber die Anwendung kennt nur die Liste, die sie **vor einer Weile** geladen hat. Hat eine Kollegin gerade dieselbe Serie angelegt, weiß Lenas Browser nichts davon.
+
+Deshalb prüft **der Server** noch einmal, und zwar streng. Er kennt die ganze Liste. **Der Server hat das letzte Wort**, und die Anwendung muss seine Antwort zeigen können. Zwei Prüfungen sind also kein Doppelaufwand: Die eine ist für das schnelle Gefühl, die andere für die Wahrheit.
+
+## Aufgaben
+
+### Aufgabe 1 – Die Regel „gleicher Titel“
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_1 · Die Regel „gleicher Titel“ in `Show`</TaskBadge>
+
+Wann sind zwei Titel „gleich“? „Vikings“ und „vikings “ (kleingeschrieben, mit einem Leerzeichen am Ende) sollen es sein, denn sie meinen dieselbe Serie. Diese Regel gehört an **eine** Stelle, damit sie nicht an drei Stellen verschieden geschrieben wird. Die Stelle ist `Show`: Wer eine Serie ist, weiß auch, wann ein Titel zu ihr passt.
+
+<Task id="t3-ab03-a1-show">**Ergänze** in `show.ts` die hervorgehobenen Zeilen.</Task>
+
+```ts title="src/app/show.ts" {3,17-20}
+import type { ShowDto } from './show-dto';
+
+const normalize = (text: string) => text.trim().toLowerCase();
+
+/** Eine Serie in der Anwendung. */
+export class Show {
+  constructor(
+    readonly id: number,
+    readonly title: string,
+  ) {}
+
+  /** Macht aus dem Datenformat der API eine Serie. */
+  static fromDto(dto: ShowDto): Show {
+    return new Show(dto.id, dto.title);
+  }
+
+  /** Ob die Serie diesen Titel trägt. Groß- und Kleinschreibung und Leerzeichen am Rand zählen nicht. */
+  sameTitleAs(title: string): boolean {
+    return normalize(this.title) === normalize(title);
+  }
+}
+```
+
+**Das ist neu:**
+
+- `normalize` ist eine kleine Hilfsfunktion **außerhalb** der Klasse. Sie macht aus einem Text einen vergleichbaren: `trim()` entfernt Leerzeichen am Rand, `toLowerCase()` macht alles klein. Weil sie nur in dieser Datei gebraucht wird, steht sie auch nur hier und wird nicht exportiert.
+- `sameTitleAs(title)` ist die erste **Methode** der Klasse, die zu einem Objekt gehört: Sie vergleicht den Titel **dieser** Serie (`this.title`) mit einem anderen Text. Das ist das Verhalten, das `Show` zu mehr als einem Datensatz macht. Ein `ShowDto` aus dem JSON hätte diese Methode nicht.
+
+### Aufgabe 2 – Eine Serie zum Server schicken
+
+*Etwa 20 Minuten.*
+
+<TaskBadge>T_2 · Eine Serie zum Server schicken</TaskBadge>
+
+Um eine Serie anzulegen, schickt die Anwendung eine **POST-Anfrage** an dieselbe Adresse, von der sie die Liste holt. Im Körper der Anfrage steht der Titel als JSON. Der Server antwortet mit der angelegten Serie, **mit** der Nummer, die er vergeben hat.
+
+Was du schickst, hat also **andere Felder** als das, was zurückkommt: Du schickst nur den Titel, du bekommst Nummer und Titel. Bei einer REST-API ist das üblich: Was hereinkommt, hat andere Felder als das, was zurückkommt. Deshalb bekommt jede Richtung ein eigenes DTO.
+
+<Task id="t3-ab03-a2-dto">**Tippe** die Datei `src/app/create-show-dto.ts` **ab**. Lege sie im Ordner `src/app` neu an:</Task>
+
+```ts title="src/app/create-show-dto.ts"
+/** So schickst du dem Server eine neue Serie. Die Nummer vergibt der Server. */
+export interface CreateShowDto {
+  title: string;
+}
+```
+
+<Task id="t3-ab03-a2-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/show.api.ts" {5,9,17,23-29}
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { catchError, map, Observable, throwError } from 'rxjs';
+import { ApiError } from './api-error';
+import type { CreateShowDto } from './create-show-dto';
+import { Show } from './show';
+import type { ShowDto } from './show-dto';
+
+const BASE_URL = 'http://localhost:3000/api/shows';
+
+/** Spricht mit dem Serien-Server. Hier und im Service leben die Observables. */
+@Injectable({ providedIn: 'root' })
+export class ShowApi {
+  private readonly http = inject(HttpClient);
+
+  getShows(): Observable<Show[]> {
+    return this.http.get<ShowDto[]>(BASE_URL).pipe(
+      map((dtos) => dtos.map((dto) => Show.fromDto(dto))),
+      catchError((error) => throwError(() => ApiError.from(error))),
+    );
+  }
+
+  createShow(title: string): Observable<Show> {
+    const body: CreateShowDto = { title };
+    return this.http.post<ShowDto>(BASE_URL, body).pipe(
+      map((dto) => Show.fromDto(dto)),
+      catchError((error) => throwError(() => ApiError.from(error))),
+    );
+  }
+}
+```
+
+**Das ist neu:**
+
+- `BASE_URL` hält die Adresse an einer Stelle. Beide Methoden benutzen sie, und eine Änderung der Adresse betrifft nur diese Zeile.
+- `this.http.post<ShowDto>(BASE_URL, body)` bereitet eine POST-Anfrage vor. Der zweite Parameter ist der **Körper**: Der `HttpClient` macht daraus JSON. Die Angabe `<ShowDto>` sagt, wie die **Antwort** aussehen soll, auch hier eine Behauptung.
+- `const body: CreateShowDto = { title }` baut den Körper. `{ title }` ist die Kurzschreibweise für `{ title: title }`. Der Typ `CreateShowDto` sorgt dafür, dass du nur schickst, was der Server erwartet.
+- Wie bei `getShows` ist das ein **kaltes Observable**: Die Anfrage geht erst ab, wenn jemand `subscribe` aufruft.
+- `map((dto) => Show.fromDto(dto))` macht aus der Antwort eine Serie, `catchError` übersetzt Fehler, genau wie in AB 02. Die Antwort ist **eine** Serie, keine Liste, deshalb gibt es hier kein zweites `map`.
+
+### Aufgabe 3 – Die Begründung des Servers lesen
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_3 · Die Begründung des Servers lesen</TaskBadge>
+
+Lehnt der Server eine Anfrage ab, schickt er einen Statuscode ab 400 und eine **Begründung** im Körper der Antwort. Für den leeren Titel lautet sie „Der Titel darf nicht leer sein.“, für ein Duplikat „Eine Serie mit diesem Titel gibt es schon.“:
+
+```json
+{ "status": 409, "message": "Eine Serie mit diesem Titel gibt es schon." }
+```
+
+Diese Begründung soll Lena sehen. In AB 02 hat `ApiError.from` Fehler ab 400 noch nicht eigens behandelt. Jetzt bekommen sie eine eigene Art, `rejected` („abgelehnt“), und die Begründung des Servers als Meldung.
+
+<Task id="t3-ab03-a3-error">**Ergänze** in `api-error.ts` die hervorgehobenen Zeilen. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+
+```ts title="src/app/api-error.ts" {4,24-26,32-39}
+import { HttpErrorResponse } from '@angular/common/http';
+
+/** Was schiefgegangen ist, in der Sprache der Anwendung. */
+export type ApiErrorKind = 'offline' | 'server' | 'rejected' | 'unknown';
+
+/** Ein Fehler beim Zugriff auf den Server, mit einer Meldung, die man dem Benutzer zeigen kann. */
+export class ApiError extends Error {
+  constructor(
+    readonly kind: ApiErrorKind,
+    message: string,
+  ) {
+    super(message);
+  }
+
+  /** Übersetzt, was HttpClient meldet, in einen ApiError. */
+  static from(error: unknown): ApiError {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return new ApiError('offline', 'Der Server ist nicht erreichbar. Läuft er?');
+      }
+      if (error.status >= 500) {
+        return new ApiError('server', 'Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.');
+      }
+      if (error.status >= 400) {
+        return new ApiError('rejected', serverMessage(error) ?? 'Der Server hat die Anfrage abgelehnt.');
+      }
+    }
+    return new ApiError('unknown', 'Etwas ist schiefgegangen.');
+  }
+}
+
+/** Liest die Begründung aus der Antwort des Servers, wenn eine da ist. */
+function serverMessage(error: HttpErrorResponse): string | undefined {
+  const body: unknown = error.error;
+  if (typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string') {
+    return body.message;
+  }
+  return undefined;
+}
+```
+
+**Das ist neu:**
+
+- `'rejected'` kommt zu den Arten dazu. Ein Status von 400 bis 499 heißt: Die Anfrage war falsch, nicht der Server. Die Reihenfolge der `if`-Zeilen zählt: Ab 500 wurde schon vorher gefangen.
+- `serverMessage` ist eine kleine Funktion unter der Klasse. Sie holt die Begründung aus der Antwort.
+- Was der Server im Körper schickt, ist **von außen**. `error.error` hat deshalb den Typ `any`, TypeScript prüft nichts. Mit `const body: unknown = …` sagst du: „Ich weiß nicht, was das ist.“ Mit `unknown` darfst du nur etwas damit anfangen, wenn du es **prüfst**.
+- Die Prüfung geschieht Schritt für Schritt: Ist es ein Objekt (`typeof body === 'object'`) und nicht `null`? Hat es ein Feld `message` (`'message' in body`)? Ist das ein Text (`typeof body.message === 'string'`)? Erst dann liefert die Funktion ihn. Wo etwas fehlt, gibt sie `undefined` zurück.
+- `serverMessage(error) ?? 'Der Server hat die Anfrage abgelehnt.'` nimmt die Begründung, und wenn es keine gibt, einen eigenen Text. Das `??` kennst du aus der Werkstatt.
+
+### Aufgabe 4 – Das Anlegen im Service
+
+*Etwa 15 Minuten.*
+
+<TaskBadge>T_4 · Das Anlegen im Service</TaskBadge>
+
+Der Service hält den Zustand des Anlegens in drei neuen Signalen: Wird gerade gespeichert? Ist etwas schiefgegangen? Welche Serie wurde zuletzt angelegt? Die letzte brauchst du gleich, damit das Formular sich leert und die Nummer meldet.
+
+<Task id="t3-ab03-a4-service">**Ergänze** in `show.service.ts` die hervorgehobenen Zeilen.</Task>
+
+```ts title="src/app/show.service.ts" {14-16,21-23,40-54}
+import { inject, Injectable, signal } from '@angular/core';
+import type { ApiError } from './api-error';
+import { Show } from './show';
+import { ShowApi } from './show.api';
+
+/** Hält die Serien für alle Ansichten. Von außen sind sie nur zu lesen. */
+@Injectable({ providedIn: 'root' })
+export class ShowService {
+  private readonly api = inject(ShowApi);
+
+  private readonly writableShows = signal<readonly Show[]>([]);
+  private readonly writableLoading = signal(false);
+  private readonly writableError = signal<ApiError | null>(null);
+  private readonly writableSaving = signal(false);
+  private readonly writableSaveError = signal<ApiError | null>(null);
+  private readonly writableLastCreated = signal<Show | null>(null);
+
+  readonly shows = this.writableShows.asReadonly();
+  readonly isLoading = this.writableLoading.asReadonly();
+  readonly error = this.writableError.asReadonly();
+  readonly isSaving = this.writableSaving.asReadonly();
+  readonly saveError = this.writableSaveError.asReadonly();
+  readonly lastCreated = this.writableLastCreated.asReadonly();
+
+  load(): void {
+    this.writableLoading.set(true);
+    this.writableError.set(null);
+    this.api.getShows().subscribe({
+      next: (shows) => {
+        this.writableShows.set(shows);
+        this.writableLoading.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableError.set(error);
+        this.writableLoading.set(false);
+      },
+    });
+  }
+
+  add(title: string): void {
+    this.writableSaving.set(true);
+    this.writableSaveError.set(null);
+    this.api.createShow(title).subscribe({
+      next: (show) => {
+        this.writableShows.update((shows) => [...shows, show]);
+        this.writableLastCreated.set(show);
+        this.writableSaving.set(false);
+      },
+      error: (error: ApiError) => {
+        this.writableSaveError.set(error);
+        this.writableSaving.set(false);
+      },
+    });
+  }
+}
+```
+
+**Das ist neu:**
+
+- `isSaving`, `saveError` und `lastCreated` sind wie die anderen Signale aufgebaut: privat beschreibbar, nach außen nur lesbar. `error` gehört zum **Laden** der Liste, `saveError` zum **Anlegen**. Beides sind getrennte Vorgänge, deshalb gibt es getrennte Meldungen.
+- `add(title)` ist `load()` sehr ähnlich: erst Zustand vorbereiten (`isSaving` an, alte Fehlermeldung weg), dann `createShow` aufrufen und abonnieren.
+- Bei Erfolg (`next`) kommt die neue Serie ans Ende der Liste. `[...shows, show]` kennst du aus der Werkstatt: eine **neue** Liste mit allen alten und der neuen Serie, die alte bleibt unverändert. Danach merkt sich `lastCreated` die Serie, und `isSaving` geht aus.
+- Bei einem Fehler (`error`) legt der Service ihn in `saveError`. Die Liste bleibt, wie sie war.
+- Der Service kennt weder das Formular noch die Hauptansicht. Er hält nur den Zustand.
+
+### Aufgabe 5 – Das Formular
+
+*Etwa 35 Minuten.*
+
+<TaskBadge>T_5 · Das Formular bauen</TaskBadge>
+
+Das Formular ist eine **darstellende Komponente** wie die Liste. Es kennt weder den Service noch den Server. Es bekommt über **Eingänge**, was es zeigen muss: die Serien (für die Prüfung auf doppelte Titel), ob gerade gespeichert wird, den Fehler und die zuletzt angelegte Serie. Und es meldet über einen **Ausgang**, dass jemand absenden will.
+
+Für das Formular selbst benutzt du **Signal Forms**. Die Idee: Die Daten des Formulars liegen in einem **Signal**, dem **Modell**. Aus dem Modell baut `form(…)` ein Formular, das Prüfregeln, Fehler und Zustände (angefasst? geändert? gültig?) als Signale bereitstellt. Die Eingabefelder im Template werden mit dem Modell verbunden, und das Formular **ist** dann immer auf dem Stand des Modells.
+
+<Task id="t3-ab03-a5-generate">Lege mit der Angular-CLI die Komponente `show-form` an:</Task>
+
+```bash
+npx ng generate component components/show-form --skip-tests
+```
+
+<Task id="t3-ab03-a5-class">**Ergänze** in `show-form.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/components/show-form/show-form.ts" {1-4,7,12-42}
+import { Component, effect, input, output, signal } from '@angular/core';
+import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import type { ApiError } from '../../api-error';
+import type { Show } from '../../show';
+
+@Component({
+  imports: [FormField, FormRoot],
+  selector: 'app-show-form',
+  styleUrl: './show-form.css',
+  templateUrl: './show-form.html',
+})
+export class ShowForm {
+  readonly shows = input.required<readonly Show[]>();
+  readonly isSaving = input(false);
+  readonly error = input<ApiError | null>(null);
+  readonly created = input<Show | null>(null);
+  readonly create = output<string>();
+
+  private readonly model = signal({ title: '' });
+
+  protected readonly showForm = form(this.model, (path) => {
+    required(path.title, { message: 'Der Titel darf nicht leer sein.' });
+    validate(path.title, ({ value }) =>
+      this.shows().some((show) => show.sameTitleAs(value())) ? { kind: 'taken', message: 'Eine Serie mit diesem Titel gibt es schon.' } : undefined,
+    );
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.created()) {
+        this.showForm().reset({ title: '' });
+      }
+    });
+  }
+
+  protected submit(): void {
+    if (this.showForm().invalid()) {
+      return;
+    }
+    this.create.emit(this.model().title);
+  }
+}
+```
+
+**Eingänge und Ausgang:**
+
+- `input.required<readonly Show[]>()` kennst du: Die Serien müssen übergeben werden.
+- `input(false)` ist ein Eingang **mit Vorgabewert**: Gibt die Hauptansicht ihn nicht an, ist er `false`. So brauchen `isSaving`, `error` und `created` nicht immer da zu sein. `input<ApiError | null>(null)` sagt zusätzlich, welchen Typ der Eingang hat, wenn der Vorgabewert nur `null` ist.
+- `output<string>()` ist der Ausgang `create`. Er meldet, dass jemand absenden will, und schickt den Titel mit.
+
+**Modell und Formular:**
+
+- `private readonly model = signal({ title: '' })` ist das Modell: ein Signal mit einem Objekt. Das Objekt hat ein Feld `title`, am Anfang leer.
+- `form(this.model, (path) => { … })` baut das Formular. `path` zeigt auf die Felder des Modells, also `path.title`. Im Block legst du die **Prüfregeln** fest. Das Ergebnis, `showForm`, hat ein Feld `showForm.title` pro Feld des Modells.
+- `required(path.title, { message: … })` macht `title` zum Pflichtfeld. Ein leerer Titel erzeugt einen Fehler mit dieser Meldung.
+- `validate(path.title, …)` ist eine **eigene Regel**. Die Funktion bekommt den Wert (`value()`) und gibt einen Fehler zurück oder `undefined`, wenn alles stimmt. Sie prüft mit `some` aus der Werkstatt, ob eine der Serien den Titel trägt, und benutzt dafür die Regel aus `Show`: `show.sameTitleAs(…)`. Die Regel steht nur dort, die Komponente ruft sie auf. Der Fehler hat eine `kind` (eine Art, hier `'taken'` für „vergeben“) und eine `message`.
+- Beachte: `validate` liest `this.shows()`, ein Signal. Ändert sich die Liste, **prüft das Formular von selbst neu**.
+
+**Zurücksetzen mit `effect`:**
+
+- `effect(() => { … })` führt Code aus, **sobald sich ein Signal ändert, das darin gelesen wird**. Hier ist es `created()`. Legt der Service eine Serie an, kommt eine neue in den Eingang, der `effect` läuft, und das Formular wird geleert. Wird der Fehler gemeldet, ändert sich `created` nicht, der Titel bleibt stehen (A_6, A_7).
+- `this.showForm().reset({ title: '' })` setzt die Zustände des Formulars (angefasst, geändert) zurück und den Titel auf leer.
+- Einen `effect` legt man im Konstruktor an. Du brauchst ihn **selten**: Wo man etwas ausrechnen kann, nimmt man `computed`. Hier gibt es keinen Wert, der berechnet wird, sondern etwas, das **geschehen** soll. Dafür ist `effect` da.
+
+**Absenden:**
+
+- `submit()` meldet den Titel an die Hauptansicht, aber nur, wenn das Formular nicht ungültig ist. `this.showForm().invalid()` ist ein Signal: `true`, solange eine Regel verletzt ist. `this.model().title` liest den eingegebenen Titel.
+
+<Task id="t3-ab03-a5-html">**Tippe** den folgenden Code in `show-form.html` **ab** und ersetze dabei den gesamten Inhalt:</Task>
+
+```html title="src/app/components/show-form/show-form.html"
+<h2 class="h5">Serie hinzufügen</h2>
+
+<form [formRoot]="showForm" (submit)="submit()">
+  <label class="form-label" for="show-title">Titel</label>
+  <input id="show-title" class="form-control" type="text" placeholder="Hier den Titel der Serie eingeben" [formField]="showForm.title" />
+
+  @if (showForm.title().touched() || showForm.title().dirty()) {
+    @for (error of showForm.title().errors(); track error.kind) {
+      <div class="text-danger small mt-1">{{ error.message }}</div>
+    }
+  }
+
+  @if (error(); as error) {
+    <div class="alert alert-danger mt-2 mb-0 py-2" role="alert">{{ error.message }}</div>
+  }
+
+  @if (created(); as show) {
+    @if (!showForm.title().dirty()) {
+      <div class="text-success small mt-2">Angelegt: „{{ show.title }}“ hat die Nummer {{ show.id }}.</div>
+    }
+  }
+
+  <button type="submit" class="btn btn-primary mt-3" [disabled]="showForm().invalid() || isSaving()">Anlegen</button>
+</form>
+```
+
+**Das ist neu:**
+
+- `[formRoot]="showForm"` am `<form>` verbindet das Element mit dem Formular. Es verhindert, dass der Browser beim Absenden die Seite neu lädt, und schaltet seine eigenen Prüfmeldungen ab. `(submit)="submit()"` ruft beim Absenden deine Methode auf. Das Absenden geschieht mit dem Knopf oder mit der Eingabetaste.
+- `[formField]="showForm.title"` am `<input>` verbindet das Eingabefeld mit dem Feld `title`. Was Lena tippt, landet im Modell, und was im Modell steht, zeigt das Feld.
+- `showForm.title()` liefert den **Zustand** des Feldes. Daran hängen Signale: `touched()` (das Feld wurde angeklickt und wieder verlassen), `dirty()` (der Inhalt wurde geändert), `errors()` (die Liste der verletzten Regeln, jede mit `kind` und `message`) und `invalid()` (mindestens eine Regel ist verletzt).
+- Die Fehler erscheinen erst, wenn das Feld **angefasst oder geändert** ist. Ein leeres Feld beim Öffnen der Seite soll nicht gleich rot meckern.
+- `@for (error of …errors(); track error.kind)` schreibt jede Meldung in eine eigene Zeile. `text-danger` färbt sie rot, `small` macht sie klein, `mt-1` gibt einen kleinen Abstand.
+- `@if (error(); as error)` zeigt die **Meldung des Servers**, wenn eine kommt. Das ist der Eingang `error` der Komponente. `alert alert-danger` kennst du aus AB 02, `py-2` macht die Box etwas flacher, `mb-0` nimmt den Abstand darunter weg.
+- `@if (created(); as show)` und darin `@if (!showForm.title().dirty())` zeigen den Erfolg: so lange, bis Lena wieder zu tippen beginnt. `text-success` färbt grün.
+- Der Knopf ist gesperrt (`[disabled]`), solange das Formular ungültig ist oder gerade gespeichert wird. So kann Lena nicht zweimal absenden. `btn btn-primary` ist ein blauer Hauptknopf.
+- `form-label` und `form-control` sind die Bootstrap-Klassen für Beschriftung und Eingabefeld. `for="show-title"` am `<label>` und `id="show-title"` am `<input>` gehören zusammen: Ein Klick auf die Beschriftung setzt den Cursor ins Feld, und ein Screenreader liest die Beschriftung vor.
+
+### Aufgabe 6 – Das Formular in die Hauptansicht setzen
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_6 · Das Formular in die Hauptansicht setzen</TaskBadge>
+
+Die Hauptansicht verbindet Service und Formular. Sie gibt dem Formular, was es braucht, und reicht seinen Ausgang an den Service weiter.
+
+<Task id="t3-ab03-a6-class">**Ergänze** in `main-view.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+
+```ts title="src/app/components/main-view/main-view.ts" {3,7}
+import { Component, inject } from '@angular/core';
+import { ShowService } from '../../show.service';
+import { ShowForm } from '../show-form/show-form';
+import { ShowList } from '../show-list/show-list';
+
+@Component({
+  imports: [ShowForm, ShowList],
+  selector: 'app-main-view',
+  styleUrl: './main-view.css',
+  templateUrl: './main-view.html',
+})
+export class MainView {
+  protected readonly service = inject(ShowService);
+
+  constructor() {
+    this.service.load();
+  }
+}
+```
+
+<Task id="t3-ab03-a6-html">**Ergänze** in `main-view.html` die hervorgehobenen Zeilen:</Task>
+
+```html title="src/app/components/main-view/main-view.html" {20-27}
+<div class="container">
+  <h1 class="mt-3">TV-Serien</h1>
+
+  <div class="row mt-3">
+    <div class="col-md-7">
+      @if (service.isLoading()) {
+        <div class="d-flex justify-content-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Lädt …</span>
+          </div>
+        </div>
+      }
+      @if (service.error(); as error) {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+          <span>{{ error.message }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="service.load()">Erneut versuchen</button>
+        </div>
+      }
+      <app-show-list [shows]="service.shows()" />
+      <app-show-form
+        class="d-block mt-4"
+        [shows]="service.shows()"
+        [isSaving]="service.isSaving()"
+        [error]="service.saveError()"
+        [created]="service.lastCreated()"
+        (create)="service.add($event)"
+      />
+    </div>
+    <div class="col-md-5"></div>
+  </div>
+</div>
+```
+
+**Das ist neu:**
+
+- Das Formular bekommt vier Dinge **hinein** (`[shows]`, `[isSaving]`, `[error]`, `[created]`) und meldet eines **heraus** (`(create)`): `service.add($event)` bekommt den Titel, den das Formular mit `emit` geschickt hat. Die Hauptansicht **orchestriert** nur: Sie reicht durch, rechnet aber nichts.
+- `class="d-block mt-4"` am Element der Komponente: Ein selbstgebautes Element wie `<app-show-form>` ist von Haus aus eine Zeile im Text, `d-block` macht es zu einem Block, `mt-4` gibt Abstand nach oben.
+
+Das Anlegen funktioniert jetzt. Probiere es mit einer neuen Serie aus.
+
+### Aufgabe 7 – Experimente
+
+*Etwa 10 Minuten.*
+
+<Task id="t3-ab03-a7-race">Sage voraus: Du öffnest die Anwendung in **zwei Browser-Tabs**. In Tab 2 legst du „Dune“ an. In Tab 1, den du nicht neu geladen hast, legst du ebenfalls „Dune“ an. Was passiert in Tab 1? Probiere es aus. Lade danach Tab 1 neu.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+In Tab 1 steht unter dem Formular die Meldung des Servers: „Eine Serie mit diesem Titel gibt es schon.“ Der Titel bleibt stehen, und die Liste bekommt keine zweite „Dune“. Die Prüfung der Anwendung hat „Dune“ durchgelassen, weil Tab 1 die Serie nicht kannte. **Der Server hatte das letzte Wort.** Nach dem Neuladen steht „Dune“ in der Liste.
+
+</details>
+
+<Task id="t3-ab03-a7-blank">Gib als Titel nur Leerzeichen ein und sende ab. Sage vorher voraus: Lässt die Anwendung das Absenden zu? Was meldet der Server?</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Die Anwendung lässt es zu: `required` prüft nur, ob etwas im Feld steht, und Leerzeichen sind „etwas“. Der Server schneidet die Leerzeichen ab, sieht, dass nichts übrig bleibt, und antwortet mit 400 und „Der Titel darf nicht leer sein.“ Das steht unter dem Formular. Auch das zeigt, warum der Server streng prüft, und dass die Prüfung der Anwendung ihm nicht abnimmt, die Wahrheit zu sagen.
+
+</details>
+
+<Task id="t3-ab03-a7-fail">Lege eine Serie mit dem Titel `Fehler` an. Der Server löst bei diesem Titel absichtlich einen Fehler aus. Was steht unter dem Formular, und was ist mit dem Titel? Beende danach den Server mit **Strg + C** und lege eine andere Serie an. Starte den Server danach wieder mit `npm start`.</Task>
+
+<details>
+<summary>Auflösung</summary>
+
+Bei `Fehler` steht „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“, der Titel bleibt im Feld. Ohne Server steht „Der Server ist nicht erreichbar. Läuft er?“, der Titel bleibt auch dort stehen. Dank `ApiError` sagen beide Meldungen, was los ist, und Lena muss ihren Titel nicht neu tippen.
+
+</details>
+
+### Aufgabe 8 – Testfälle
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_7 · Testfälle ausführen</TaskBadge>
+
+<Task id="t3-ab03-a8">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
+
+<TestTable
+  storageKey="t3-ab03-tests"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1, A_2) Eine Serie anlegen',
+      vorbedingung: 'Der Server und die Anwendung laufen, der Server ist frisch gestartet',
+      schritte: ['In das Feld „Titel“ Breaking Bad eingeben', 'Auf „Anlegen“ klicken'],
+      erwartet: <>In der Tabelle steht eine fünfte Zeile mit der Nummer 5 und dem Titel „Breaking Bad“.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_3) Das Formular nennt die Nummer',
+      vorbedingung: 'TF-01 wurde ausgeführt',
+      schritte: ['Unter dem Feld nachsehen', 'Im Feld etwas eintippen'],
+      erwartet: <>Unter dem Feld steht „Angelegt: „Breaking Bad“ hat die Nummer 5.“ Das Feld ist wieder leer. Sobald du tippst, verschwindet die Meldung.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_4) Ein leerer Titel wird nicht angenommen',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In das Feld „Titel“ klicken', 'Aus dem Feld herausklicken, ohne etwas einzugeben'],
+      erwartet: <>Unter dem Feld steht „Der Titel darf nicht leer sein.“ in Rot. Der Knopf „Anlegen“ ist gesperrt.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_5) Ein vorhandener Titel wird erkannt',
+      vorbedingung: 'Die Anwendung ist frisch geladen',
+      schritte: ['In das Feld „Titel“ vikings eingeben (klein, mit einem Leerzeichen am Ende)'],
+      erwartet: <>Unter dem Feld steht „Eine Serie mit diesem Titel gibt es schon.“ in Rot. Der Knopf „Anlegen“ ist gesperrt.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_6) Der Server lehnt ab',
+      vorbedingung: 'Die Anwendung ist in zwei Browser-Tabs offen',
+      schritte: ['In Tab 2 die Serie Dune anlegen', 'In Tab 1, ohne neu zu laden, ebenfalls Dune anlegen'],
+      erwartet: <>In Tab 1 steht unter dem Formular in einer roten Box „Eine Serie mit diesem Titel gibt es schon.“ Der Titel „Dune“ bleibt im Feld, die Liste bekommt keine zweite Zeile.</>,
+    },
+    {
+      id: 'TF-06',
+      beschreibung: '(A_7) Serverfehler',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['In das Feld „Titel“ Fehler eingeben', 'Auf „Anlegen“ klicken'],
+      erwartet: <>Unter dem Formular steht „Auf dem Server ist etwas schiefgegangen. Versuche es gleich noch einmal.“ Der Titel „Fehler“ bleibt im Feld.</>,
+    },
+    {
+      id: 'TF-07',
+      beschreibung: '(A_7) Server nicht erreichbar',
+      vorbedingung: 'Die Anwendung läuft',
+      schritte: ['Den Server mit Strg + C beenden', 'In das Feld „Titel“ Severance eingeben', 'Auf „Anlegen“ klicken'],
+      erwartet: <>Unter dem Formular steht „Der Server ist nicht erreichbar. Läuft er?“ Der Titel „Severance“ bleibt im Feld.</>,
+    },
+    {
+      id: 'TF-08',
+      beschreibung: '(A_1, A_2) Nach einem Fehler klappt der nächste Versuch',
+      vorbedingung: 'TF-07 wurde ausgeführt',
+      schritte: ['Den Server mit npm start starten', 'Im Formular erneut auf „Anlegen“ klicken'],
+      erwartet: <>Die Serie „Severance“ steht in der Liste, die Meldung ist weg, das Feld ist leer.</>,
+    },
+  ]}
+/>
+
+## Das hast du gelernt
+
+- Ein **POST** schickt Daten zum Server: `http.post<…>(url, body)`. Der Körper hat ein eigenes **DTO** (`CreateShowDto`), denn du schickst andere Felder, als du zurückbekommst. Die **Nummer vergibt der Server**.
+- Eine Regel, die zu den Daten gehört, steht in der **Klasse**: `Show.sameTitleAs`. Dort gibt es sie nur einmal.
+- Daten **von außen** sind `unknown`, bis du sie **prüfst**: `typeof`, `in`, `null` ausschließen. Erst dann darfst du sie benutzen.
+- Der Server prüft **streng**, die Anwendung **schnell**. Der Server hat das letzte Wort, und die Anwendung zeigt seine Begründung am Formular.
+- **Signal Forms:** Ein **Modell** (Signal) und `form(…)` mit Regeln (`required`, `validate`). Im Template verbinden `[formRoot]` das Formular und `[formField]` das Eingabefeld. Der Feldzustand (`touched`, `dirty`, `errors`, `invalid`) besteht aus Signalen.
+- Ein **`effect`** führt Code aus, wenn sich ein Signal ändert, das darin gelesen wird. Er ist für Dinge, die **geschehen** sollen. Was sich **berechnen** lässt, ist ein `computed`.
+- Die Hauptansicht **orchestriert**: Sie gibt dem Formular die Daten hinein und reicht seinen Ausgang an den Service weiter. Das Formular kennt den Service nicht.
+
+## Selbstkontrolle
+
+1. Warum prüfen die Anwendung **und** der Server, ob ein Titel schon existiert?
+2. Warum hat `CreateShowDto` kein Feld `id`?
+3. Warum ist `error.error` im `ApiError` ein `unknown` und kein Text, den du sofort anzeigen kannst?
+4. Wann läuft der `effect` im Formular, und warum leert er das Formular nicht, wenn ein Fehler kommt?
+
+<details>
+<summary>Antworten</summary>
+
+1. Die Anwendung kennt nur die Liste, die sie vor einer Weile geladen hat. Sie prüft, damit Lena sofort Bescheid weiß. Der Server kennt die ganze, aktuelle Liste und entscheidet am Ende. Hat eine Kollegin den Titel gerade angelegt, bemerkt es nur der Server.
+2. Die Nummer vergibt der Server. Was du schickst, hat nur den Titel. Was zurückkommt, hat Nummer und Titel.
+3. Was der Server im Körper schickt, kommt von außen. TypeScript kann es nicht prüfen, deshalb ist es `unknown`. Erst wenn du geprüft hast, dass es ein Objekt mit einem Textfeld `message` ist, darfst du es als Text benutzen.
+4. Der `effect` läuft, wenn sich `created()` ändert, das heißt, wenn der Service eine neue Serie meldet. Bei einem Fehler ändert sich `created` nicht, der `effect` läuft nicht, und der Titel bleibt stehen.
+
+</details>
+
+## Geschafft
+
+Lena kann Serien anlegen, und die Anwendung sagt ihr, warum es nicht klappt. Im nächsten Arbeitsblatt kommen Ändern und Löschen dazu, direkt in der Liste.

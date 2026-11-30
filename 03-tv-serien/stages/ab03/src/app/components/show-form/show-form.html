@@ -1,0 +1,24 @@
+<h2 class="h5">Serie hinzufügen</h2>
+
+<form [formRoot]="showForm" (submit)="submit()">
+  <label class="form-label" for="show-title">Titel</label>
+  <input id="show-title" class="form-control" type="text" placeholder="Hier den Titel der Serie eingeben" [formField]="showForm.title" />
+
+  @if (showForm.title().touched() || showForm.title().dirty()) {
+    @for (error of showForm.title().errors(); track error.kind) {
+      <div class="text-danger small mt-1">{{ error.message }}</div>
+    }
+  }
+
+  @if (error(); as error) {
+    <div class="alert alert-danger mt-2 mb-0 py-2" role="alert">{{ error.message }}</div>
+  }
+
+  @if (created(); as show) {
+    @if (!showForm.title().dirty()) {
+      <div class="text-success small mt-2">Angelegt: „{{ show.title }}“ hat die Nummer {{ show.id }}.</div>
+    }
+  }
+
+  <button type="submit" class="btn btn-primary mt-3" [disabled]="showForm().invalid() || isSaving()">Anlegen</button>
+</form>
