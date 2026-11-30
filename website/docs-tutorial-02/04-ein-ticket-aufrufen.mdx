@@ -338,16 +338,17 @@ Die Ansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in „Of
 
 ### Aufgabe 4 – Ein Service für alle Seiten
 
-*Etwa 20 Minuten.*
+*Etwa 25 Minuten.*
 
 <TaskBadge>T_4 · Tickets in einem Service für alle Seiten halten</TaskBadge>
 
-Zwei Seiten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Seiten gehören. Sie gehören in eine eigene Klasse, die beide benutzen: einen **Service**.
+Zwei Seiten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Seiten gehören. In Aufgabe 3 hast du gesehen, was sonst passiert: Das Board hat seine Liste, die Ansicht liest ihre eigene, und beide kennen verschiedene Stände. Es gibt zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**. Diese Stelle ist eine eigene Klasse, die beide Seiten benutzen: ein **Service**.
 
 - Ein Service ist eine Klasse mit `@Injectable({ providedIn: 'root' })`. Angular legt von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
 - Eine Komponente holt sich diese Instanz mit `inject(TicketService)`.
 - Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es `@Injectable` und `inject()`, gemeint ist dasselbe.
 - Hält der Service die Tickets in einem Signal, erneuern sich alle Seiten, die es lesen, wenn sich etwas ändert.
+- Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Seite am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
 
 <Task id="t2-ab04-a4-service">**Tippe** die Datei `src/app/ticket.service.ts` **ab**. Lege sie dafür im Ordner `src/app` neu an:</Task>
 
@@ -360,7 +361,10 @@ import { findTicket, withStatus } from './ticket-list';
 /** Hält die Tickets für alle Seiten. Wer sie ändert, ändert sie überall. */
 @Injectable({ providedIn: 'root' })
 export class TicketService {
-  readonly tickets = signal<readonly Ticket[]>(sampleTickets);
+  private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
+
+  /** Die Tickets zum Lesen. Ändern geht nur über die Methoden dieses Service. */
+  readonly tickets = this.writableTickets.asReadonly();
 
   /** Das Ticket mit der Nummer `id`, oder `undefined`. Liest das Signal, ist also reaktiv. */
   find(id: number): Ticket | undefined {
@@ -368,16 +372,18 @@ export class TicketService {
   }
 
   setStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+    this.writableTickets.update((tickets) => withStatus(tickets, id, status));
   }
 }
 ```
 
 **So ist der Service aufgebaut:**
 
-- Das Signal `tickets` ist jetzt hier zu Hause. `signal<readonly Ticket[]>(…)` legt zusätzlich den Typ fest: eine Liste, die nicht verändert, sondern nur ersetzt wird.
+- Das Signal mit den Tickets ist jetzt hier zu Hause. `signal<readonly Ticket[]>(…)` legt zusätzlich den Typ fest: eine Liste, die nicht verändert, sondern nur ersetzt wird.
+- `writableTickets` ist `private`, wie in Java: Nur der Service selbst darf es beschreiben.
+- `tickets` ist für alle anderen da. `asReadonly()` liefert dasselbe Signal **ohne `set` und `update`**. Wer es hat, kann den Wert lesen und bekommt jede Änderung mit, aber nicht selbst ändern.
 - `find(id)` sucht ein Ticket. Es liest das Signal, deshalb aktualisiert sich ein `computed`, das `find` benutzt, wenn sich die Tickets ändern.
-- `setStatus` ist das, was bisher `changeStatus` im Board getan hat.
+- `setStatus` ist das, was bisher `changeStatus` im Board getan hat. Sie ist der einzige Weg, die Tickets zu ändern.
 
 <Task id="t2-ab04-a4-board">Das Board holt sich die Tickets aus dem Service. **Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -423,6 +429,15 @@ export class TicketBoard {
 - `private readonly service = inject(TicketService);` holt die geteilte Instanz. `private` heißt wie in Java: Nur das Board selbst benutzt das Feld, nicht das Template.
 - Das Board besitzt keine eigene Liste mehr. Es liest `this.service.tickets()` und ändert sie über `this.service.setStatus(…)`.
 - `urgentOnly` bleibt im Board, denn die Auswahl „Nur dringende“ gehört zu dieser Seite und nicht zu den Tickets.
+
+<Task id="t2-ab04-a4-readonly">Probiere aus, dass man die Tickets von außen nicht ändern kann: Schreibe in `ticket-board.ts` in `changeStatus` die Zeile `this.service.tickets.set([]);` und lies die Meldung. Lösche die Zeile danach wieder.</Task>
+
+<details>
+<summary>Was die Meldung sagt</summary>
+
+`TS2339: Property 'set' does not exist on type 'Signal<readonly Ticket[]>'`: Auf `tickets` gibt es kein `set`. Das Board kann die Tickets lesen, aber nicht ersetzen. Ändern geht nur über `setStatus`. Damit gibt es nur diese eine Stelle, an der sich die Tickets ändern.
+
+</details>
 
 <Task id="t2-ab04-a4-detail">Die Ansicht soll dieselbe Quelle benutzen. **Schreibe** `ticket-detail.ts` um: Hole dir den Service, wie das Board es tut, und suche das Ticket mit `this.service.find(…)` statt direkt in den Beispieldaten.</Task>
 

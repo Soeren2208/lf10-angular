@@ -89,7 +89,7 @@ Darum arbeitet der Kurs mit Funktionen wie `withStatus`, die eine **Kopie** lief
 
 - **`input()` liefert ein Signal.** Darum schreibst du `ticket()` mit Klammern. Weil es ein Signal ist, kannst du daraus mit `computed` Werte ableiten, zum Beispiel `protected readonly urgent = computed(() => isUrgent(this.ticket()))`. Es ist **nur lesbar**: Eine Komponente setzt ihren eigenen Eingang nicht selbst.
 - **`output()` ist kein Signal.** Es ist ein Ausgang, über den eine Komponente mit `.emit(…)` etwas meldet.
-- **Ein Service kann Signals halten.** Dann erneuern sich alle Komponenten, die sie lesen, wenn sich etwas ändert (AB 04).
+- **Ein Service kann Signals halten.** Dann erneuern sich alle Komponenten, die sie lesen, wenn sich etwas ändert (AB 04). Damit sie es nicht von außen ändern, bleibt das beschreibbare Signal `private`, und nach außen gibt der Service mit `asReadonly()` eine Sicht frei, die nur lesen kann.
 
 ## 7. Häufige Fehler
 

@@ -6,7 +6,10 @@ import { findTicket, withStatus } from './ticket-list';
 /** Hält die Tickets für alle Seiten. Wer sie ändert, ändert sie überall. */
 @Injectable({ providedIn: 'root' })
 export class TicketService {
-  readonly tickets = signal<readonly Ticket[]>(sampleTickets);
+  private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
+
+  /** Die Tickets zum Lesen. Ändern geht nur über die Methoden dieses Service. */
+  readonly tickets = this.writableTickets.asReadonly();
 
   /** Das Ticket mit der Nummer `id`, oder `undefined`. Liest das Signal, ist also reaktiv. */
   find(id: number): Ticket | undefined {
@@ -14,6 +17,6 @@ export class TicketService {
   }
 
   setStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+    this.writableTickets.update((tickets) => withStatus(tickets, id, status));
   }
 }
