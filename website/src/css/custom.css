@@ -63,3 +63,42 @@
   --zeichnung-blau: var(--ifm-color-info-contrast-foreground);
   --zeichnung-marke: var(--ifm-color-primary-darkest);
 }
+
+/* ===========================================================================
+   Persona: Foto links, Steckbrief rechts. Auf schmalen Bildschirmen steht das Foto oben.
+   =========================================================================== */
+
+.persona-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.persona-card > p {
+  display: flex;
+  align-self: stretch;
+  flex: 0 0 240px;
+  margin: 0;
+}
+
+.persona-card img {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  min-height: 244px;
+  object-fit: cover;
+  object-position: 27% 12%;
+  border-radius: 12px;
+}
+
+.persona-card > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.persona-card table {
+  margin-bottom: 0;
+  width: 100%;
+}
