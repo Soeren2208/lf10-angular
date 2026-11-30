@@ -46,14 +46,14 @@ const VARIANTS = {
   output: {
     title: 'Der Weg der Meldung',
     description:
-      'Die Karte schickt mit statusChange.emit(move.to) den neuen Stand über ihren Ausgang statusChange ab. Das Board hört mit (statusChange) auf diesen Ausgang, bekommt den Wert als $event und gibt ihn an changeStatus weiter. Der Name statusChange ist auf beiden Seiten derselbe.',
+      'Die Karte schickt mit statusChange.emit(\'in Arbeit\') den neuen Stand über ihren Ausgang statusChange ab. Das Board hört mit (statusChange) auf diesen Ausgang, bekommt den Wert als $event und gibt ihn an changeStatus weiter. Der Name statusChange ist auf beiden Seiten derselbe.',
     left: {caption: 'Board (Eltern)'},
     right: {caption: 'Karte (Kind)'},
     rows: [
       ['left', 0, 3, 'ticket-board.html', [{id: 'nameL', text: '(statusChange)', mark: 'name'}, '="changeStatus(ticket.id, ', {id: 'event', text: '$event', mark: 'value'}, ')"']],
       ['left', 1, 4, 'ticket-board.ts', ['changeStatus(id: number, ', {id: 'param', text: 'status', mark: 'value'}, ': Status)']],
       ['right', 0, 2, 'ticket-card.ts', ['readonly ', {id: 'nameR', text: 'statusChange', mark: 'name'}, ' = output<Status>();']],
-      ['right', 1, 1, 'ticket-card.html', ['(click)="statusChange.emit(', {id: 'emit', text: 'move.to', mark: 'value'}, ')"']],
+      ['right', 1, 1, 'ticket-card.html', ['(click)="statusChange.emit(', {id: 'emit', text: "'in Arbeit'", mark: 'value'}, ')"']],
     ],
     links: [
       {type: 'bracket', from: 'nameL', to: 'nameR', label: 'gleicher Name', mark: 'name'},

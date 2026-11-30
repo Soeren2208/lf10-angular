@@ -273,7 +273,7 @@ export class TicketBoard {
 
 <DataFlow variant="output" />
 
-1. Beim Klick schickt die Karte den neuen Stand mit `statusChange.emit(move.to)` ab.
+1. Beim Klick auf „In Arbeit →“ schickt die Karte den neuen Stand mit `statusChange.emit('in Arbeit')` ab.
 2. `statusChange` ist der Ausgang der Karte. Sein Name ist der Name, auf den das Board hört.
 3. Das Board hört mit `(statusChange)` und bekommt den abgeschickten Wert als `$event`. Der Name in den runden Klammern muss genau zum Ausgang passen, wie bei `input()` in AB 01.
 4. Das Board reicht den Wert an `changeStatus` weiter, der Parameter `status` hält ihn.
