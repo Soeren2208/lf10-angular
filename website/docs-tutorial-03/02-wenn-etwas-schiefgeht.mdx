@@ -119,7 +119,9 @@ export class ApiError extends Error {
 
 <TaskBadge>T_2 · Den Fehler weiterreichen</TaskBadge>
 
-Jetzt hängst du an das Observable aus `ShowApi` einen Schritt, der den Fehler abfängt und übersetzt. In `pipe` steht neben `map` dafür **`catchError`**. Es greift nur auf dem Weg `error` ein.
+Jetzt hängst du an das Observable aus `ShowApi` einen Schritt, der den Fehler abfängt und übersetzt. In `pipe` steht neben `map` dafür **`catchError`**. Im Bild aus AB 01 hast du `map` als Station im Strom gesehen. Der Fehler läuft auf einem **eigenen Weg** durch denselben Strom: `map` lässt ihn vorbei, `catchError` ist die Station für ihn. Sie greift nur auf dem Weg `error` ein, die Werte lässt sie unberührt.
+
+![Zwei Wege: Werte laufen durch map zu subscribe, ein Fehler läuft an map vorbei durch catchError, das ihn in einen ApiError übersetzt](/img/tutorial-03/05-observable-catcherror.svg)
 
 <Task id="t3-ab02-a2-api">**Ergänze** in `show.api.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
