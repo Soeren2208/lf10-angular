@@ -70,24 +70,6 @@ export function changedLines(before, after) {
   return changed;
 }
 
-export const notes = [];
-
-/**
- * Die Zeilen, die im Arbeitsblatt hervorgehoben werden. Eine Zeile, die nur ein Komma am Ende dazubekommt, damit eine neue
- * Zeile folgen kann (`provideRouter(routes)` wird zu `provideRouter(routes),`), ist nicht neu und wird nicht hervorgehoben.
- * Sie wird als Hinweis gemeldet, damit der Auftrag im Arbeitsblatt das Komma nennt.
- */
-export function highlightedLines(before, after, description = '') {
-  const afterLines = normalize(after).split('\n');
-  const beforeTexts = new Set(normalize(before).split('\n').map((line) => line.trim()));
-  return changedLines(before, after).filter((number) => {
-    const line = afterLines[number - 1].trim();
-    const commaOnly = line.endsWith(',') && line.length >= 8 && beforeTexts.has(line.slice(0, -1));
-    if (commaOnly) notes.push(`Hinweis ${description}: Zeile ${number} „${line}“ ist nur durch das Komma neu und wird nicht hervorgehoben. Der Auftrag im Arbeitsblatt muss das Komma nennen.`);
-    return !commaOnly;
-  });
-}
-
 export function toRanges(lines, text) {
   const all = normalize(text).split('\n');
   // Liegen zwischen zwei geänderten Zeilen nur Leerzeilen, gehören sie zu einem Bereich.
@@ -131,7 +113,7 @@ export function checkBlocks(blocks, expectations, mdxName) {
       problems.push(`${description}: Der Block entspricht nicht dem erwarteten Zustand.\n--- erwartet:\n${expected}`);
     }
     if (previous !== null) {
-      const expectedMeta = toRanges(highlightedLines(previous, expected, description), expected);
+      const expectedMeta = toRanges(changedLines(previous, expected), expected);
       if (print) console.log(`${description}: {${expectedMeta}}`);
       else if (block.meta !== expectedMeta) problems.push(`${description}: Hervorhebung {${block.meta}} statt {${expectedMeta}}.`);
     } else if (!print && block.meta !== '') {
@@ -151,7 +133,7 @@ function fixMdx(mdxName, expectations) {
   for (const [title, index, expected, previous] of expectations) {
     const match = matches.filter((candidate) => candidate[2] === title)[index];
     if (!match) continue;
-    const meta = previous !== null ? toRanges(highlightedLines(previous, expected, title), expected) : '';
+    const meta = previous !== null ? toRanges(changedLines(previous, expected), expected) : '';
     const header = '```' + match[1] + ' title="' + title + '"' + (meta ? ` {${meta}}` : '');
     edits.push({ start: match.index, end: match.index + match[0].length, text: header + '\n' + normalize(expected) + '\n```' });
   }
@@ -160,7 +142,6 @@ function fixMdx(mdxName, expectations) {
 }
 
 export function finish(okMessage) {
-  if (notes.length) console.log([...new Set(notes)].join('\n'));
   if (!print) {
     console.log(problems.length ? problems.join('\n\n') : okMessage);
     process.exit(problems.length ? 1 : 0);

@@ -231,9 +231,9 @@ Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktio
 
 Der `HttpClient` von Angular schickt Anfragen und liefert Observables. Damit er zur Verfügung steht, meldest du ihn einmal in der Konfiguration der Anwendung an.
 
-<Task id="t3-ab01-a4-config">**Ergänze** in `src/app/app.config.ts` die hervorgehobenen Zeilen, auch den Import. `provideRouter(routes)` steht schon da, die CLI hat es beim Anlegen des Projekts erzeugt. Weil danach ein weiterer Eintrag folgt, kommt hinter `provideRouter(routes)` nur noch ein **Komma** dazu.</Task>
+<Task id="t3-ab01-a4-config">**Ergänze** in `src/app/app.config.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/app.config.ts" {1,10}
+```ts title="src/app/app.config.ts" {1,9-10}
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -284,8 +284,8 @@ Das Bild zeigt, was die Methode `getShows()` beschreibt. Sie baut einen Strom un
 
 - `@Service()` und `inject(HttpClient)` kennst du vom Service aus Tutorial 02.
 - `this.http.get<ShowDto[]>(…)` bereitet eine Anfrage an die Adresse vor und liefert ein `Observable<ShowDto[]>`. **Noch ist nichts abgeschickt.** Die Angabe `<ShowDto[]>` ist nur eine **Behauptung**: Du sagst TypeScript, wie die Antwort aussehen wird. Geprüft wird nichts. Kommt etwas anderes an, merkt es der Compiler nicht.
-- `.pipe(…)` greift in den Strom ein: Es hängt **Stationen** an das Observable, durch die jeder ankommende Wert läuft, bevor er beim Abonnenten ankommt. Der Strom selbst bleibt, wie er ist, `pipe` liefert einen neuen, verlängerten.
-- `map((dtos) => …)` ist so eine Station. Er verwandelt den Wert, hier von `ShowDto[]` in `Show[]`. Innen macht `dtos.map(…)` das Gleiche für die Liste, das kennst du aus der Werkstatt. Es sind also **zwei verschiedene `map`**: das des Observables und das der Liste.
+- `.pipe(…)` greift in den Strom ein, indem es **Stationen** an das Observable hängt, durch die jeder ankommende Wert läuft, bevor er beim Abonnenten ankommt. Der Strom selbst bleibt, wie er ist, `pipe` liefert einen neuen, verlängerten.
+- `map((dtos) => …)` ist so eine Station. Sie wandelt den Wert um, hier von `ShowDto[]` in `Show[]`. Innen macht `dtos.map(…)` das Gleiche für die Liste, das kennst du aus der Werkstatt. Es sind also **zwei verschiedene `map`**: das des Observables und das der Liste.
 - Der Rückgabetyp `Observable<Show[]>` sagt: Wer die Methode aufruft, bekommt fertige `Show`-Objekte, keine Rohdaten.
 
 ### Aufgabe 5 – Serien im Service halten

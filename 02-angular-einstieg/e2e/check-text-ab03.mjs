@@ -48,20 +48,6 @@ function changedLines(before, after) {
   }
   return changed;
 }
-/**
- * Die Zeilen, die im Arbeitsblatt hervorgehoben werden. Eine Zeile, die nur ein Komma am Ende dazubekommt, damit eine neue
- * Zeile folgen kann, ist nicht neu und wird nicht hervorgehoben. Der Auftrag im Arbeitsblatt muss das Komma dann nennen.
- */
-function highlighted(before, after, description) {
-  const afterLines = normalize(after).split('\n');
-  const beforeTexts = new Set(normalize(before).split('\n').map((line) => line.trim()));
-  return changedLines(before, after).filter((number) => {
-    const line = afterLines[number - 1].trim();
-    const commaOnly = line.endsWith(',') && line.length >= 8 && beforeTexts.has(line.slice(0, -1));
-    if (commaOnly) console.log(`Hinweis ${description}: Zeile ${number} „${line}“ ist nur durch das Komma neu und wird nicht hervorgehoben. Der Auftrag im Arbeitsblatt muss das Komma nennen.`);
-    return !commaOnly;
-  });
-}
 function toRanges(lines, text) {
   const all = normalize(text).split('\n');
   // Liegen zwischen zwei geänderten Zeilen (1-basiert) nur Leerzeilen, gehören sie zu einem Bereich.
@@ -173,7 +159,7 @@ for (const [title, index, expected, previous, description] of expectations) {
     problems.push(`${description}: Der Block entspricht nicht dem erwarteten Zustand.\n--- erwartet:\n${expected}`);
   }
   if (previous !== null) {
-    const expectedMeta = toRanges(highlighted(previous, expected, description), expected);
+    const expectedMeta = toRanges(changedLines(previous, expected), expected);
     if (print) console.log(`${description}: {${expectedMeta}}`);
     else if (block.meta !== expectedMeta) problems.push(`${description}: Hervorhebung {${block.meta}} statt {${expectedMeta}}.`);
   }
