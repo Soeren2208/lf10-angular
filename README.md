@@ -76,3 +76,14 @@ Danach unter **Actions** den Workflow „Website bauen und veröffentlichen“ m
 ## Für Kollegen: eigene Kopie
 
 Der Quelltext leitet seine Adresse aus dem Repository ab. Ein Fork veröffentlicht deshalb ohne Änderung unter dem eigenen Konto: Fork anlegen, Pages (Quelle *GitHub Actions*) aktivieren, Variable `TUTORIALS` setzen, Workflow starten.
+
+## Zip-Dateien für Schüler ohne Clone-Recht
+
+Auf manchen Firmenlaptops ist `git clone` gesperrt. Deshalb liegen der Starter der Werkstatt und der TV-Serien-Server als Zip-Datei unter `website/static/downloads/` und werden von den Arbeitsblättern verlinkt. Sie entstehen aus den lokalen Klonen neben diesem Repository (`../lf10-typescript-werkstatt`, `../lf10-tvshows-api`), also aus genau dem Stand, den ein Clone liefern würde:
+
+```bash
+cd website
+npm run downloads
+```
+
+Danach die geänderten Zip-Dateien committen und pushen. Das ist nach jeder Änderung an einem der beiden Projekte nötig (beim Starter nach `node publish-starter.mjs --push`).

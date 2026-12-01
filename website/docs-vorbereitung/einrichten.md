@@ -101,3 +101,8 @@ Falls `git` nicht erkannt wird: Installiere Git von [git-scm.com/downloads](http
 ## So kommt das Projekt auf deinen Rechner
 
 Die Starter-Projekte holst du mit **Git** von GitHub, so wie du es aus dem ersten Lehrjahr kennst: Du klonst ein Repository (`git clone` oder in WebStorm **Clone Repository**). Die Adresse steht im jeweiligen Arbeitsblatt. Du brauchst dafür keinen GitHub-Account, die Repositories sind öffentlich lesbar.
+
+**Darfst du auf deinem Laptop nicht klonen?** Auf manchen Firmenlaptops sperren die Sicherheitseinstellungen `git clone`. Dann gibt es die Projekte auch als Zip-Datei. Du entpackst sie in einen Ordner deiner Wahl (Windows: Rechtsklick auf die Datei, **Alle extrahieren …**) und öffnest den entpackten Ordner in WebStorm:
+
+- [Starter der TypeScript-Werkstatt](/downloads/lf10-typescript-werkstatt.zip)
+- [Server für das TV-Serien-Tutorial](/downloads/lf10-tvshows-api.zip)

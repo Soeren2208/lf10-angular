@@ -5,6 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "generate": "node scripts/generate-solutions.mjs",
+    "downloads": "node scripts/build-downloads.mjs",
     "prestart": "npm run generate",
     "start": "docusaurus start",
     "prebuild": "npm run generate",

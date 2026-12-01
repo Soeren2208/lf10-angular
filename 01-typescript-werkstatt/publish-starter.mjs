@@ -67,6 +67,7 @@ if (git(['status', '--porcelain']) === '') {
 if (push) {
   git(['push', '-u', 'origin', 'main']);
   console.log(`Veröffentlicht: ${REMOTE}`);
+  console.log('Die Zip-Datei für Schüler ohne Clone-Recht ist jetzt veraltet: im Ordner website/ npm run downloads ausführen, dann static/downloads committen und pushen.');
 } else {
   console.log(`Nicht gepusht. Zum Veröffentlichen: node publish-starter.mjs --push`);
 }
