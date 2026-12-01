@@ -36,7 +36,7 @@ Du kannst dir ein Observable als **Datenstrom** vorstellen: Werte kommen nachein
 
 - Ein `Observable<T>` ist die **Beschreibung** eines solchen Stroms. `T` ist der Typ der Werte.
 - Ein Strom liefert **keinen, einen oder viele** Werte.
-- Er meldet sich auf drei Wegen. `next`: ein Wert ist da. `error`: etwas ist schiefgegangen, **danach kommt nichts mehr**. `complete`: es kommt nichts mehr, und es war kein Fehler.
+- Ein Datenstrom meldet sich auf drei Wegen. `next`: ein Wert ist da. `error`: etwas ist schiefgegangen, **danach kommt nichts mehr**. `complete`: es kommt nichts mehr, und es war kein Fehler.
 - Nach `error` oder `complete` ist der Strom **zu Ende**. Es gibt keinen Wert mehr.
 
 Die Antwort eines Servers ist der **einfachste** Strom: genau ein Wert, dann `complete`, oder ein Fehler. Die Eingaben in einem Suchfeld wären ein Strom mit vielen Werten, der nicht von selbst endet.

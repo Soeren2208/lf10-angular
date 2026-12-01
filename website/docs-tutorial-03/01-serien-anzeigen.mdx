@@ -224,8 +224,8 @@ Eine Anfrage an einen Server dauert. Die Antwort ist nicht sofort da, vielleicht
 
 - Ein `Observable<T>` ist die **Beschreibung** eines solchen Stroms. `T` ist der Typ der Werte, die ankommen.
 - Ein Strom kann **keinen, einen oder viele** Werte liefern. Die Antwort eines Servers ist der einfachste Fall: genau **ein** Wert (die Serien), danach ist Schluss. Die Eingaben in einem Suchfeld wären ein Strom mit vielen Werten und ohne festes Ende.
-- Er meldet sich auf drei Wegen: `next` (ein Wert ist da), `error` (es ist etwas schiefgegangen, danach kommt nichts mehr) und `complete` (es kommt nichts mehr, und es war kein Fehler).
-- Es passiert **nichts**, bis jemand ihn **abonniert**, mit `subscribe`. Vorher ist der Strom nur beschrieben, wie ein Rohr, das verlegt ist, aber durch das noch kein Wasser fließt.
+- Ein Datenstrom meldet sich auf drei Wegen: `next` (ein Wert ist da), `error` (es ist etwas schiefgegangen, danach kommt nichts mehr) und `complete` (es kommt nichts mehr, und es war kein Fehler).
+- Es passiert **nichts**, bis jemand den Datenstrom **abonniert**, mit `subscribe`. Vorher ist der Datenstrom nur beschrieben, wie ein Rohr, das verlegt ist, aber durch das noch kein Wasser fließt.
 
 Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktion gegeben, die er bei jeder Änderung aufruft. `subscribe` tut etwas Ähnliches, nur mit drei Wegen statt einem und mit einem Ende. Mehr dazu, auch die häufigsten Fehler, steht im Infoblatt [Von onChange zu Observable](/infoblaetter/observables).
 
