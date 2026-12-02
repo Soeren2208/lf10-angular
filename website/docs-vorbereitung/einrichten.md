@@ -106,3 +106,5 @@ Die Starter-Projekte holst du mit **Git** von GitHub, so wie du es aus dem erste
 
 - [Starter der TypeScript-Werkstatt](/downloads/lf10-typescript-werkstatt.zip)
 - [Server für das TV-Serien-Tutorial](/downloads/lf10-tvshows-api.zip)
+
+**Wird dein Rechner von der Firma verwaltet, und muss die IT Software und Pakete freigeben?** Dann gib ihr die Seite [Versionen für die IT](/vorbereitung/versionen-fuer-die-it). Sie nennt alle Programme, Pakete und Netzadressen mit festen Versionen, dazu gibt es eine fertige `package.json`.

@@ -87,3 +87,14 @@ npm run downloads
 ```
 
 Danach die geänderten Zip-Dateien committen und pushen. Das ist nach jeder Änderung an einem der beiden Projekte nötig (beim Starter nach `node publish-starter.mjs --push`).
+
+## Versionen für die IT (verwaltete Firmenlaptops)
+
+Für Rechner, bei denen die IT Pakete freigeben muss, gibt es die Seite `website/docs-vorbereitung/versionen-fuer-die-it.md` und eine fertige `package.json` mit allen Paketen und festen Versionen (dazu `package-lock.json`, eine Liste und eine Zip-Datei unter `website/static/downloads/`). Die Dateien entstehen aus den `package.json` und `package-lock.json` der getesteten Musterlösungen:
+
+```bash
+cd website
+npm run it-pakete
+```
+
+Nach einer neuen Angular-Version oder einem neuen Paket die Musterlösungen neu bauen, den Befehl ausführen, die Versionstabelle auf der Seite angleichen und alles committen.

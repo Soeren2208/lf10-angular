@@ -1,0 +1,24 @@
+Versionen für die IT – Lernfeld 10 (Angular mit TypeScript)
+Stand: 02.12.2026
+
+Wofür: Die Auszubildenden arbeiten mit Angular und TypeScript. Dafür werden Pakete aus der npm-Registry gebraucht.
+Diese Dateien nennen alle Pakete mit festen Versionen, damit sie freigegeben oder bereitgestellt werden können.
+
+Dateien
+  package.json        alle direkten Pakete aller Kursprojekte mit festen Versionen
+  package-lock.json   alle 422 Pakete einschließlich der indirekten, mit Adresse (resolved) und Prüfsumme (integrity)
+  alle-pakete.txt     dieselben Pakete als einfache Liste, eine Zeile je name@version
+
+Voraussetzung
+  Node.js ^22.22.3, ^24.15.0 oder >= 26 (empfohlen: aktuelle LTS-Version, getestet mit 26.13.1) und npm (getestet mit 11.20.0).
+
+Prüfen oder bereitstellen
+  In einem leeren Ordner package.json und package-lock.json ablegen, dann: npm ci
+  So werden genau die Versionen aus package-lock.json geholt (oder in einen internen Paketspeicher übernommen).
+
+Hinweise
+  - Die Liste enthält auch plattformspezifische Pakete für mehrere Betriebssysteme (zum Beispiel @esbuild/*, @rolldown/*, @parcel/watcher-*, @oxc-*, insgesamt etwa 144).
+    Auf einem Rechner wird nur das passende geladen (zum Beispiel win32-x64).
+  - Die Kursprojekte benutzen Teilmengen dieser Liste. Die direkten Pakete haben genau diese Versionen. Bei indirekten Paketen können Patch-Versionen abweichen,
+    wenn ein Projekt ohne die Lock-Datei neu angelegt wird.
+  - Zur Laufzeit ruft die Anwendung in Tutorial 03 (Arbeitsblatt 5) api.tvmaze.com auf und lädt Bilder von static.tvmaze.com.
