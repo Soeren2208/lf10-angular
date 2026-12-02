@@ -28,6 +28,19 @@ const projects = [
   { key: 'TypeScript-Werkstatt', dir: '01-typescript-werkstatt/starter' },
   { key: 'Ticket-Board', dir: '02-angular-einstieg/solution' },
   { key: 'TV-Serien', dir: '03-tv-serien/solution-ab05' },
+  { key: 'Projekt-Starter', dir: '../lf10-ems-starter' },
+];
+
+// Bibliotheken für die Anmeldung im Projekt: Die Auszubildenden suchen sich selbst eine aus, die IT soll beide vorab freigeben können.
+// Keine Kursprojekt-Abhängigkeit, deshalb mit fester Version hier eingetragen. Vor dem Ausführen mit `npm view <paket> version` prüfen.
+const oidcLibraries = { 'angular-oauth2-oidc': '22.0.2', 'angular-auth-oidc-client': '22.0.3' };
+
+// Docker-Images des Projekt-Starters (compose.yml im Starter). Größen: entpackt nach `docker images`, gerundet.
+const dockerImages = [
+  { name: 'postgres:13.3', size: '315 MB', registry: 'docker.io' },
+  { name: 'redis:alpine', size: '120 MB', registry: 'docker.io' },
+  { name: 'berndheidemann/employee-management-service-authentik:1.0.1', size: '200 MB', registry: 'docker.io' },
+  { name: 'ghcr.io/goauthentik/server:2024.2.2', size: '715 MB', registry: 'ghcr.io' },
 ];
 
 // 1. Direkte Pakete mit der Version, die in den Lock-Dateien tatsächlich installiert ist
@@ -52,6 +65,7 @@ for (const project of projects) {
   }
   node ||= pkg.engines?.node ?? '';
 }
+Object.assign(merged.dependencies, oidcLibraries);
 // Ein Paket steht nur in einem Abschnitt (Angular-Projekte: dependencies gewinnt)
 for (const name of Object.keys(merged.dependencies)) delete merged.devDependencies[name];
 const sorted = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
@@ -61,7 +75,7 @@ const rootPackage = {
   version: '1.0.0',
   private: true,
   description:
-    'Alle Bibliotheken und Werkzeuge aus Lernfeld 10 (TypeScript-Werkstatt, Ticket-Board, TV-Serien) mit festen Versionen. Nur zum Bereitstellen der Pakete durch die IT, kein eigenes Projekt.',
+    'Alle Bibliotheken und Werkzeuge aus Lernfeld 10 (TypeScript-Werkstatt, Ticket-Board, TV-Serien, Projekt-Starter) mit festen Versionen. Nur zum Bereitstellen der Pakete durch die IT, kein eigenes Projekt.',
   engines: { node: '^22.22.3 || ^24.15.0 || >=26' },
   dependencies: sorted(merged.dependencies),
   devDependencies: sorted(merged.devDependencies),
@@ -112,6 +126,12 @@ writeFileSync(
     '',
     'Voraussetzung',
     '  Node.js ^22.22.3, ^24.15.0 oder >= 26 (empfohlen: aktuelle LTS-Version, getestet mit 26.13.1) und npm (getestet mit 11.20.0).',
+    '  Für das Projekt am Ende des Lernfelds zusätzlich Docker (getestet mit Docker 27.5.1, Docker Compose v2).',
+    '',
+    'Docker-Images für das Projekt',
+    '  Das Projekt startet den Employee-Service und den Anmeldeserver Authentik mit Docker Compose. Dafür werden diese Images gebraucht:',
+    ...dockerImages.map((image) => `    ${image.name.padEnd(62)} ca. ${image.size}   (Registry ${image.registry})`),
+    '  Die Images stammen von Docker Hub (docker.io) und vom GitHub Container Registry (ghcr.io).',
     '',
     'Prüfen oder bereitstellen',
     '  In einem leeren Ordner package.json und package-lock.json ablegen, dann: npm ci',
@@ -123,6 +143,9 @@ writeFileSync(
     '  - Die Kursprojekte benutzen Teilmengen dieser Liste. Die direkten Pakete haben genau diese Versionen. Bei indirekten Paketen können Patch-Versionen abweichen,',
     '    wenn ein Projekt ohne die Lock-Datei neu angelegt wird.',
     '  - Zur Laufzeit ruft die Anwendung in Tutorial 03 (Arbeitsblatt 5) api.tvmaze.com auf und lädt Bilder von static.tvmaze.com.',
+    '  - Zum Projekt-Starter gehören auch zwei Bibliotheken für die Anmeldung (angular-oauth2-oidc, angular-auth-oidc-client). Die Auszubildenden wählen eine aus.',
+    '  - Netzadressen für Docker: registry-1.docker.io, auth.docker.io und production.cloudflare.docker.com (Docker Hub), ghcr.io und pkg-containers.githubusercontent.com (GitHub Container Registry).',
+    '    Die Container laufen auf dem eigenen Rechner (localhost, Ports 4200, 5432, 8089, 9000, 9443).',
     '',
   ].join('\n'),
 );

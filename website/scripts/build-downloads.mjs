@@ -5,6 +5,7 @@
 // Quelle sind die lokalen Klone neben diesem Repository, also genau der Stand, den ein `git clone` liefern würde:
 //   ../../lf10-typescript-werkstatt  ->  static/downloads/lf10-typescript-werkstatt.zip  (Starter der TypeScript-Werkstatt)
 //   ../../lf10-tvshows-api           ->  static/downloads/lf10-tvshows-api.zip           (Server für das TV-Serien-Tutorial)
+//   ../../lf10-ems-starter           ->  static/downloads/lf10-ems-starter.zip           (Starter für das Projekt am Ende des Lernfelds)
 //
 // Die Zip-Dateien enthalten nur versionierte Dateien (kein node_modules, kein .git) in einem Ordner mit dem Namen des
 // Projekts. Sie werden ins Repository eingecheckt und mit der Seite veröffentlicht. Nach einer Änderung an einem der
@@ -23,6 +24,7 @@ const outDir = join(site, 'static', 'downloads');
 const projects = [
   { name: 'lf10-typescript-werkstatt', clone: resolve(courseRepo, '..', 'lf10-typescript-werkstatt') },
   { name: 'lf10-tvshows-api', clone: resolve(courseRepo, '..', 'lf10-tvshows-api') },
+  { name: 'lf10-ems-starter', clone: resolve(courseRepo, '..', 'lf10-ems-starter') },
 ];
 
 function git(args, cwd) {

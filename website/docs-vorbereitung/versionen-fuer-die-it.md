@@ -19,8 +19,8 @@ Diese Seite ist für Auszubildende, deren Rechner von der Firma verwaltet werden
 
 | Datei | Inhalt |
 |---|---|
-| `package.json` | alle **direkten** Pakete aller Kursprojekte mit festen Versionen (18 Pakete) |
-| `package-lock.json` | alle **422** Pakete einschließlich der indirekten, mit Adresse und Prüfsumme |
+| `package.json` | alle **direkten** Pakete aller Kursprojekte mit festen Versionen (21 Pakete) |
+| `package-lock.json` | alle **450** Pakete einschließlich der indirekten, mit Adresse und Prüfsumme |
 | `alle-pakete.txt` | dieselben Pakete als einfache Liste, eine Zeile je `name@version` |
 | `LIESMICH.txt` | Hinweise für die IT |
 
@@ -35,6 +35,7 @@ Die Dateien gibt es auch einzeln: <a href={useBaseUrl('/downloads/it/package.jso
 | **WebStorm** | aktuelle Version | Entwicklungsumgebung |
 | **Webbrowser** | aktueller Edge oder Chrome | die Anwendung ansehen, Entwicklerwerkzeuge (F12) |
 | **Git** | optional | nur zum Klonen der Starter-Projekte. Es gibt sie auch als [Zip-Datei](/vorbereitung/einrichten) |
+| **Docker** | aktuelle Version (getestet mit Docker 27.5.1 und Docker Compose v2) | nur für das Projekt am Ende des Lernfelds: führt den Employee-Service und den Anmeldeserver aus |
 
 ## Pakete
 
@@ -43,7 +44,10 @@ Alle Pakete kommen aus der **npm-Registry**. Die direkten Pakete und ihre Versio
 | Paket | Version | Gebraucht in |
 |---|---|---|
 | `typescript` | 6.0.3 | alle Tutorials |
-| `vitest` | 5.1.0 | TypeScript-Werkstatt (Tests) |
+| `vitest` | 5.1.0 | TypeScript-Werkstatt (Tests), Projekt-Starter |
+| `jsdom` | 31.0.1 | Projekt-Starter (Tests der Angular-Komponenten) |
+| `angular-oauth2-oidc` | 22.0.2 | Projekt (Anmeldung bei Authentik). Die Auszubildenden wählen eine der beiden Bibliotheken |
+| `angular-auth-oidc-client` | 22.0.3 | Projekt (Anmeldung bei Authentik), Alternative zur vorigen |
 | `tsx` | 4.23.15 | TypeScript-Werkstatt |
 | `@types/node` | 26.6.6 | TypeScript-Werkstatt |
 | `@angular/core`, `common`, `compiler`, `forms`, `platform-browser`, `router` | 22.3.0 | Ticket-Board, TV-Serien |
@@ -54,7 +58,7 @@ Alle Pakete kommen aus der **npm-Registry**. Die direkten Pakete und ihre Versio
 | `bootstrap` | 5.3.9 | TV-Serien |
 | `bootstrap-icons` | 1.13.2 | TV-Serien |
 
-Zusammen mit den indirekten Paketen sind es **422 Pakete**. Etwa 144 davon sind **plattformspezifisch** (zum Beispiel `@esbuild/*`, `@rolldown/*`, `@parcel/watcher-*`): Sie stehen für mehrere Betriebssysteme in der Liste, geladen wird auf einem Rechner nur das passende, etwa `win32-x64`.
+Zusammen mit den indirekten Paketen sind es **450 Pakete**. Etwa 144 davon sind **plattformspezifisch** (zum Beispiel `@esbuild/*`, `@rolldown/*`, `@parcel/watcher-*`): Sie stehen für mehrere Betriebssysteme in der Liste, geladen wird auf einem Rechner nur das passende, etwa `win32-x64`.
 
 ## So prüft die IT die Dateien
 
@@ -73,8 +77,23 @@ Diese Adressen braucht der Kurs:
 | `soeren2208.github.io` | die Arbeitsblätter und die Zip-Dateien der Starter-Projekte |
 | `github.com` | nur zum Klonen der Starter-Projekte, wenn Git erlaubt ist |
 | `api.tvmaze.com`, `static.tvmaze.com` | Daten und Bilder in Tutorial 03, Arbeitsblatt 5 (öffentliche Serien-Datenbank) |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | Docker Hub: Images für das Projekt (siehe unten) |
+| `ghcr.io`, `pkg-containers.githubusercontent.com` | GitHub Container Registry: das Image von Authentik |
 
-Der Server und die Anwendung laufen **auf dem eigenen Rechner** (`localhost`, Ports 3000 und 4200). Dafür braucht es keine Freigabe im Firmennetz, aber der Browser darf auf `localhost` zugreifen.
+Die Server und die Anwendungen laufen **auf dem eigenen Rechner** (`localhost`, Ports 3000 und 4200, im Projekt zusätzlich 5432, 8089, 9000 und 9443). Dafür braucht es keine Freigabe im Firmennetz, aber der Browser darf auf `localhost` zugreifen.
+
+## Docker-Images für das Projekt
+
+Im Projekt am Ende des Lernfelds startet ein Starter-Projekt mit `docker compose up -d` vier Images. Sie müssen aus der jeweiligen Registry geladen werden können, oder die IT stellt sie in einer eigenen Registry bereit:
+
+| Image | Größe (entpackt) | Registry | Wofür |
+|---|---|---|---|
+| `postgres:13.3` | ca. 315 MB | Docker Hub (`docker.io`) | Datenbank des Employee-Service und von Authentik (läuft zweimal) |
+| `redis:alpine` | ca. 120 MB | Docker Hub (`docker.io`) | Zwischenspeicher von Authentik |
+| `berndheidemann/employee-management-service-authentik:1.0.1` | ca. 200 MB | Docker Hub (`docker.io`) | der Employee-Service, mit dem das Projekt arbeitet |
+| `ghcr.io/goauthentik/server:2024.2.2` | ca. 715 MB | GitHub Container Registry (`ghcr.io`) | Authentik, der Anmeldeserver (läuft als Server und als Worker) |
+
+Zusammen sind das etwa 1,4 GB. Beim Betrieb brauchen die sechs Container etwa 1,5 GB Arbeitsspeicher.
 
 ## Wichtig bei festen Versionen
 

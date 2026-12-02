@@ -6,11 +6,20 @@ Diese Dateien nennen alle Pakete mit festen Versionen, damit sie freigegeben ode
 
 Dateien
   package.json        alle direkten Pakete aller Kursprojekte mit festen Versionen
-  package-lock.json   alle 422 Pakete einschließlich der indirekten, mit Adresse (resolved) und Prüfsumme (integrity)
+  package-lock.json   alle 450 Pakete einschließlich der indirekten, mit Adresse (resolved) und Prüfsumme (integrity)
   alle-pakete.txt     dieselben Pakete als einfache Liste, eine Zeile je name@version
 
 Voraussetzung
   Node.js ^22.22.3, ^24.15.0 oder >= 26 (empfohlen: aktuelle LTS-Version, getestet mit 26.13.1) und npm (getestet mit 11.20.0).
+  Für das Projekt am Ende des Lernfelds zusätzlich Docker (getestet mit Docker 27.5.1, Docker Compose v2).
+
+Docker-Images für das Projekt
+  Das Projekt startet den Employee-Service und den Anmeldeserver Authentik mit Docker Compose. Dafür werden diese Images gebraucht:
+    postgres:13.3                                                  ca. 315 MB   (Registry docker.io)
+    redis:alpine                                                   ca. 120 MB   (Registry docker.io)
+    berndheidemann/employee-management-service-authentik:1.0.1     ca. 200 MB   (Registry docker.io)
+    ghcr.io/goauthentik/server:2024.2.2                            ca. 715 MB   (Registry ghcr.io)
+  Die Images stammen von Docker Hub (docker.io) und vom GitHub Container Registry (ghcr.io).
 
 Prüfen oder bereitstellen
   In einem leeren Ordner package.json und package-lock.json ablegen, dann: npm ci
@@ -22,3 +31,6 @@ Hinweise
   - Die Kursprojekte benutzen Teilmengen dieser Liste. Die direkten Pakete haben genau diese Versionen. Bei indirekten Paketen können Patch-Versionen abweichen,
     wenn ein Projekt ohne die Lock-Datei neu angelegt wird.
   - Zur Laufzeit ruft die Anwendung in Tutorial 03 (Arbeitsblatt 5) api.tvmaze.com auf und lädt Bilder von static.tvmaze.com.
+  - Zum Projekt-Starter gehören auch zwei Bibliotheken für die Anmeldung (angular-oauth2-oidc, angular-auth-oidc-client). Die Auszubildenden wählen eine aus.
+  - Netzadressen für Docker: registry-1.docker.io, auth.docker.io und production.cloudflare.docker.com (Docker Hub), ghcr.io und pkg-containers.githubusercontent.com (GitHub Container Registry).
+    Die Container laufen auf dem eigenen Rechner (localhost, Ports 4200, 5432, 8089, 9000, 9443).
