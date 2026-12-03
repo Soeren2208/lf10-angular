@@ -7,6 +7,7 @@ sidebar_position: 4
 
 import stage from '@site/src/data/t2-stage-ab04.json';
 import zusatz from '@site/src/data/t2-zusatz-ab04.json';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # AB 04 – Ein Ticket aufrufen
 
@@ -348,6 +349,10 @@ Zwei Ansichten brauchen dieselben Tickets, also dürfen die Tickets keiner der b
 - Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es ebenfalls `@Service()`, und die Instanz holst du mit `inject()`. Gemeint ist dasselbe. In älteren Projekten und vielen Beispielen im Netz steht dafür `@Injectable({ providedIn: 'root' })`, das ist die frühere Schreibweise.
 - Hält der Service die Tickets in einem Signal, erneuern sich alle Ansichten, die es lesen, wenn sich etwas ändert.
 - Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Ansicht am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
+
+:::info Zum Überblick
+Das Zusammenspiel von Komponenten, Service und Daten zeigt die Präsentation <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/') + '#/12'} target="_blank" rel="noopener">Angular auf einen Blick, Teil 2</a>. Dort kannst du auch ausprobieren, was mit zwei Kopien statt einer Quelle passiert.
+:::
 
 <Task id="t2-ab04-a4-generate">**Lege an** mit der Angular-CLI einen Service mit dem Namen `ticket`:</Task>
 

@@ -5,6 +5,8 @@ slug: /
 sidebar_position: 1
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 # Infoblätter
 
 Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe und Vergleiche mit Java. Du musst sie **nicht vorher lesen**. Im Arbeitsblatt steht an der passenden Stelle ein Link, wenn dir etwas fehlt. Hier findest du alle auf einen Blick, zum Nachschlagen.
@@ -22,6 +24,7 @@ Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe
 | [DTO und Modell](/infoblaetter/dto-und-modell) | Warum es für dieselbe Serie mehrere Typen gibt: das Datenformat des Servers, die Klasse der Anwendung und der Umwandler dazwischen |
 | [Container und Presentational](/infoblaetter/container-presentational) | Wer kennt den Service, wer zeigt nur an: Daten nach unten, Ereignisse nach oben |
 | [Bootstrap](/infoblaetter/bootstrap) | Fertige Klassen fürs Aussehen: Abstände, Farben, Raster, Symbole und die Klassen aus dem TV-Serien-Tutorial |
+| <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/')} target="_blank" rel="noopener">Angular auf einen Blick</a> (Präsentation) | Der Überblick in zwei Teilen: Komponenten, Eltern und Kind, Schichten, Service, Single Source of Truth, mit zwei Ausprobier-Folien |
 
 :::info Rechner noch nicht eingerichtet?
 Das ist kein Infoblatt, sondern die Voraussetzung für alle Tutorials: [Entwicklungsumgebung einrichten](/vorbereitung/einrichten).

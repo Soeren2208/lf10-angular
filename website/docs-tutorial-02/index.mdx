@@ -5,6 +5,8 @@ slug: /
 sidebar_position: 0
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 # Tutorial 02 – Das Ticket-Board
 
 ## Die Situation
@@ -144,6 +146,13 @@ Jedes Arbeitsblatt beginnt mit der **Story** und ihren **Akzeptanzkriterien** `A
 - erklären, warum eine Anzeige veraltet, und das mit **Signals** und **`computed`** lösen
 - Daten mit einem **Service** zwischen Ansichten teilen (**`inject()`**)
 - mehrere Ansichten mit dem **Router** verbinden, mit einer Adresse pro Ticket
+
+## Den Überblick behalten
+
+Wenn dir die vielen neuen Begriffe zu viel werden: Zwei Präsentationsteile zeigen, wie die Bausteine einer Angular-Anwendung zusammenpassen. Sie öffnen sich in einem neuen Tab.
+
+- <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/')} target="_blank" rel="noopener">Teil 1: Komponenten</a>, passend **vor AB 01**: Oberfläche als Baum aus Komponenten, Aufbau einer Komponente, Eltern und Kind (`input()` und `output()`).
+- <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/') + '#/12'} target="_blank" rel="noopener">Teil 2: Architektur und Daten</a>, passend **vor AB 04**: Schichten, Service und Dependency Injection, Single Source of Truth.
 
 :::info Vorwissen zum Nachschlagen
 Dieses Tutorial setzt die TypeScript-Werkstatt (Tutorial 01) voraus. Das Ticket-Modell und die Listenfunktionen hast du dort geschrieben und kopierst sie in dein neues Projekt. Wer die Werkstatt nicht fertig hat, findet in den Arbeitsblättern ausklappbare Musterlösungen dieser Dateien.
