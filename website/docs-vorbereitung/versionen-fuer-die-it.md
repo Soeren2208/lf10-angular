@@ -77,6 +77,7 @@ Diese Adressen braucht der Kurs:
 | `soeren2208.github.io` | die Arbeitsblätter und die Zip-Dateien der Starter-Projekte |
 | `github.com` | nur zum Klonen der Starter-Projekte, wenn Git erlaubt ist |
 | `api.tvmaze.com`, `static.tvmaze.com` | Daten und Bilder in Tutorial 03, Arbeitsblatt 5 (öffentliche Serien-Datenbank) |
+| `openlibrary.org`, `covers.openlibrary.org`, `archive.org`, `*.us.archive.org` | Suche, Beschreibungen und Titelbilder in der freien Übung „Fachbuchregal“ (öffentliche Buchdatenbank; die Titelbilder werden zu `archive.org` weitergeleitet) |
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | Docker Hub: Images für das Projekt (siehe unten) |
 | `ghcr.io`, `pkg-containers.githubusercontent.com` | GitHub Container Registry: das Image von Authentik |
 

@@ -1,0 +1,135 @@
+---
+title: "Die Schnittstellen"
+sidebar_label: "Die Schnittstellen"
+slug: schnittstellen
+sidebar_position: 1
+---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Die Schnittstellen
+
+## 1. Der Server des Regals
+
+Lade das Projekt herunter und entpacke es: <a href={useBaseUrl('/downloads/lf10-bookshelf-api.zip')} download>lf10-bookshelf-api.zip</a>. Es braucht nur Node.js, keine Pakete.
+
+```powershell
+npm start
+```
+
+Der Server läuft dann auf `http://localhost:3000/api/books`. Öffne die Adresse im Browser und sieh dir an, was kommt. Beenden mit **Strg + C**. Die Daten liegen im Speicher: Ein Neustart setzt das Regal zurück.
+
+:::info Läuft noch der Server der TV-Serien?
+Beide benutzen den Port 3000. Beende den anderen zuerst.
+:::
+
+| Befehl | Wirkung |
+|---|---|
+| `npm start` | normaler Betrieb |
+| `npm run slow` | jede Antwort kommt 1,5 Sekunden später (zum Prüfen der Ladeanzeige) |
+| `npm run flaky` | etwa 40 % der Anfragen scheitern (zum Prüfen von „Erneut versuchen“) |
+
+### Ein Buch
+
+```json
+{
+  "id": 2,
+  "title": "The Pragmatic Programmer",
+  "author": "Andrew Hunt",
+  "year": 1999,
+  "coverId": 10143650,
+  "workKey": "/works/OL5748544W",
+  "borrower": "Aylin"
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `year` | Erscheinungsjahr, kann `null` sein |
+| `coverId` | Nummer des Titelbilds in der Open Library, kann `null` sein |
+| `workKey` | Kennung des Werks in der Open Library, kann `null` sein |
+| `borrower` | Name der Person, die das Buch hat. `null` heißt: Es steht im Regal |
+
+### Die Anfragen
+
+| Anfrage | Rumpf | Antwort | Ablehnung |
+|---|---|---|---|
+| `GET /api/books` | – | `200`, alle Bücher | |
+| `GET /api/books/{id}` | – | `200`, ein Buch | `404` |
+| `POST /api/books` | `title`, `author`, dazu `year`, `coverId`, `workKey` | `201`, das neue Buch | `400` Angabe leer · `409` steht schon im Regal |
+| `PUT /api/books/{id}/loan` | `{ "borrower": "…" }` | `200`, das Buch | `400` Name leer · `409` schon ausgeliehen |
+| `DELETE /api/books/{id}/loan` | – | `200`, das Buch | `409` nicht ausgeliehen |
+| `DELETE /api/books/{id}` | – | `204`, ohne Inhalt | `409` Buch ist ausgeliehen |
+
+Eine Ablehnung bringt ihre Begründung mit:
+
+```json
+{ "status": 409, "message": "Das Buch ist schon an Aylin ausgeliehen." }
+```
+
+Zum Ausprobieren eines Serverfehlers (`500`): beim Ausleihen den Namen `Fehler` verwenden, beim Anlegen den Titel `Fehler`.
+
+## 2. Die Open Library
+
+Eine öffentliche Buchdatenbank, ohne Anmeldung und ohne Schlüssel. Sie wird von vielen genutzt: Frage nur, wenn der Nutzer es verlangt, **nicht bei jedem Tastendruck**.
+
+### Suchen
+
+```text
+https://openlibrary.org/search.json?q=clean+code&limit=12&fields=key,title,author_name,cover_i,first_publish_year
+```
+
+Öffne die Adresse im Browser. Die Antwort sieht gekürzt so aus:
+
+```json
+{
+  "numFound": 3,
+  "docs": [
+    {
+      "key": "/works/OL17618370W",
+      "title": "Clean Code",
+      "author_name": ["Robert C. Martin"],
+      "cover_i": 8065615,
+      "first_publish_year": 2008
+    }
+  ]
+}
+```
+
+| Parameter | Bedeutung |
+|---|---|
+| `q` | der Suchbegriff |
+| `limit` | höchstens so viele Treffer |
+| `fields` | nur diese Angaben liefern |
+
+:::warning Nicht jede Angabe ist da
+`author_name`, `cover_i` und `first_publish_year` **fehlen** bei manchen Treffern ganz. Deine Anwendung muss damit zurechtkommen.
+:::
+
+### Titelbilder
+
+Aus der Nummer des Titelbilds (`cover_i` beziehungsweise `coverId`) entsteht die Adresse des Bildes:
+
+```text
+https://covers.openlibrary.org/b/id/8065615-M.jpg
+```
+
+`M` steht für die mittlere Größe, es gibt auch `S` und `L`.
+
+### Die Beschreibung eines Werks
+
+An die Kennung des Werks (`workKey`) hängst du `.json` an:
+
+```text
+https://openlibrary.org/works/OL5748544W.json
+```
+
+Die Beschreibung steht im Feld `description`, und das gibt es in **drei Formen**. Sieh dir die drei Beispiele im Browser an:
+
+| Werk | `description` |
+|---|---|
+| [`/works/OL6030812W`](https://openlibrary.org/works/OL6030812W.json) | ein Text |
+| [`/works/OL5748544W`](https://openlibrary.org/works/OL5748544W.json) | ein Objekt mit dem Text im Feld `value` |
+| [`/works/OL17618370W`](https://openlibrary.org/works/OL17618370W.json) | das Feld fehlt |
+
+Die Datenbank wird von vielen gepflegt: Ein Eintrag kann sich ändern.

@@ -1,0 +1,98 @@
+---
+title: "Story 3 – Ausleihen und zurückgeben"
+sidebar_label: "Story 3 – Ausleihen"
+slug: ausleihen
+sidebar_position: 4
+---
+
+# Story 3 – Ausleihen und zurückgeben
+
+*Etwa eine Doppelstunde.*
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Auszubildende, die ein Buch mitnimmt, <strong>möchte ich</strong> die Ausleihe festhalten und später zurücknehmen, <strong>damit</strong> alle sehen, ob das Buch da ist, und wen sie fragen können.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Der Nutzer kann ein verfügbares Buch unter einem Namen ausleihen. Danach zeigt das Buch den Namen und gilt auch im Regal als ausgeliehen.</>},
+    {id: 'A_2', text: <>Ohne Namen lässt sich das Buch nicht ausleihen, und die Anwendung sagt, was fehlt.</>},
+    {id: 'A_3', text: <>Hat inzwischen jemand anderes das Buch ausgeliehen, erklärt die Anwendung das und zeigt den aktuellen Stand.</>},
+    {id: 'A_4', text: <>Der Nutzer kann ein ausgeliehenes Buch zurückgeben. Danach gilt es in der Ansicht des Buchs und im Regal als verfügbar.</>},
+    {id: 'A_5', text: <>Scheitert das Ausleihen oder Zurückgeben am Server, bleibt der bisherige Stand sichtbar, und eine Meldung erklärt, was los ist.</>},
+  ]}
+/>
+
+Das Team hat im Sprint-Planning festgelegt: Ein Name genügt, eine Anmeldung gibt es in dieser Version nicht. Jeder darf jedes Buch zurückgeben.
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Ausleihen und Zurückgeben beim Server ergänzen | Voraussetzung für A_1, A_4 |
+| T_2 | Den Stand im Service ändern | A_1, A_4 |
+| T_3 | Formular für den Namen bauen | A_1, A_2 |
+| T_4 | Ablehnungen und Fehler anzeigen, Stand aktualisieren | A_3, A_5 |
+| T_5 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Hinweise zu den Tasks
+
+<TaskBadge>T_1 · Beim Server ergänzen</TaskBadge>
+
+Die beiden Anfragen stehen unter [Die Schnittstellen](/tutorial-04/schnittstellen). Beide antworten mit dem geänderten Buch.
+
+<TaskBadge>T_2 · Den Stand im Service ändern</TaskBadge>
+
+Ersetze in der Liste des Service **das eine** Buch durch die Antwort des Servers. Wenn das stimmt, ändern sich Detailansicht und Regal von selbst, ohne dass eine Ansicht etwas tun muss. Prüfe das: Warum? ([Ticket-Board AB 04](/tutorial-02/04-ein-ticket-aufrufen), Single Source of Truth)
+
+<TaskBadge>T_3 · Formular für den Namen</TaskBadge>
+
+Signal Forms wie in [TV-Serien AB 03](/tutorial-03/03-serie-anlegen). Nur Leerzeichen sind kein Name. Das Formular zeigt und meldet nur: Es kennt weder Service noch Server.
+
+<TaskBadge>T_4 · Ablehnungen und Fehler</TaskBadge>
+
+Der Server begründet jede Ablehnung. Zeige diese Begründung ([TV-Serien AB 03](/tutorial-03/03-serie-anlegen)). Überlege, was die Anwendung nach einer Ablehnung über den Bestand noch weiß, und was sie tun muss, damit A_3 erfüllt ist.
+
+## Testfälle
+
+<TestTable
+  storageKey="t4-story3"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Ausleihen',
+      vorbedingung: 'Server frisch gestartet, /books/1 ist offen.',
+      schritte: ['Namen „Sam“ eingeben und ausleihen', 'Zum Regal wechseln'],
+      erwartet: <>Das Buch zeigt „ausgeliehen an Sam“, im Regal steht es als ausgeliehen.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Ohne Namen',
+      vorbedingung: 'Ein verfügbares Buch ist offen.',
+      schritte: ['Nichts eingeben', 'Nur Leerzeichen eingeben'],
+      erwartet: <>Ausleihen ist beide Male nicht möglich, bei den Leerzeichen erscheint eine Erklärung.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Jemand war schneller',
+      vorbedingung: '/books/4 ist in zwei Tabs offen.',
+      schritte: ['Im ersten Tab als „Aylin“ ausleihen', 'Im zweiten Tab (ohne neu zu laden) als „Sam“ ausleihen'],
+      erwartet: <>Der zweite Tab erklärt, dass das Buch schon an Aylin ausgeliehen ist, und zeigt diesen Stand.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Zurückgeben',
+      vorbedingung: 'Ein ausgeliehenes Buch ist offen.',
+      schritte: ['Zurückgeben', 'Zum Regal wechseln'],
+      erwartet: <>Das Buch ist wieder verfügbar, auch im Regal.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Serverfehler',
+      vorbedingung: '/books/5 ist offen.',
+      schritte: ['Als Name „Fehler“ eingeben und ausleihen'],
+      erwartet: <>Eine Meldung über einen Fehler des Servers. Das Buch bleibt verfügbar.</>,
+    },
+  ]}
+/>

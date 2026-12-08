@@ -1,0 +1,117 @@
+---
+title: "Story 4 – Buch aufnehmen"
+sidebar_label: "Story 4 – Buch aufnehmen"
+slug: aufnehmen
+sidebar_position: 5
+---
+
+# Story 4 – Buch aufnehmen
+
+*Etwa eine Doppelstunde.*
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Ausbildungsleitung, die neue Bücher angeschafft hat, <strong>möchte ich</strong> sie ins Regal aufnehmen, ohne die Angaben abzutippen, <strong>damit</strong> der Bestand schnell und ohne Tippfehler vollständig ist.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Der Nutzer kann nach Titel oder Autor suchen und sieht die Treffer mit Titelbild, Titel und Autor.</>},
+    {id: 'A_2', text: <>Der Nutzer kann einen Treffer ins Regal aufnehmen. Danach steht das Buch dort als verfügbar.</>},
+    {id: 'A_3', text: <>Bücher, die schon im Regal stehen, sind in den Treffern erkennbar und lassen sich nicht noch einmal aufnehmen.</>},
+    {id: 'A_4', text: <>Findet die Suche nichts, sagt die Anwendung das.</>},
+    {id: 'A_5', text: <>Ist die Buchdatenbank nicht erreichbar, erklärt eine Meldung das, und der Nutzer kann es erneut versuchen.</>},
+    {id: 'A_6', text: <>Lehnt der Server das Aufnehmen ab, nennt die Anwendung den Grund.</>},
+  ]}
+/>
+
+Vorgabe der IT: Die Buchdatenbank ist die Open Library. Sie wird erst gefragt, wenn der Nutzer die Suche abschickt, nicht bei jedem Tastendruck.
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Ansicht und Route zum Aufnehmen anlegen, Navigation ergänzen | Voraussetzung für A_1 |
+| T_2 | In der Open Library suchen und die Treffer in eine eigene Klasse umwandeln | A_1, A_4, IT-Vorgabe |
+| T_3 | Treffer als Kacheln anzeigen | A_1 |
+| T_4 | Treffer aufnehmen und vorhandene Bücher erkennen | A_2, A_3, A_6 |
+| T_5 | Lade-, Leer- und Fehlerzustand zeigen | A_4, A_5 |
+| T_6 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Hinweise zu den Tasks
+
+<TaskBadge>T_1 · Ansicht und Route</TaskBadge>
+
+Die Adresse ist `/add`. Unbekannte Adressen sollen zum Regal führen.
+
+<TaskBadge>T_2 · Suchen und umwandeln</TaskBadge>
+
+Anfrage und Antwort stehen unter [Die Schnittstellen](/tutorial-04/schnittstellen). Wie du Parameter an eine Anfrage hängst, kennst du von TVmaze ([TV-Serien AB 05](/tutorial-03/05-details-von-tvmaze)). Ein Treffer ist noch kein Buch deines Regals: Er bekommt eine eigene Klasse. Denke an fehlende Angaben.
+
+Das Suchfeld prüfst du mit Signal Forms. Neu ist eine Mindestlänge, sie funktioniert wie `required`:
+
+```ts
+minLength(path.term, 3, { message: 'Der Suchbegriff braucht mindestens drei Zeichen.' });
+```
+
+<TaskBadge>T_3 · Treffer als Kacheln</TaskBadge>
+
+Dasselbe Raster wie im Regal. Was du für das Titelbild schon hast, benutzt du wieder.
+
+<TaskBadge>T_4 · Aufnehmen und erkennen</TaskBadge>
+
+Woran erkennst du, dass ein Treffer schon im Regal steht? Sieh dir an, welche Angabe Treffer und Bücher gemeinsam haben. Auch der Server prüft das: Seine Ablehnung zeigst du an.
+
+<TaskBadge>T_5 · Zustände</TaskBadge>
+
+Unterscheide „noch nicht gesucht“, „sucht gerade“, „nichts gefunden“ und „nicht erreichbar“.
+
+## Testfälle
+
+<TestTable
+  storageKey="t4-story4"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Suchen',
+      vorbedingung: 'Server frisch gestartet, /add ist offen.',
+      schritte: ['Nach „spring boot“ suchen'],
+      erwartet: <>Bis zu zwölf Treffer als Kacheln mit Titelbild oder Platzhalter, Titel und Autor.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Aufnehmen',
+      vorbedingung: 'Treffer sind sichtbar.',
+      schritte: ['Einen Treffer aufnehmen', 'Zum Regal wechseln'],
+      erwartet: <>Der Treffer ist als aufgenommen erkennbar. Im Regal steht ein zehntes Buch, verfügbar.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Schon im Regal',
+      vorbedingung: 'Anwendung läuft.',
+      schritte: ['Nach „Clean Code Robert Martin“ suchen'],
+      erwartet: <>Der Treffer „Clean Code“ ist als im Regal erkennbar und lässt sich nicht aufnehmen.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Nichts gefunden',
+      vorbedingung: 'Anwendung läuft.',
+      schritte: ['Nach „xqzvbnmasdfqwe“ suchen'],
+      erwartet: <>Die Anwendung sagt, dass es keine Treffer gibt.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Buchdatenbank nicht erreichbar',
+      vorbedingung: 'Entwicklerwerkzeuge (F12), Reiter Netzwerk.',
+      schritte: ['Die Domain openlibrary.org blockieren', 'Suchen', 'Blockierung aufheben und erneut versuchen'],
+      erwartet: <>Eine Meldung mit „Erneut versuchen“, danach die Treffer.</>,
+    },
+    {
+      id: 'TF-06',
+      beschreibung: '(A_6) Ablehnung',
+      vorbedingung: '/add ist in zwei Tabs offen, beide haben nach „spring boot“ gesucht.',
+      schritte: ['Im ersten Tab einen Treffer aufnehmen', 'Im zweiten Tab (ohne neu zu laden) denselben Treffer aufnehmen'],
+      erwartet: <>Der zweite Tab zeigt, dass das Buch schon im Regal steht.</>,
+    },
+  ]}
+/>

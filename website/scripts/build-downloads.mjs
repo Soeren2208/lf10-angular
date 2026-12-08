@@ -52,3 +52,11 @@ for (const project of projects) {
   git(['archive', '--format=zip', `--prefix=${project.name}/`, '-o', out, 'HEAD'], project.clone);
   console.log(`${project.name}.zip  (${Math.round(statSync(out).size / 1024)} KB, Stand ${head.slice(0, 7)})`);
 }
+
+// Der Server der freien Übung liegt in diesem Repository selbst (kein eigenes Repository). Auch hier nur der letzte Commit.
+const own = join(outDir, 'lf10-bookshelf-api.zip');
+if (git(['status', '--porcelain', '--', '04-fachbuchregal/server'], courseRepo)) {
+  console.warn('Achtung: 04-fachbuchregal/server hat nicht committete Änderungen. Das Archiv enthält nur den letzten Commit.');
+}
+git(['archive', '--format=zip', '--prefix=lf10-bookshelf-api/', '-o', own, 'HEAD:04-fachbuchregal/server'], courseRepo);
+console.log(`lf10-bookshelf-api.zip  (${Math.round(statSync(own).size / 1024)} KB)`);

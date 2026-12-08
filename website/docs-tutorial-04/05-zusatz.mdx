@@ -1,0 +1,154 @@
+---
+title: "Zusatz – Eingrenzen und aussortieren"
+sidebar_label: "Zusatz"
+slug: zusatz
+sidebar_position: 6
+---
+
+# Zusatz – Eingrenzen und aussortieren
+
+*Für alle, die die vier Stories fertig haben.*
+
+## Zusatzstory A: Eingrenzen
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Auszubildende, die in einem vollen Regal sucht, <strong>möchte ich</strong> die Bücher eingrenzen und das Ergebnis weitergeben, <strong>damit</strong> ich auch bei vielen Büchern schnell fündig werde und Kollegen dieselbe Auswahl zeigen kann.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Der Nutzer kann die Bücher nach einem Teil von Titel oder Autor eingrenzen. Groß- und Kleinschreibung spielt keine Rolle.</>},
+    {id: 'A_2', text: <>Die eingegrenzte Ansicht hat eine Adresse. Wer sie öffnet, sieht dieselbe Auswahl.</>},
+    {id: 'A_3', text: <>Passt kein Buch, sagt die Anwendung das.</>},
+  ]}
+/>
+
+## Zusatzstory B: Aussortieren
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Ausbildungsleitung, die das Regal aktuell hält, <strong>möchte ich</strong> veraltete Bücher aussortieren, <strong>damit</strong> niemand mehr nach ihnen greift.
+  </>}
+  criteria={[
+    {id: 'A_4', text: <>Der Nutzer kann ein Buch nach einer Bestätigung aussortieren. Danach steht das Buch nicht mehr im Regal.</>},
+    {id: 'A_5', text: <>Bricht der Nutzer die Bestätigung ab, bleibt das Buch erhalten.</>},
+    {id: 'A_6', text: <>Ein ausgeliehenes Buch lässt sich nicht aussortieren, und die Anwendung sagt, warum.</>},
+  ]}
+/>
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Filterfeld im Regal und Filter in der Adresse | A_1–A_3 |
+| T_2 | Aussortieren beim Server und im Service ergänzen | Voraussetzung für A_4 |
+| T_3 | Bestätigung in der Ansicht des Buchs | A_4–A_6 |
+| T_4 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Hinweise zu den Tasks
+
+<TaskBadge>T_1 · Filter in der Adresse</TaskBadge>
+
+Neu: Der Filter soll in der Adresse stehen, als **Query-Parameter**: `/books?q=fowler`. Mit `withComponentInputBinding` füllt der Router auch Query-Parameter in Eingänge. Ein vollständiges Beispiel mit Obst:
+
+```ts title="fruit-list.ts"
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-fruit-list',
+  templateUrl: './fruit-list.html',
+})
+export class FruitList {
+  private readonly router = inject(Router);
+  private readonly fruits = ['Apfel', 'Birne', 'Kiwi', 'Mango'];
+
+  /** Kommt aus der Adresse, zum Beispiel /fruits?q=an */
+  readonly q = input<string>();
+
+  protected readonly visible = computed(() =>
+    this.fruits.filter((fruit) => fruit.toLowerCase().includes((this.q() ?? '').toLowerCase())),
+  );
+
+  protected changeFilter(value: string): void {
+    this.router.navigate([], { queryParams: { q: value || null }, replaceUrl: true });
+  }
+}
+```
+
+```html title="fruit-list.html"
+<label for="filter">Filtern</label>
+<input id="filter" #filterInput type="search" [value]="q() ?? ''" (input)="changeFilter(filterInput.value)" />
+
+<ul>
+  @for (fruit of visible(); track fruit) {
+    <li>{{ fruit }}</li>
+  } @empty {
+    <li>Nichts gefunden.</li>
+  }
+</ul>
+```
+
+- `navigate([], …)` bleibt auf der Ansicht und ändert nur die Adresse. Der Router füllt den Eingang `q` neu, und `visible` rechnet nach.
+- `q: null` entfernt den Parameter aus der Adresse, wenn das Feld leer ist.
+- `replaceUrl: true` sorgt dafür, dass nicht jeder Buchstabe ein eigener Schritt für den Zurück-Knopf wird.
+- `#filterInput` gibt dem Eingabefeld im Template einen Namen, über den du seinen Wert liest.
+
+<TaskBadge>T_2 · Aussortieren</TaskBadge>
+
+Wie das Löschen einer Serie ([TV-Serien AB 04](/tutorial-03/04-aendern-und-loeschen)). Nach dem Aussortieren soll die Anwendung wieder das Regal zeigen.
+
+<TaskBadge>T_3 · Bestätigung</TaskBadge>
+
+Die Bestätigung steht in der Seite selbst, ohne Fenster des Browsers, wie in [TV-Serien AB 04](/tutorial-03/04-aendern-und-loeschen).
+
+## Testfälle
+
+<TestTable
+  storageKey="t4-zusatz"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Eingrenzen',
+      vorbedingung: 'Server frisch gestartet, Regal ist offen.',
+      schritte: ['„design“ in das Filterfeld eingeben'],
+      erwartet: <>Zwei Bücher: „Design Patterns“ und „Head First Design Patterns“.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Adresse',
+      vorbedingung: 'Der Filter ist gesetzt.',
+      schritte: ['Die Adresse ansehen', '/books?q=fowler in einem neuen Tab öffnen'],
+      erwartet: <>Die Adresse enthält <code>?q=design</code>. Der neue Tab zeigt nur „Refactoring“.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Kein Treffer',
+      vorbedingung: 'Regal ist offen.',
+      schritte: ['„gibtsnicht“ eingeben'],
+      erwartet: <>Ein Hinweis, dass kein Buch passt.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Aussortieren',
+      vorbedingung: '/books/4 ist offen.',
+      schritte: ['Aussortieren und bestätigen'],
+      erwartet: <>Das Regal zeigt acht Bücher, „Refactoring“ fehlt.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Abbrechen',
+      vorbedingung: 'Ein verfügbares Buch ist offen.',
+      schritte: ['Aussortieren wählen und abbrechen'],
+      erwartet: <>Das Buch bleibt.</>,
+    },
+    {
+      id: 'TF-06',
+      beschreibung: '(A_6) Ausgeliehenes Buch',
+      vorbedingung: '/books/2 ist offen (ausgeliehen).',
+      schritte: ['Versuchen, das Buch auszusortieren'],
+      erwartet: <>Es geht nicht, und die Anwendung sagt, warum.</>,
+    },
+  ]}
+/>

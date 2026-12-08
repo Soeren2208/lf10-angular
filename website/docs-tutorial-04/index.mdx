@@ -1,0 +1,131 @@
+---
+title: "Freie Übung – Das Fachbuchregal"
+sidebar_label: Übersicht
+slug: /
+sidebar_position: 0
+---
+
+# Freie Übung – Das Fachbuchregal
+
+*Für alle, die mit dem TV-Serien-Tutorial fertig sind. Dauer: etwa drei bis vier Doppelstunden.*
+
+## Die Situation
+
+Im Pausenraum der **HiTec GmbH** steht ein Regal mit IT-Fachbüchern. Welche Bücher es gibt, weiß niemand genau. Wer eines mitnimmt, soll sich auf einem Zettel eintragen, der längst veraltet ist. Neulich wurde ein Buch bestellt, das schon zweimal im Regal stand.
+
+Aus dem Gespräch mit der Ausbildungsleitung:
+
+> „Alle sollen sehen, welche Bücher wir haben und ob sie da sind. Wer eines mitnimmt, trägt sich ein. Und neue Bücher will ich nicht abtippen müssen.“
+
+**Dein Auftrag:** Baue die Anwendung für das Fachbuchregal mit Angular, nach den Anforderungen und dem Wireframe auf dieser Seite.
+
+Die Anwendung arbeitet mit **zwei Schnittstellen**:
+
+- Das **Regal** liegt auf einem eigenen Server. Den startest du selbst, du bekommst ihn als kleines Projekt.
+- Neue Bücher, Titelbilder und Beschreibungen kommen aus der öffentlichen Buchdatenbank [Open Library](https://openlibrary.org). Sie gehört nicht dir, du kannst sie nur lesen.
+
+Beides ist auf der Seite [Die Schnittstellen](/tutorial-04/schnittstellen) beschrieben.
+
+## So ist diese Übung anders
+
+Bisher hat dich jedes Arbeitsblatt Schritt für Schritt geführt. Hier bekommst du, was ein Entwicklungsteam bekommt: Personas, Anforderungen, Wireframe, **User Stories** mit Akzeptanzkriterien, **Tasks** und **Testfälle**. **Wie** du die Tasks umsetzt, entscheidest du.
+
+- Du darfst alles nachschlagen: deine eigenen Projekte, die [Infoblätter](/infoblaetter/) und die früheren Arbeitsblätter.
+- Was du noch nicht kennst, wird bei der jeweiligen Story erklärt, mit vollständigem Beispielcode.
+- Eine Musterlösung gibt es nicht auf dieser Seite. Prüfe mit den Testfällen selbst, ob deine Lösung stimmt.
+
+## Die Nutzenden
+
+Die Designer in deinem Team haben mit zwei Personen aus der Firma gesprochen und daraus zwei Personas beschrieben.
+
+### Aylin Yilmaz, Auszubildende
+
+| | |
+|---|---|
+| **Alter** | 19 |
+| **Wohnort** | Bremerhaven |
+| **Ausbildung** | Fachinformatik Anwendungsentwicklung, zweites Lehrjahr |
+| **Arbeitsplatz** | Laptop, oft an wechselnden Plätzen |
+| **Technikaffinität** | Hoch: kennt Entwicklungswerkzeuge und erwartet, dass eine Anwendung ohne Erklärung funktioniert |
+
+> „Wenn ich ein Buch brauche, will ich nicht erst im ganzen Flur nachfragen.“
+
+**Ziele:** Schnell ein passendes Buch finden · sehen, ob es da ist · wissen, wen man fragen kann.
+
+**Frustrationen:** Der Zettel am Regal stimmt nicht. Ein Buch ist weg, und niemand weiß, bei wem es liegt.
+
+**Nutzungskontext:** Kurz zwischendurch, mitten in einer Aufgabe, auch in einem schmalen Browserfenster neben der Entwicklungsumgebung.
+
+### Torben Jansen, Ausbildungsleitung
+
+| | |
+|---|---|
+| **Alter** | 44 |
+| **Wohnort** | Bremen |
+| **Beruf** | Ausbildungsleitung bei der HiTec GmbH, zuständig für das Budget für Fachbücher |
+| **Arbeitsplatz** | Desktop-PC im Büro |
+| **Technikaffinität** | Mittel: sicher im Umgang mit Büro- und Fachanwendungen, programmiert nicht mehr |
+
+> „Ich habe zweimal dasselbe Buch bestellt, weil niemand wusste, dass wir es schon haben.“
+
+**Ziele:** Den Bestand kennen · neue Bücher in Minuten aufnehmen · nichts doppelt anschaffen.
+
+**Frustrationen:** Titel und Autoren abtippen, mit Tippfehlern. Listen, die jeder anders führt.
+
+**Nutzungskontext:** Nach einer Bestellung mehrere Bücher am Stück. Die Anwendung läuft gleichzeitig bei vielen Kollegen.
+
+## Erfordernisse und Nutzungsanforderungen
+
+| Erfordernis | Nutzungsanforderungen |
+|---|---|
+| **E1** Auszubildende müssen den Bestand überblicken können, um ein passendes Buch zu finden. | **NA 1.1** Der Nutzer muss am System alle Bücher mit Titelbild, Titel und Autor erkennen können.<br />**NA 1.2** Der Nutzer muss am System erkennen können, ob ein Buch verfügbar oder ausgeliehen ist.<br />**NA 1.3** Der Nutzer muss am System erkennen können, dass die Bücher gerade geladen werden. |
+| **E2** Auszubildende müssen ein Buch näher prüfen können, um zu entscheiden, ob es zur Aufgabe passt. | **NA 2.1** Der Nutzer muss am System zu einem Buch Autor, Erscheinungsjahr und Beschreibung ansehen können.<br />**NA 2.2** Der Nutzer muss am System die Adresse eines Buchs weitergeben können.<br />**NA 2.3** Der Nutzer muss am System erkennen können, dass es zu einem Buch keine Beschreibung gibt. |
+| **E3** Alle müssen eine Ausleihe festhalten können, damit der Bestand stimmt. | **NA 3.1** Der Nutzer muss am System ein verfügbares Buch unter einem Namen ausleihen können.<br />**NA 3.2** Der Nutzer muss am System erkennen können, wer ein ausgeliehenes Buch hat.<br />**NA 3.3** Der Nutzer muss am System ein ausgeliehenes Buch zurückgeben können.<br />**NA 3.4** Der Nutzer muss am System erkennen können, dass jemand anderes das Buch inzwischen ausgeliehen hat. |
+| **E4** Die Ausbildungsleitung muss neue Bücher aufnehmen können, ohne Angaben abzutippen. | **NA 4.1** Der Nutzer muss am System in einer Buchdatenbank nach Titel oder Autor suchen können.<br />**NA 4.2** Der Nutzer muss am System einen Treffer ins Regal aufnehmen können.<br />**NA 4.3** Der Nutzer muss am System erkennen können, dass ein Buch schon im Regal steht. |
+| **E5** Alle müssen einschätzen können, ob etwas geklappt hat, um richtig zu reagieren. | **NA 5.1** Der Nutzer muss am System erkennen können, dass der Server oder die Buchdatenbank nicht erreichbar ist.<br />**NA 5.2** Der Nutzer muss am System erneut versuchen können, was nicht geklappt hat.<br />**NA 5.3** Der Nutzer muss am System erkennen können, warum eine Aktion abgelehnt wurde. |
+| **E6** (Zusatz) Auszubildende müssen den Bestand eingrenzen können, um bei vielen Büchern schnell fündig zu werden. | **NA 6.1** Der Nutzer muss am System die Bücher nach Titel oder Autor eingrenzen können.<br />**NA 6.2** Der Nutzer muss am System die eingegrenzte Ansicht weitergeben können. |
+| **E7** (Zusatz) Die Ausbildungsleitung muss veraltete Bücher entfernen können, aber nicht versehentlich. | **NA 7.1** Der Nutzer muss am System das Aussortieren bestätigen können, bevor das Buch entfernt wird.<br />**NA 7.2** Der Nutzer muss am System erkennen können, dass ein ausgeliehenes Buch nicht entfernt werden kann. |
+
+## Der Wireframe
+
+Das Design-Team hat drei Ansichten entworfen. Oben steht immer die Navigation.
+
+**Das Regal.** Die Bücher stehen als **Kacheln** nebeneinander. Ein Klick auf eine Kachel öffnet das Buch.
+
+![Wireframe des Regals: Navigation, Kacheln mit Titelbild, Titel, Autor und Verfügbarkeit, dazu Ladehinweis und Fehlermeldung](/img/tutorial-04/01-regal.svg)
+
+**Ein Buch.** Hier wird ausgeliehen und zurückgegeben.
+
+![Wireframe eines Buchs: Titelbild, Angaben, Ausleihen oder Zurückgeben, Beschreibung und Fehlermeldung](/img/tutorial-04/02-buch.svg)
+
+**Buch aufnehmen.** Die Treffer aus der Buchdatenbank stehen wieder als Kacheln da.
+
+![Wireframe Buch aufnehmen: Suchfeld, Treffer als Kacheln mit Knopf Ins Regal stellen oder Steht im Regal, Hinweise für Laden, keine Treffer und Fehler](/img/tutorial-04/03-aufnehmen.svg)
+
+## Die Stories
+
+| Story | Worum es geht | Nutzungsanforderungen |
+|---|---|---|
+| [1 Das Regal](/tutorial-04/regal) | Alle Bücher durchsehen | 1.1 bis 1.3, 5.1, 5.2 |
+| [2 Ein Buch ansehen](/tutorial-04/buch-ansehen) | Prüfen, ob ein Buch passt | 2.1 bis 2.3 |
+| [3 Ausleihen und zurückgeben](/tutorial-04/ausleihen) | Festhalten, wer ein Buch hat | 3.1 bis 3.4, 5.3 |
+| [4 Buch aufnehmen](/tutorial-04/aufnehmen) | Neue Bücher aus der Buchdatenbank holen | 4.1 bis 4.3 |
+| [Zusatz](/tutorial-04/zusatz) | Eingrenzen und aussortieren | 6, 7 |
+
+Bearbeite die Stories in dieser Reihenfolge: Jede baut auf der vorherigen auf. Eine Story ist erst fertig, wenn sie läuft, dann kommt die nächste.
+
+## Vorgaben der IT
+
+Diese Vorgaben gelten für **alle** Stories:
+
+1. Die Oberfläche ist eine **Angular**-Anwendung mit **Bootstrap** für das Aussehen.
+2. Die Dateien liegen in `models`, `services` und `components`, wie im TV-Serien-Tutorial.
+3. **Mit Servern sprechen nur Services.** Komponenten, die nur anzeigen, bekommen ihre Daten über Eingänge und melden über Ausgänge.
+4. Die Bücher stehen an **einer** Stelle in der Anwendung. Alle Ansichten lesen von dort.
+5. Bezeichner im Code sind englisch, die Texte der Oberfläche deutsch.
+
+**Definition of Done**, für jede Story gleich:
+
+1. Jedes Kriterium der Story hast du im Browser ausprobiert und abgehakt.
+2. Die zugehörigen Testfälle hast du ausgeführt.
+3. Jemand anderes hat deinen Code angeschaut, und du kannst jede Zeile erklären.

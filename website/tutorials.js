@@ -55,6 +55,16 @@ const tutorials = [
       'Server, Bild und Beschreibung von TVmaze. Und wenn etwas nicht ' +
       'klappt, versteht der Benutzer, warum.',
   },
+  {
+    id: 'tutorial-04',
+    nummer: '04',
+    titel: 'Fachbuchregal',
+    stichworte: 'Selbstständig umsetzen · Routing · Kacheln · fremde API',
+    beschreibung:
+      'Für alle, die schneller sind: Aus Personas, Wireframe und User ' +
+      'Stories entsteht ohne Schritt-für-Schritt-Anleitung eine Anwendung ' +
+      'für das Bücherregal der HiTec GmbH, mit Daten aus der Open Library.',
+  },
 ];
 
 // GitHub Actions setzt CI=true. Daran erkennen wir eine Veröffentlichung.

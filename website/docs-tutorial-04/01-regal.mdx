@@ -1,0 +1,173 @@
+---
+title: "Story 1 – Das Regal"
+sidebar_label: "Story 1 – Das Regal"
+slug: regal
+sidebar_position: 2
+---
+
+# Story 1 – Das Regal
+
+*Etwa eine Doppelstunde.*
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Auszubildende, die für eine Aufgabe etwas nachschlagen muss, <strong>möchte ich</strong> die Bücher des Regals durchsehen, <strong>damit</strong> ich schnell eines finde, das passt und gerade da ist.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Der Nutzer sieht alle Bücher des Regals mit Titelbild, Titel und Autor.</>},
+    {id: 'A_2', text: <>Bei jedem Buch ist erkennbar, ob es verfügbar oder ausgeliehen ist.</>},
+    {id: 'A_3', text: <>Für ein Buch ohne Titelbild zeigt die Anwendung stattdessen einen Platzhalter.</>},
+    {id: 'A_4', text: <>Solange die Bücher laden, zeigt die Anwendung, dass etwas passiert.</>},
+    {id: 'A_5', text: <>Lassen sich die Bücher nicht laden, nennt eine Meldung den Grund, und der Nutzer kann es erneut versuchen.</>},
+  ]}
+/>
+
+Nicht Teil dieser Story: ein einzelnes Buch ansehen, ausleihen, aufnehmen und eingrenzen.
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Server starten und Projekt anlegen | IT-Vorgabe |
+| T_2 | Datenform des Servers und das Buch als Klasse festlegen | Voraussetzung für A_1–A_3 |
+| T_3 | Bücher vom Server holen und im Service halten | Voraussetzung für A_1, A_4, A_5 |
+| T_4 | Kachel für ein Buch bauen | A_1–A_3 |
+| T_5 | Regal als Raster anzeigen, mit Route und Navigation | A_1 |
+| T_6 | Lade- und Fehlerzustand zeigen | A_4, A_5 |
+| T_7 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Hinweise zu den Tasks
+
+<TaskBadge>T_1 · Server starten und Projekt anlegen</TaskBadge>
+
+Den Server findest du unter [Die Schnittstellen](/tutorial-04/schnittstellen). Nenne dein Projekt `bookshelf`. Bootstrap, `HttpClient` und den Router richtest du ein wie in den früheren Tutorials ([TV-Serien AB 01](/tutorial-03/01-serien-anzeigen), [Ticket-Board AB 04](/tutorial-02/04-ein-ticket-aufrufen)).
+
+<TaskBadge>T_2 · Datenform und Buch als Klasse</TaskBadge>
+
+Wie bei `ShowDto` und `Show`: ein Interface für das, was der Server schickt, und eine Klasse für deine Anwendung. Überlege, welche Fragen du an ein Buch stellst („Ist es verfügbar?“), und gib der Klasse die Antwort. Nachlesen: [DTO und Modell](/infoblaetter/dto-und-modell).
+
+<TaskBadge>T_3 · Bücher holen und halten</TaskBadge>
+
+Ein Service spricht mit dem Server, ein zweiter hält die Bücher als Signal und den Zustand des Ladens ([TV-Serien AB 01](/tutorial-03/01-serien-anzeigen) und [AB 02](/tutorial-03/02-wenn-etwas-schiefgeht)).
+
+<TaskBadge>T_4 · Kachel bauen</TaskBadge>
+
+Die Kachel bekommt **ein** Buch als Eingang und zeigt es nur an. Das Bild eines Buchs und den Platzhalter wirst du später wieder brauchen: Überlege, ob daraus eine eigene kleine Komponente wird.
+
+<TaskBadge>T_5 · Regal als Raster, Route und Navigation</TaskBadge>
+
+Das Regal ist die erste Ansicht deiner Anwendung, Adresse `/books`. Die leere Adresse leitet dorthin weiter. Raster und Navigationsleiste sind neu, die Erklärung folgt unten.
+
+<TaskBadge>T_6 · Lade- und Fehlerzustand</TaskBadge>
+
+Wie in [TV-Serien AB 02](/tutorial-03/02-wenn-etwas-schiefgeht): Fehler in eine verständliche Meldung übersetzen und „Erneut versuchen“ anbieten.
+
+## Neu: Kacheln mit dem Bootstrap-Raster
+
+Das Raster von Bootstrap verteilt Elemente in Spalten. Hier ein vollständiges Beispiel mit Obst. Lies es, probiere es aus, und baue dann **deine** Kacheln.
+
+```ts title="fruit-grid.ts"
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-fruit-grid',
+  templateUrl: './fruit-grid.html',
+})
+export class FruitGrid {
+  protected readonly fruits = signal(['Apfel', 'Birne', 'Kiwi', 'Mango', 'Pflaume']);
+}
+```
+
+```html title="fruit-grid.html"
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+  @for (fruit of fruits(); track fruit) {
+    <div class="col">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 card-title">{{ fruit }}</h2>
+          <span class="badge text-bg-success">frisch</span>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+```
+
+- `row` mit `row-cols-2` heißt: zwei Kacheln je Zeile. `row-cols-md-3` und `row-cols-lg-4` erhöhen auf drei und vier, wenn das Fenster breiter ist.
+- `g-3` setzt den Abstand zwischen den Kacheln.
+- Jede Kachel steckt in einem `col`. `card` ist der Rahmen, `h-100` macht alle Kacheln einer Zeile gleich hoch.
+- Ein Bild oben in der Karte bekommt die Klasse `card-img-top`. Gib Bildern eine feste Höhe und `object-fit: contain`, sonst werden die Kacheln verschieden groß.
+
+Mehr dazu im Infoblatt [Bootstrap](/infoblaetter/bootstrap).
+
+## Neu: Navigationsleiste mit markierter Seite
+
+Die Navigation steht in der Wurzelkomponente, über dem `<router-outlet />`. `routerLinkActive` setzt die genannte CSS-Klasse auf den Link, dessen Adresse gerade offen ist. Ein vollständiges Beispiel für eine Vereinsseite:
+
+```ts title="app.ts"
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```html title="app.html"
+<nav class="navbar navbar-expand bg-body-tertiary mb-4">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/home">Sportverein</a>
+    <div class="navbar-nav">
+      <a class="nav-link" routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">Start</a>
+      <a class="nav-link" routerLink="/events" routerLinkActive="active" ariaCurrentWhenActive="page">Termine</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <router-outlet />
+</main>
+```
+
+`ariaCurrentWhenActive="page"` sagt Vorleseprogrammen, welcher Link die aktuelle Seite ist.
+
+## Testfälle
+
+<TestTable
+  storageKey="t4-story1"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1, A_2) Alle Bücher mit Verfügbarkeit',
+      vorbedingung: 'Der Server wurde frisch gestartet, die Anwendung läuft.',
+      schritte: ['http://localhost:4200 öffnen'],
+      erwartet: <>Die Adresse wird zu <code>/books</code>. Neun Bücher mit Titelbild, Titel und Autor. Sieben sind verfügbar, zwei ausgeliehen („The Pragmatic Programmer“ und „Code Complete“).</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_3) Buch ohne Titelbild',
+      vorbedingung: 'Regal ist offen.',
+      schritte: ['Das Buch „HiTec Coding-Richtlinien“ ansehen'],
+      erwartet: <>Ein Platzhalter, kein kaputtes Bild.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_4) Ladeanzeige',
+      vorbedingung: 'Der Server läuft mit npm run slow.',
+      schritte: ['Seite neu laden'],
+      erwartet: <>Zuerst ein Ladehinweis, danach die Bücher. Der Hinweis ist dann weg.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_5) Server nicht erreichbar',
+      vorbedingung: 'Die Anwendung läuft.',
+      schritte: ['Server mit Strg + C beenden', 'Seite neu laden', 'Server wieder starten', '„Erneut versuchen“ anklicken'],
+      erwartet: <>Eine Meldung nennt, dass der Server nicht erreichbar ist. Nach dem zweiten Versuch erscheinen die Bücher.</>,
+    },
+  ]}
+/>

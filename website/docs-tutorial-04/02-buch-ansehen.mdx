@@ -1,0 +1,91 @@
+---
+title: "Story 2 – Ein Buch ansehen"
+sidebar_label: "Story 2 – Ein Buch ansehen"
+slug: buch-ansehen
+sidebar_position: 3
+---
+
+# Story 2 – Ein Buch ansehen
+
+*Etwa eine halbe bis eine Doppelstunde.*
+
+<StoryCard
+  story={<>
+    <strong>Als</strong> Auszubildende, die zwischen zwei Büchern schwankt, <strong>möchte ich</strong> ein Buch näher ansehen, <strong>damit</strong> ich entscheide, ob es zu meiner Aufgabe passt, und es mit einer Adresse weiterempfehlen kann.
+  </>}
+  criteria={[
+    {id: 'A_1', text: <>Der Nutzer kann aus dem Regal ein Buch aufrufen und sieht Titelbild, Titel, Autor, Erscheinungsjahr (soweit bekannt), Verfügbarkeit und Beschreibung.</>},
+    {id: 'A_2', text: <>Jedes Buch hat eine eigene Adresse. Wer sie öffnet, sieht genau dieses Buch.</>},
+    {id: 'A_3', text: <>Gibt es zu einem Buch keine Beschreibung, sagt die Anwendung das.</>},
+    {id: 'A_4', text: <>Gibt es das Buch zu einer Adresse nicht, sagt die Anwendung das und bietet den Weg zurück zum Regal.</>},
+    {id: 'A_5', text: <>Lässt sich die Beschreibung nicht laden, bleibt das Buch sichtbar, und der Nutzer kann es erneut versuchen.</>},
+  ]}
+/>
+
+<PlanningBox>
+
+| # | Task | Erfüllt |
+|---|---|---|
+| T_1 | Route für ein einzelnes Buch anlegen und die Kacheln verlinken | A_1, A_2 |
+| T_2 | Detailansicht aus den Büchern im Service füllen | A_1, A_2, A_4 |
+| T_3 | Beschreibung aus der Open Library holen | A_1, A_3, A_5 |
+| T_4 | Testfälle ausführen | alle |
+
+</PlanningBox>
+
+## Hinweise zu den Tasks
+
+<TaskBadge>T_1 · Route und Verlinkung</TaskBadge>
+
+Die Adresse eines Buchs ist `/books/3`. Wie der Router den Wert aus der Adresse an die Komponente gibt, weißt du aus [Ticket-Board AB 04](/tutorial-02/04-ein-ticket-aufrufen).
+
+<TaskBadge>T_2 · Detailansicht aus dem Service</TaskBadge>
+
+Die Detailansicht holt **nicht** selbst Bücher, sondern sucht sich ihres aus der Liste im Service. Denke an den Fall, dass jemand die Adresse direkt öffnet: Dann ist die Liste noch leer. Unterscheide „lädt noch“ von „gibt es nicht“.
+
+<TaskBadge>T_3 · Beschreibung aus der Open Library</TaskBadge>
+
+Ein eigener Service für die Open Library und eine Ressource, die lädt, sobald das Werk bekannt ist ([TV-Serien AB 05](/tutorial-03/05-details-von-tvmaze)). Die Beschreibung hat [drei Formen](/tutorial-04/schnittstellen): Wandle sie in deinem Service in **eine** Form um, damit die Ansicht davon nichts merkt. Bücher ohne `workKey` fragen die Open Library gar nicht erst.
+
+## Testfälle
+
+<TestTable
+  storageKey="t4-story2"
+  tests={[
+    {
+      id: 'TF-01',
+      beschreibung: '(A_1) Buch aufrufen',
+      vorbedingung: 'Regal ist offen.',
+      schritte: ['Auf die Kachel „Design Patterns“ klicken'],
+      erwartet: <>Die Adresse ist <code>/books/3</code>. Titelbild, Autor, Jahr 1995, „verfügbar“ und eine Beschreibung.</>,
+    },
+    {
+      id: 'TF-02',
+      beschreibung: '(A_2) Adresse weitergeben',
+      vorbedingung: 'Das Buch ist offen.',
+      schritte: ['Die Adresse kopieren und in einem neuen Tab öffnen'],
+      erwartet: <>Dasselbe Buch erscheint.</>,
+    },
+    {
+      id: 'TF-03',
+      beschreibung: '(A_3) Keine Beschreibung',
+      vorbedingung: 'Anwendung läuft.',
+      schritte: ['/books/9 öffnen (HiTec Coding-Richtlinien)', '/books/1 öffnen (Clean Code, in der Open Library ohne Beschreibung)'],
+      erwartet: <>Beide Male sagt die Anwendung, dass es keine Beschreibung gibt.</>,
+    },
+    {
+      id: 'TF-04',
+      beschreibung: '(A_4) Unbekanntes Buch',
+      vorbedingung: 'Anwendung läuft.',
+      schritte: ['/books/999 öffnen'],
+      erwartet: <>Eine Meldung, dass es das Buch nicht gibt, mit Weg zurück zum Regal.</>,
+    },
+    {
+      id: 'TF-05',
+      beschreibung: '(A_5) Beschreibung nicht ladbar',
+      vorbedingung: 'Entwicklerwerkzeuge (F12), Reiter Netzwerk.',
+      schritte: ['In den Entwicklerwerkzeugen die Domain openlibrary.org blockieren', '/books/3 öffnen', 'Blockierung aufheben und erneut versuchen'],
+      erwartet: <>Titel und Angaben bleiben sichtbar, bei der Beschreibung steht eine Meldung. Nach dem zweiten Versuch erscheint der Text.</>,
+    },
+  ]}
+/>

@@ -143,6 +143,7 @@ writeFileSync(
     '  - Die Kursprojekte benutzen Teilmengen dieser Liste. Die direkten Pakete haben genau diese Versionen. Bei indirekten Paketen können Patch-Versionen abweichen,',
     '    wenn ein Projekt ohne die Lock-Datei neu angelegt wird.',
     '  - Zur Laufzeit ruft die Anwendung in Tutorial 03 (Arbeitsblatt 5) api.tvmaze.com auf und lädt Bilder von static.tvmaze.com.',
+    '  - In der freien Übung „Fachbuchregal“ ruft die Anwendung openlibrary.org auf; Titelbilder kommen von covers.openlibrary.org mit Weiterleitung zu archive.org und *.us.archive.org.',
     '  - Zum Projekt-Starter gehören auch zwei Bibliotheken für die Anmeldung (angular-oauth2-oidc, angular-auth-oidc-client). Die Auszubildenden wählen eine aus.',
     '  - Netzadressen für Docker: registry-1.docker.io, auth.docker.io und production.cloudflare.docker.com (Docker Hub), ghcr.io und pkg-containers.githubusercontent.com (GitHub Container Registry).',
     '    Die Container laufen auf dem eigenen Rechner (localhost, Ports 4200, 5432, 8089, 9000, 9443).',
