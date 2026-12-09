@@ -25,6 +25,7 @@ Infoblätter erklären, was hinter einer Aufgabe steckt: Begriffe, Hintergründe
 | [Container und Presentational](/infoblaetter/container-presentational) | Wer kennt den Service, wer zeigt nur an: Daten nach unten, Ereignisse nach oben |
 | [Bootstrap](/infoblaetter/bootstrap) | Fertige Klassen fürs Aussehen: Abstände, Farben, Raster, Symbole und die Klassen aus dem TV-Serien-Tutorial |
 | <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/')} target="_blank" rel="noopener">Angular auf einen Blick</a> (Präsentation) | Der Überblick in zwei Teilen: Komponenten, Eltern und Kind, Schichten, Service, Single Source of Truth, mit zwei Ausprobier-Folien |
+| <a href={useBaseUrl('/praesentationen/signals-das-wichtigste/')} target="_blank" rel="noopener">Signals: das Wichtigste</a> (Präsentation) | `signal`, `computed`, `effect` und die fünf Sätze zum Mitnehmen, mit drei Ausprobier-Folien |
 
 :::info Rechner noch nicht eingerichtet?
 Das ist kein Infoblatt, sondern die Voraussetzung für alle Tutorials: [Entwicklungsumgebung einrichten](/vorbereitung/einrichten).

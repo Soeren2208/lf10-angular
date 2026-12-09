@@ -6,6 +6,7 @@ sidebar_position: 3
 ---
 
 import stage from '@site/src/data/t2-stage-ab03.json';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # AB 03 – Status und Zahlen
 
@@ -370,7 +371,7 @@ Ein **Signal** ist ein Behälter für einen Wert, in den Angular hineinschauen k
 - **Schreiben** geht mit `tickets.set(neuerWert)` oder mit `tickets.update((alt) => neu)`. `update` bekommt den alten Wert und liefert den neuen.
 - Ändert sich ein Signal, erneuert Angular genau die Stellen, die es gelesen haben. Auch dann, wenn die Änderung von einem Timer kommt.
 
-Jetzt weißt du auch, warum du in AB 01 `ticket()` mit Klammern geschrieben hast: `input()` liefert ein Signal. Alles zum Nachlesen, auch die häufigsten Fehler, steht im Infoblatt [Signals](/infoblaetter/signals).
+Jetzt weißt du auch, warum du in AB 01 `ticket()` mit Klammern geschrieben hast: `input()` liefert ein Signal. Alles zum Nachlesen, auch die häufigsten Fehler, steht im Infoblatt [Signals](/infoblaetter/signals). Als Präsentation mit Ausprobier-Folien gibt es sie ebenfalls: <a href={useBaseUrl('/praesentationen/signals-das-wichtigste/')} target="_blank" rel="noopener">Signals: das Wichtigste</a> (öffnet sich in einem neuen Tab).
 
 <Task id="t2-ab03-a4-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
 

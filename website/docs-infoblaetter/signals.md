@@ -5,9 +5,13 @@ slug: signals
 sidebar_position: 7
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 # Signals: Werte, die Angular beobachten kann
 
 In AB 03 erlebst du, warum eine Anzeige veralten kann und wie **Signals** das verhindern. Dieses Infoblatt ist zum Nachlesen: alles Wichtige über Signals an einer Stelle, mit Beispielen aus dem Ticket-Board.
+
+Lieber als Präsentation mit drei Ausprobier-Folien, in etwa 30 Minuten? <a href={useBaseUrl('/praesentationen/signals-das-wichtigste/')} target="_blank" rel="noopener">Signals: das Wichtigste</a> (öffnet sich in einem neuen Tab). Dort kommt auch `effect` vor, den du in Tutorial 3 brauchst.
 
 ## 1. Wozu Signals?
 
