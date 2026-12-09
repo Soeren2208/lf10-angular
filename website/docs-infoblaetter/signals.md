@@ -75,13 +75,18 @@ protected readonly visible = computed(() => (this.urgentOnly() ? this.tickets().
 
 ## 5. Signals und Unveränderlichkeit
 
-Ein Signal meldet eine Änderung, wenn es einen **anderen** Wert bekommt, also ein anderes Objekt oder eine andere Liste. Verändert man die Liste im Signal nur von innen, merkt es niemand:
+Ein Signal meldet eine Änderung, wenn es einen **anderen** Wert bekommt, also ein anderes Objekt oder eine andere Liste. Verändert man die Liste im Signal nur von innen, erfährt das Signal nichts davon:
 
 ```ts
-this.tickets().push(neuesTicket);                          // Falsch: gleiche Liste, Angular bemerkt nichts
+this.tickets().push(neuesTicket);                          // Falsch: gleiche Liste, das Signal meldet nichts
 this.tickets.update((alt) => [...alt, neuesTicket]);       // Richtig: neue Liste
 this.tickets.update((alt) => withStatus(alt, 3, 'in Arbeit'));   // Richtig: neue Liste mit einem geänderten Ticket
 ```
+
+Was dann auf der Seite passiert, hängt vom Anlass ab, und das macht den Fehler tückisch:
+
+- Kommt die Änderung von einem Timer oder vom Server, ändert sich **nichts** auf der Seite.
+- Kommt sie von einem Klick, zeichnet Angular die Komponente neu. Eine Stelle, die die Liste direkt liest, zeigt dann die neue Liste. Ein `computed`, das aus der Liste abgeleitet ist (zum Beispiel eine Anzahl), **rechnet nicht neu** und zeigt weiter den alten Wert. Die Seite widerspricht sich dann selbst.
 
 Darum arbeitet der Kurs mit Funktionen wie `withStatus`, die eine **Kopie** liefern. Warum das eine Gewohnheit ist, die sich auszahlt, steht im Infoblatt [Unveränderlich arbeiten](/infoblaetter/unveraenderlich).
 
@@ -95,9 +100,9 @@ Darum arbeitet der Kurs mit Funktionen wie `withStatus`, die eine **Kopie** lief
 
 | Du siehst … | Das liegt wahrscheinlich daran |
 |---|---|
-| im Browser steht `[Signal: 5]` statt `5` | Im Template fehlen die Klammern: `{{ count }}` statt `{{ count() }}` |
+| im Browser steht `[Signal (count): 5]` statt `5`, und der Compiler warnt (`NG8109`) | Im Template fehlen die Klammern: `{{ count }}` statt `{{ count() }}` |
 | der Compiler meldet `set` oder `update` nicht gefunden | Du willst ein `computed` beschreiben. Schreibe in das Signal, aus dem es abgeleitet wird |
-| die Anzeige ändert sich nicht, obwohl die Liste im Signal sich geändert hat | Die Liste wurde von innen verändert (`push`, `splice`). Ersetze sie durch eine Kopie (Abschnitt 5) |
+| die Anzeige ändert sich nicht, obwohl die Liste im Signal sich geändert hat, oder ein abgeleiteter Wert (`computed`) zeigt etwas anderes als die Liste | Die Liste wurde von innen verändert (`push`, `splice`). Ersetze sie durch eine Kopie (Abschnitt 5) |
 | der Compiler meldet einen Typfehler bei `count = 5` | Das Feld ist ein Signal. Schreibe `count.set(5)` |
 | ein Fehler beim Schreiben in einem `computed` | Ein `computed` darf nichts verändern. Verschiebe das Schreiben in eine Methode, die auf einen Klick oder eine Antwort reagiert |
 
