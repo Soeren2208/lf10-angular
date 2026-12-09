@@ -39,4 +39,4 @@ website/src/data/
 
 # Quellen der Präsentationen (mit den Notizen der Lehrkraft) bleiben lokal.
 # Veröffentlicht wird die Schülerfassung unter website/static/praesentationen/ (npm run praesentationen).
-praesentationen/
+/praesentationen/

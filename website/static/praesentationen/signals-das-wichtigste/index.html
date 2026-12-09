@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signals: das Wichtigste</title>
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/praesentation.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1 · Titel -->
+      <section class="slide-title">
+        <h1>Signals</h1>
+        <p class="meta">Was sie sind, welche es gibt, wozu du sie brauchst</p>
+        <p class="meta">LF10 · FIAE · 09.12.2026</p>
+      </section>
+
+      <!-- 2 · Einstieg: Vorhersage -->
+      <section class="slide-predict">
+        <h2>Der Wert zählt. Was zeigt die Seite?</h2>
+        <div class="stimulus">
+          <div class="codeblock" data-lang="typescript">
+@Component({
+  selector: 'app-clock',
+  template: `&lt;p&gt;Sekunden: {{ seconds }}&lt;/p&gt;`,
+})
+export class Clock {
+  protected seconds = 0;                       // ein normales Feld
+
+  constructor() {
+    setInterval(() =&gt; this.seconds++, 1000);   // zählt jede Sekunde
+  }
+}
+          </div>
+        </div>
+        <p class="prediction-prompt">Was steht nach zehn Sekunden auf der Seite?</p>
+        <div class="prediction-field" contenteditable="true" aria-label="Vorhersage-Feld">Meine Vermutung: …</div>
+        <div class="reveal-content fragment">
+          <p><strong>„Sekunden: 0“.</strong> Das Feld zählt, aber niemand sagt es Angular.</p>
+        </div>
+      </section>
+
+      <!-- 3 · Simulation 1: Feld gegen Signal -->
+      <section class="slide-probe">
+        <h2>Normales Feld gegen Signal</h2>
+        <div id="simField" class="sim">
+          <div class="grid-2">
+            <div class="sim-view" data-box="field">
+              <h4>Normales Feld: <code>count++</code></h4>
+              <div class="sim-row"><span>Im Speicher</span><span class="sim-big" data-out="field-memory">1</span></div>
+              <div class="sim-row"><span>Auf der Seite</span><span class="sim-big" data-out="field-shown">1</span></div>
+            </div>
+            <div class="sim-view">
+              <h4>Signal: <code>count.update((n) =&gt; n + 1)</code></h4>
+              <div class="sim-row"><span>Im Speicher</span><span class="sim-big" data-out="signal-memory">1</span></div>
+              <div class="sim-row"><span>Auf der Seite</span><span class="sim-big" data-out="signal-shown">1</span></div>
+            </div>
+          </div>
+          <p class="kleiner">Rechts steht dasselbe als <strong>Signal</strong> (<code>count = signal(1)</code>). Wie das geht, erklären die nächsten Folien.</p>
+          <div class="sim-controls">
+            <button type="button" data-action="timer">Timer läuft ab (wie eine Serverantwort)</button>
+            <button type="button" data-action="click">Klick in der Komponente</button>
+            <button type="button" data-action="reset">Zurücksetzen</button>
+          </div>
+          <div class="sim-note" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4 · Was ist ein Signal? -->
+      <section class="slide-content">
+        <h2>Ein Signal ist ein Behälter, der Bescheid sagt</h2>
+        <div class="mermaid">
+flowchart LR
+  W["Du schreibst<br/>set / update"] --> S[("Signal<br/>Wert: 5")]
+  S -->|"ich habe mich geändert"| T["Template<br/>hat gelesen"]
+  S -->|"ich habe mich geändert"| C["computed<br/>hat gelesen"]
+        </div>
+        <div class="callout">Beim <strong>Lesen</strong> merkt sich Angular, wer gelesen hat. Beim <strong>Ändern</strong> werden genau diese Stellen erneuert.</div>
+        <p class="fragment">Wie in einer Tabellenkalkulation: Ändert sich eine Zelle, rechnen die Formeln neu, die auf sie zeigen.</p>
+      </section>
+
+      <!-- 5 · Anlegen, lesen, schreiben -->
+      <section class="slide-trace">
+        <h2>Anlegen, lesen, schreiben</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain"><span class="highlight-step" data-step-index="1">const count = signal(0);</span>
+
+<span class="highlight-step" data-step-index="2">count();</span>                     <span class="com">// 0</span>
+
+<span class="highlight-step" data-step-index="3">count.set(5);</span>                <span class="com">// 5</span>
+
+<span class="highlight-step" data-step-index="4">count.update((n) =&gt; n + 1);</span>  <span class="com">// 6</span></pre>
+            <div class="callout">Im Template genauso: <code>{{ count() }}</code></div>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Anlegen</span> <code>signal(startwert)</code> legt das Signal mit einem Startwert an.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Lesen</span> immer <strong>mit Klammern</strong>.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">Ersetzen</span> <code>set</code>, wenn der neue Wert feststeht.</li>
+              <li class="fragment highlight-step" data-step-index="4"><span class="subgoal-label">Aus dem alten Wert rechnen</span> <code>update</code> bekommt den alten Wert und liefert den neuen.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · ConcepTest 1 -->
+      <section class="slide-conceptest" id="ctBrackets">
+        <h2>ConcepTest</h2>
+        <p class="frage"><code>count = signal(5)</code>. Im Template steht <code>{{ count }}</code>. Was zeigt die Seite?</p>
+        <div class="options">
+          <div class="option misconception" data-letter="A" data-misconception="M1">A) 5</div>
+          <div class="option correct" data-letter="B">B) [Signal (count): 5]</div>
+          <div class="option misconception" data-letter="C" data-misconception="M1">C) nichts, die Stelle bleibt leer</div>
+          <div class="option misconception" data-letter="D" data-misconception="M1">D) die Anwendung startet nicht</div>
+        </div>
+        <span class="fragment" data-toggle-target="#ctBrackets" data-toggle-class="aufgeloest"></span>
+      </section>
+
+      <!-- 7 · Arten -->
+      <section class="slide-content">
+        <h2>Welche Arten gibt es?</h2>
+        <table>
+          <thead><tr><th>Art</th><th>So entsteht sie</th><th>Lesen</th><th>Schreiben</th></tr></thead>
+          <tbody>
+            <tr class="fragment"><td><strong>schreibbar</strong></td><td><code>signal(wert)</code></td><td>ja</td><td>ja: <code>set</code>, <code>update</code></td></tr>
+            <tr class="fragment"><td><strong>berechnet</strong></td><td><code>computed(() =&gt; …)</code></td><td>ja</td><td>nein</td></tr>
+            <tr class="fragment"><td><strong>nur lesbar</strong></td><td><code>input()</code>, <code>asReadonly()</code></td><td>ja</td><td>nein</td></tr>
+          </tbody>
+        </table>
+        <div class="callout fragment"><strong>Kein Signal:</strong> <code>output()</code> meldet etwas an die Eltern. <code>effect()</code> führt etwas aus, wenn sich Signals ändern.</div>
+      </section>
+
+      <!-- 8 · computed -->
+      <section class="slide-trace">
+        <h2><code>computed</code>: Was sich berechnen lässt</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain"><span class="highlight-step" data-step-index="1">tickets = signal(sampleTickets);
+urgentOnly = signal(false);</span>
+
+<span class="highlight-step" data-step-index="2">visible = computed(() =&gt; this.urgentOnly()
+  ? this.tickets().filter(isUrgent)
+  : this.tickets());</span>
+
+<span class="highlight-step" data-step-index="3">count = computed(() =&gt;
+  this.visible().length);</span>
+
+<span class="highlight-step" data-step-index="4">urgentCount = computed(() =&gt;
+  this.tickets().filter(isUrgent).length);</span></pre>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Grunddaten</span> <code>tickets</code> und <code>urgentOnly</code> <strong>änderst du</strong> mit <code>set</code> oder <code>update</code>.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Berechnet</span> <code>visible</code> merkt sich, dass es <code>urgentOnly</code> und <code>tickets</code> gelesen hat.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">Weiter berechnet</span> <code>count</code> liest <code>visible</code>. Ein <code>computed</code> darf ein <code>computed</code> lesen.</li>
+              <li class="fragment highlight-step" data-step-index="4"><span class="subgoal-label">Nur eines gelesen</span> <code>urgentCount</code> liest nur <code>tickets</code>, <code>urgentOnly</code> ist ihm egal.</li>
+            </ol>
+            <div class="callout fragment">Ein <code>computed</code> rechnet erst, wenn jemand es liest, und merkt sich das Ergebnis.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 · Simulation 2: Rechengraph -->
+      <section class="slide-probe">
+        <h2>Wer rechnet wann neu?</h2>
+        <div id="simGraph" class="sim">
+          <div class="graph">
+            <svg viewBox="0 0 1160 300" width="1160" height="300" aria-hidden="true">
+              <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+              <g stroke="currentColor" stroke-width="2.5" marker-end="url(#head)">
+                <line x1="298" y1="40" x2="428" y2="40"/>
+                <line x1="298" y1="70" x2="428" y2="170"/>
+                <line x1="298" y1="238" x2="428" y2="214"/>
+                <line x1="730" y1="192" x2="860" y2="192"/>
+              </g>
+            </svg>
+            <div data-node="tickets"><span class="name">tickets</span> <span>signal</span><span class="value"></span></div>
+            <div data-node="urgentOnly"><span class="name">urgentOnly</span> <span>signal</span><span class="value"></span></div>
+            <div data-node="urgentCount" class="derived"><span class="name">urgentCount</span> <span>computed</span><span class="value"></span><span class="runs"></span></div>
+            <div data-node="visible" class="derived"><span class="name">visible</span> <span>computed</span><span class="value"></span><span class="runs"></span></div>
+            <div data-node="count" class="derived"><span class="name">count</span> <span>computed</span><span class="value"></span><span class="runs"></span></div>
+          </div>
+          <div class="sim-controls">
+            <button type="button" data-action="toggle">urgentOnly umschalten</button>
+            <button type="button" data-action="add">dringendes Ticket hinzufügen</button>
+            <button type="button" data-action="same">urgentOnly auf denselben Wert setzen</button>
+            <button type="button" data-action="reset">Zurücksetzen</button>
+          </div>
+          <div class="sim-note" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 10 · ConcepTest 2 -->
+      <section class="slide-conceptest" id="ctComputed">
+        <h2>ConcepTest</h2>
+        <p class="frage">Das Board soll zeigen, wie viele Tickets dringend sind. Wie hältst du diese Zahl?</p>
+        <div class="options">
+          <div class="option misconception" data-letter="A" data-misconception="M4">A) in einem eigenen <code>signal</code>, das ich bei jeder Änderung mit <code>set</code> nachführe</div>
+          <div class="option correct" data-letter="B">B) in einem <code>computed</code> aus den Tickets</div>
+          <div class="option misconception" data-letter="C" data-misconception="M2">C) in einem <code>computed</code>, das ich bei Änderungen mit <code>set</code> aktualisiere</div>
+          <div class="option misconception" data-letter="D" data-misconception="M4">D) in einem Feld, das beim Start einmal gezählt wird</div>
+        </div>
+        <span class="fragment" data-toggle-target="#ctComputed" data-toggle-class="aufgeloest"></span>
+      </section>
+
+      <!-- 11 · Ausgangslage und Vorhersage zu push -->
+      <section class="slide-predict">
+        <h2>Ein Signal mit einer Liste: Wie fügst du etwas hinzu?</h2>
+        <div class="stimulus">
+<pre class="code-plain">items = signal(['Drucker']);
+count = computed(() =&gt; this.items().length);</pre>
+          <pre class="code-plain">&lt;ul&gt;
+  @for (item of items(); track item) { &lt;li&gt;{{ item }}&lt;/li&gt; }
+&lt;/ul&gt;
+&lt;p&gt;{{ count() }} Einträge&lt;/p&gt;</pre>
+        </div>
+        <div class="grid-2">
+          <div><p class="datei-label">Variante A (wie bei jeder Liste)</p><pre class="code-plain">this.items().push('VPN');</pre></div>
+          <div><p class="datei-label">Variante B</p><pre class="code-plain">this.items.update(
+  (alt) =&gt; [...alt, 'VPN']);</pre></div>
+        </div>
+        <p class="prediction-prompt">Eine Methode ruft die Zeile auf, nach einem Klick oder durch einen Timer. Was zeigen Liste und Zähler?</p>
+        <div class="reveal-content fragment"><p><strong>Probiere es aus:</strong> Die nächste Folie führt beide Varianten vor.</p></div>
+      </section>
+
+      <!-- 12 · Simulation 3: push -->
+      <section class="slide-probe">
+        <h2>Nie von innen ändern</h2>
+        <p class="kleiner">Variante A: <code>items().push('VPN')</code>, Variante B: <code>items.update((alt) =&gt; [...alt, 'VPN'])</code></p>
+        <div id="simPush" class="sim">
+          <div class="grid-2">
+            <div class="sim-view" data-box="list">
+              <h4>Liste auf der Seite (<code>@for</code> über <code>items()</code>)</h4>
+              <ul data-out="list"></ul>
+            </div>
+            <div class="sim-view" data-box="count">
+              <h4>Zähler auf der Seite (<code>count()</code>)</h4>
+              <div class="sim-big" data-out="count">1</div>
+            </div>
+          </div>
+          <p class="sim-store">Im Speicher: <span data-out="memory"></span></p>
+          <div class="sim-controls">
+            <button type="button" data-action="push-click">A: push, aufgerufen per Klick</button>
+            <button type="button" data-action="push-timer">A: push, aufgerufen durch einen Timer</button>
+            <button type="button" data-action="update">B: update mit neuer Liste</button>
+            <button type="button" data-action="reset">Zurücksetzen</button>
+          </div>
+          <div class="sim-note" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 12 · Komponenten und Service -->
+      <section class="slide-content">
+        <h2>Wem das Signal gehört, der schreibt</h2>
+        <div class="grid-2">
+          <div>
+<pre class="code-plain"><span class="com">// Karte: der Eingang ist ein Signal</span>
+ticket = input.required&lt;Ticket&gt;();
+urgent = computed(() =&gt;
+  isUrgent(this.ticket()));
+
+<span class="com">// Service: schreiben nur hier</span>
+private writableTickets =
+  signal&lt;readonly Ticket[]&gt;([]);
+tickets =
+  this.writableTickets.asReadonly();</pre>
+          </div>
+          <div class="mermaid">
+flowchart TD
+  S["Service<br/>schreibt"] -->|"asReadonly: lesen"| B["Board"]
+  B -->|"input: lesen"| K["Karte"]
+  K -.->|"output: bitte ändern"| B
+  B -.->|"Methode aufrufen"| S
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · effect -->
+      <section class="slide-trace">
+        <h2><code>effect</code>: etwas ausführen lassen</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain">urgentCount = computed(() =&gt;
+  this.service.tickets()
+    .filter(isUrgent).length);
+
+constructor() {
+  <span class="highlight-step" data-step-index="1">effect(() =&gt; {</span>
+    <span class="highlight-step" data-step-index="2">document.title =</span>
+      <span class="highlight-step" data-step-index="3">`${this.urgentCount()} dringend`;</span>
+  });
+}</pre>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Anlegen</span> im <strong>Konstruktor</strong>.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Etwas tun</span> Der <code>effect</code> setzt hier den Titel des Browser-Tabs.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">Reagieren</span> Der <code>effect</code> läuft einmal am Anfang und danach jedes Mal, wenn sich <code>urgentCount</code> ändert, denn das hat er gelesen.</li>
+            </ol>
+            <div class="callout fragment">Ein <code>effect</code> liefert <strong>keinen Wert</strong>. Du brauchst ihn selten.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · computed oder effect -->
+      <section class="slide-contrast">
+        <h2>Ausrechnen oder ausführen?</h2>
+        <p class="leitfrage">Was kommt bei jedem der beiden heraus?</p>
+        <div class="grid-2">
+          <div class="case-a">
+            <h3><code>computed</code></h3>
+<pre class="code-plain">count = computed(() =&gt;
+  this.visible().length);</pre>
+          </div>
+          <div class="case-b">
+            <h3><code>effect</code></h3>
+<pre class="code-plain">effect(() =&gt; {
+  console.log(this.visible().length);
+});</pre>
+          </div>
+        </div>
+        <div class="fragment callout">
+          <strong>Unterschied:</strong> <code>computed</code> liefert einen Wert. <code>effect</code> liefert keinen Wert, er führt etwas aus.
+        </div>
+        <div class="fragment callout callout-warning">
+          Nicht so: <code>effect(() =&gt; this.count.set(this.visible().length))</code>. Dafür gibt es <code>computed</code>.
+        </div>
+      </section>
+
+      <!-- 15 · Fehler finden -->
+      <section class="slide-arbeitsauftrag">
+        <h2>Was ist falsch?</h2>
+        <div class="grid-2">
+          <div>
+<pre class="code-plain">1  &lt;h2&gt;{{ count }}&lt;/h2&gt;
+2  this.tickets().push(ticket);
+3  this.visible.set([]);
+4  this.ticket.set(otherTicket);</pre>
+            <p class="kleiner"><code>visible</code> ist ein <code>computed</code>, <code>ticket</code> ein <code>input()</code>.</p>
+            <div class="timer" data-duration="180">3:00</div>
+          </div>
+          <div class="fragment">
+            <table>
+              <tbody>
+                <tr><td>1</td><td>Klammern fehlen: <code>count()</code></td></tr>
+                <tr><td>2</td><td>Die Liste wird von innen geändert. Besser: <code>update</code> mit einer neuen Liste.</td></tr>
+                <tr><td>3</td><td><code>visible</code> ist berechnet und nicht schreibbar. Stattdessen das Signal ändern, aus dem es berechnet wird.</td></tr>
+                <tr><td>4</td><td><code>ticket</code> ist nur lesbar. Die Eltern per <code>output()</code> bitten, es zu ändern.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · Entscheidungshilfe -->
+      <section class="slide-content">
+        <h2>Was nehme ich?</h2>
+        <div class="mermaid">
+flowchart LR
+  A{"Soll etwas<br/>ausgeführt werden?"} -->|ja| E["effect()"]
+  A -->|nein| B{"Aus anderen Signals<br/>berechenbar?"}
+  B -->|ja| C["computed()"]
+  B -->|nein| D{"Kommt von den<br/>Eltern?"}
+  D -->|ja| I["input()"]
+  D -->|nein| S["signal()"]
+  S --> R["im Service:<br/>private + asReadonly()"]
+        </div>
+        <p><strong>Zum Abfotografieren.</strong> Die meisten Werte sind <code>signal</code> oder <code>computed</code>.</p>
+      </section>
+
+      <!-- 17 · Die fünf Sätze -->
+      <section class="slide-merksatz">
+        <h2>Das nimmst du mit</h2>
+        <ol>
+          <li>Ein Signal ist ein <strong>Behälter</strong> für einen Wert, der Bescheid sagt, wenn sich der Wert ändert.</li>
+          <li>Gelesen wird <strong>mit Klammern</strong>, geschrieben mit <code>set</code> oder <code>update</code>.</li>
+          <li>Was sich <strong>berechnen</strong> lässt, ist ein <code>computed</code>.</li>
+          <li>Den Inhalt nie von innen ändern, immer einen <strong>neuen Wert</strong> setzen.</li>
+          <li>Schreiben darf nur, wem das Signal <strong>gehört</strong>: <code>input()</code> und <code>asReadonly()</code> sind nur zum Lesen.</li>
+        </ol>
+      </section>
+
+      <!-- 18 · Abruf aus dem Gedächtnis -->
+      <section class="slide-arbeitsauftrag">
+        <h2>Ohne nachzusehen</h2>
+        <ol class="aufgabe">
+          <li>Wann rechnet ein <code>computed</code> neu?</li>
+          <li>Warum ändert sich nach <code>push</code> durch einen Timer nichts?</li>
+          <li>Nenne zwei Signals, die man nur lesen kann.</li>
+        </ol>
+        <div class="timer" data-duration="120">2:00</div>
+        <div class="fragment kleiner">
+          <p>1: wenn sich ein gelesenes Signal ändert, und zwar beim nächsten Lesen. 2: Die Liste ist dieselbe, das Signal meldet nichts. 3: <code>input()</code> und <code>computed</code> oder <code>asReadonly()</code>.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <script src="vendor/reveal.js/dist/reveal.js"></script>
+  <script src="vendor/mermaid/mermaid.min.js"></script>
+  <script src="vendor/codemirror/codemirror.js"></script>
+  <script src="vendor/codemirror/mode/javascript.js"></script>
+  <script src="vendor/codemirror/mode/xml.js"></script>
+  <script src="vendor/codemirror/mode/htmlmixed.js"></script>
+  <script src="vendor/codemirror/mode/css.js"></script>
+  <script src="js/primitives.js"></script>
+  <script src="js/simulationen.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'fade',
+      controls: true,
+      progress: true,
+      width: 1280,
+      height: 720,
+      margin: 0.06,
+    });
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'neutral',
+        securityLevel: 'strict',
+        flowchart: { htmlLabels: true, padding: 14 },
+        themeVariables: { fontFamily: '"Source Sans Pro", Helvetica, sans-serif', fontSize: '18px' },
+      });
+    }
+    Presentation.init();
+    Simulationen.init();
+  </script>
+</body>
+</html>
