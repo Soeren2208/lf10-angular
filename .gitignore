@@ -36,3 +36,7 @@ website/src/data/
 03-tv-serien/solution-*/
 03-tv-serien/e2e/node_modules/
 03-tv-serien/e2e/bilder/
+
+# Quellen der Präsentationen (mit den Notizen der Lehrkraft) bleiben lokal.
+# Veröffentlicht wird die Schülerfassung unter website/static/praesentationen/ (npm run praesentationen).
+praesentationen/

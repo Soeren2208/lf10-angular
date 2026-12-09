@@ -2,7 +2,9 @@
 //
 //   node scripts/build-praesentationen.mjs        (oder: npm run praesentationen)
 //
-// Quelle sind die Ordner unter praesentationen/ im Repository (mit Debrief, Outline, QA und den Notizen der Lehrkraft).
+// Quelle sind die Ordner unter praesentationen/ neben diesem Skript (mit Debrief, Outline, QA und den Notizen der Lehrkraft).
+// Dieser Ordner ist NICHT im Repository (.gitignore): Das Repository ist öffentlich, und die Notizen enthalten die Lösungen.
+// Das Skript läuft deshalb nur auf dem Rechner der Lehrkraft.
 // Kopiert werden nur die spielbaren Dateien, in static/praesentationen/<name>/:
 //   index.html, css/, js/, vendor/ (ohne .map-Dateien)
 // In index.html werden die Sprechernotizen entfernt: Sie enthalten die Lösungen der Abstimmungsfragen und die Moderation der Lehrkraft,
