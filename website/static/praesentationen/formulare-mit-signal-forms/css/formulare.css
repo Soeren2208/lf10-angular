@@ -1,0 +1,251 @@
+/* ===== Formulare mit Signal Forms: lokal, nur diese Präsentation ===== */
+
+/* Der Rahmen zählt zur Breite, sonst ragen Codeblöcke über die Spalte hinaus */
+.reveal pre.code-plain { box-sizing: border-box; }
+
+/* Kleinerer Code für Folien mit viel Code */
+.reveal pre.code-plain.klein { font-size: 17px; line-height: 1.5; }
+.reveal pre.code-plain.sehr-klein { font-size: 15px; line-height: 1.5; }
+.code-plain .hl-fehler { color: var(--color-misconception); font-weight: 700; }
+
+/* ===== Die Werkbank: Code | Schaubild | Formular ===== */
+.wb {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.85fr;
+  gap: var(--space-sm) var(--space-md);
+  align-items: start;
+  margin-top: var(--space-sm);
+}
+.wb > * { min-width: 0; }
+.wb-code { grid-column: 1; margin: 0; }
+.reveal pre.wb-code { font-size: 15px; line-height: 1.55; margin: 0; padding: var(--space-sm) var(--space-md); }
+.wb-mid { grid-column: 2; display: flex; flex-direction: column; align-items: stretch; font-size: 0.62em; }
+.wb-form {
+  grid-column: 3;
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.68em;
+  background: var(--color-bg);
+}
+.wb-controls { grid-column: 1 / -1; display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.wb-controls button { font: inherit; font-size: 0.65em; padding: 0.3em 0.9em; border-radius: var(--radius); border: 2px solid var(--color-accent); background: var(--color-bg); color: var(--color-accent); cursor: pointer; }
+.wb-controls button:hover, .wb-controls button:focus-visible { background: var(--color-arbeitsauftrag-bg); }
+.wb-controls button:disabled { opacity: 0.5; cursor: default; }
+.wb-controls code { font-size: 0.9em; }
+.wb .sim-note { grid-column: 1 / -1; margin-top: 0; font-size: 0.75em; min-height: 2.4em; }
+
+.wb-node {
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  padding: 0.3em 0.6em;
+  line-height: 1.4;
+}
+.wb-node b, .wb-node span[data-out] { font-family: var(--font-mono); font-size: 0.95em; }
+.wb-node-form { border-color: var(--color-merksatz-border); border-width: 3px; }
+.wb-node-compact { margin-bottom: 0.4em; border-color: var(--color-merksatz-border); }
+.wb-arrow { text-align: center; color: var(--color-muted); line-height: 1.3; padding: 0.15em 0; }
+.wb-arrow span { font-size: 1.3em; color: var(--color-accent); }
+.wb-gap { height: 0.5em; }
+.wb-pass { color: #166534; }
+.wb-fail { color: var(--color-misconception); font-weight: 700; }
+
+/* Das, was gerade passiert: Code, Kästen, Pfeile und Meldung leuchten nacheinander */
+.lit { background: #fde68a !important; outline: 3px solid var(--color-merksatz-border); border-radius: 4px; }
+
+/* Das nachgestellte Formular */
+.wb-fieldrow { margin-bottom: 0.6em; }
+.wb-fieldrow label { display: block; font-weight: 600; margin-bottom: 0.2em; }
+.wb-form input, .wb-form select {
+  width: 100%;
+  font: inherit;
+  padding: 0.3em 0.5em;
+  border: 1px solid var(--color-muted);
+  border-radius: 0.3em;
+  box-sizing: border-box;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.wb-errors { color: var(--color-misconception); font-size: 0.85em; min-height: 1.3em; margin-top: 0.2em; }
+.wb-submit { margin-top: 0.4em; }
+.wb-form .wb-submit { font: inherit; padding: 0.3em 1em; border-radius: var(--radius); border: 2px solid var(--color-accent); background: var(--color-accent); color: var(--color-bg); cursor: pointer; }
+.wb-form .wb-submit:disabled { opacity: 0.45; cursor: default; }
+
+/* ===== Folie 2: Formular | Verbindung | Modell, darunter je der Code ===== */
+.p2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 0.95fr);
+  gap: var(--space-sm) var(--space-md);
+  align-items: stretch;
+  text-align: left;
+}
+.p2 .p2-form { grid-column: auto; }
+.p2-pfeil { align-self: center; text-align: center; font-size: 0.6em; }
+.p2-pfeil span { display: block; font-size: 2.4em; line-height: 1; color: var(--color-accent); }
+.p2-modell { font-size: 0.68em; display: flex; flex-direction: column; justify-content: center; }
+.p2-modell b { font-family: var(--font-mono); }
+.p2-wert { font-family: var(--font-mono); font-size: 1.5em; margin: 0.25em 0; }
+.p2-verlauf { font-family: var(--font-mono); font-size: 0.85em; color: var(--color-muted); min-height: 1.4em; }
+.reveal .p2 pre.code-plain { font-size: 16px; line-height: 1.5; margin: 0; }
+.p2-hinweis.sim-note { grid-column: 1 / -1; margin-top: 0; font-size: 0.65em; min-height: 1.6em; }
+.slide-predict .wahl { display: inline-block; margin-left: 0.4em; padding: 0.05em 0.55em; border: 2px solid var(--color-accent); border-radius: var(--radius); font-weight: 400; font-size: 0.8em; }
+.slide-predict .p2-loesung { margin-top: var(--space-sm); }
+.slide-predict .p2-loesung p { margin: 0; }
+
+/* ===== Folie 3: zeigt an | weiß etwas darüber | hat die Daten =====
+   Eingabefeld, value() und Modell liegen auf einer Höhe (50px unter der Oberkante). */
+.w3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1.25fr) 120px minmax(0, 1fr);
+  gap: 12px 8px;
+  align-items: start;
+  text-align: left;
+  font-size: 21px;
+  margin-top: var(--space-md);
+}
+.w3-c1 { grid-column: 1; }
+.w3-c2 { grid-column: 2; }
+.w3-c3 { grid-column: 3; }
+.w3-c4 { grid-column: 4; }
+.w3-c5 { grid-column: 5; }
+.w3-kopf { grid-row: 1; text-align: center; line-height: 1.5; }
+.w3-kopf span { display: block; font-weight: 700; text-transform: uppercase; font-size: 0.85em; color: var(--color-muted); }
+.reveal .w3-kopf code { font-size: 17px; padding: 0.1em 0.3em; }
+.w3-linie { grid-row: 2; box-sizing: border-box; height: 52px; margin-top: 50px; display: flex; align-items: center; }
+.w3-input { border: 2px solid var(--color-muted); border-radius: 0.3em; padding: 0 16px; background: var(--color-bg); }
+.w3-daten { border: 3px solid var(--color-accent); border-radius: var(--radius); justify-content: center; font-family: var(--font-mono); white-space: nowrap; }
+.w3-pfeil { flex-direction: column; justify-content: center; line-height: 1.1; font-size: 0.75em; color: var(--color-muted); white-space: nowrap; }
+.w3-pfeil span { font-size: 2.2em; color: var(--color-accent); }
+.w3-frage { grid-row: 2; align-self: stretch; border: 3px dashed var(--color-muted); border-radius: var(--radius); padding: 0 16px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.w3-frage p { margin: 0.35em 0; }
+.w3-form { grid-row: 2; box-sizing: border-box; border: 4px solid var(--color-merksatz-border); border-radius: var(--radius); padding: 0 16px 8px; font-family: var(--font-mono); }
+.w3-name { height: 46px; line-height: 46px; font-weight: 700; border-bottom: 2px solid var(--color-merksatz-border); }
+.w3-zeile { display: flex; justify-content: space-between; align-items: center; height: 38px; }
+.w3-zeile.w3-wert { height: 48px; }
+/* Die zwei Lesarten: ohne () den ganzen Kasten, mit () hineinschauen */
+.w3-karte { grid-row: 3; align-self: stretch; border: 2px solid var(--color-muted); border-radius: var(--radius); padding: 10px 16px; line-height: 1.5; }
+.w3-k1, .w3-k2 { grid-column: 1 / -1; width: calc(50% - 6px); box-sizing: border-box; }
+.w3-k1 { justify-self: start; }
+.w3-k2 { justify-self: end; }
+.w3-titel { font-weight: 700; }
+.w3-code { font-family: var(--font-mono); font-size: 0.9em; white-space: pre; margin: 6px 0; }
+.w3-code b { background: #fde68a; border-radius: 3px; }
+/* Der passende Teil im Kasten leuchtet mit */
+.w3:has(.w3-k1.visible):not(:has(.w3-k2.visible)) .w3-form { outline: 5px solid var(--color-merksatz-border); background: #fde68a; }
+.w3:has(.w3-k2.visible) .w3-dirty { background: #fde68a; }
+.reveal .w3-satz { font-size: 0.8em; text-align: left; }
+
+/* Folie 16: Hinweis zur Show unter dem Code */
+.reveal .t16-show { font-size: 0.68em; margin-top: var(--space-sm); padding: 0.4em 0.8em; text-align: left; }
+
+/* ===== Folie 8: wie Folie 2, rechts der orange Kasten ===== */
+.p8 .w3-form { grid-row: auto; font-size: 18px; padding-bottom: 4px; }
+.p8 .w3-name { height: 34px; line-height: 34px; }
+.p8 .w3-zeile { height: 30px; }
+.reveal .p8 pre.code-plain { font-size: 14px; line-height: 1.45; }
+.p8 .wb-errors { min-height: 1.5em; }
+.p8.zu .wb-errors { color: var(--color-muted); }
+.p8.zu .wb-submit { background: var(--color-bg); color: var(--color-muted); border: 2px dashed var(--color-muted); opacity: 1; }
+
+/* Ein leuchtender Button behält seine Farbe, sonst ist die Schrift nicht lesbar */
+.wb-form .wb-submit.lit { background: var(--color-accent) !important; }
+
+/* ===== path als Baum: model() | path | showForm ===== */
+.baum3 { display: grid; grid-template-columns: 0.9fr 1.15fr 1fr; gap: var(--space-md); margin-top: var(--space-sm); text-align: left; }
+.baum { border: 3px solid var(--color-accent); border-radius: var(--radius); padding: 8px 16px 14px; font-family: var(--font-mono); font-size: 21px; }
+.baum.b-path { border-style: dashed; }
+.baum.b-form { border-color: var(--color-merksatz-border); }
+.b-kopf { text-align: center; line-height: 1.4; margin-bottom: 8px; }
+.reveal .b-kopf code { display: block; font-size: 24px; font-weight: 700; }
+.b-kopf span { font-family: var(--reveal-main-font, sans-serif); font-size: 0.85em; color: var(--color-muted); }
+.baum .z { height: 44px; line-height: 44px; white-space: nowrap; }
+.baum .v { float: right; }
+.baum .regel { background: #fde68a; border-radius: 4px; padding: 2px 6px; margin-left: 4px; }
+/* Im letzten Schritt leuchtet der year-Ast in allen drei Bäumen */
+.slide-notional-machine:has(.b-form.visible) .z-year { background: #fde68a; border-radius: 4px; }
+.reveal .b-satz { font-size: 0.7em; text-align: left; margin-top: var(--space-md); }
+
+/* ===== path: was läuft einmal, was immer wieder ===== */
+.zeit { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-md); align-items: stretch; text-align: left; }
+.reveal pre.zeit-code { margin: 0; line-height: 1.6; }
+.zeit-code .einmal, .zeit-code .immer { display: block; border-left: 6px solid transparent; padding-left: 8px; }
+.zeit-karten { display: flex; flex-direction: column; gap: var(--space-sm); justify-content: center; }
+.zeit-karte { border: 3px solid var(--color-muted); border-radius: var(--radius); padding: 10px 16px; font-size: 21px; line-height: 1.45; }
+.zeit-karte.k-einmal { border-color: var(--color-accent); background: var(--color-arbeitsauftrag-bg); }
+.zeit-karte.k-immer { border-color: var(--color-merksatz-border); background: #fde68a; }
+.zeit-karte strong { display: block; }
+.slide-contrast:has(.k-einmal.visible) .zeit-code .einmal { border-left-color: var(--color-accent); background: var(--color-arbeitsauftrag-bg); }
+.slide-contrast:has(.k-immer.visible) .zeit-code .immer { border-left-color: var(--color-merksatz-border); background: #fde68a; }
+.zeit-falsch { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-md); align-items: center; text-align: left; font-size: 20px; }
+.zeit-falsch pre.code-plain { margin: 0; }
+.zeit-falsch p { margin: 0; line-height: 1.45; }
+.zeit-falsch .fehlertext { display: block; margin: 0; font-size: 0.85em; }
+.slide-contrast .zeit-falsch .fehlertext { font-size: 0.85em; }
+
+/* ===== Fehler als Zettel ===== */
+.zettel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; text-align: left; font-family: var(--font-mono); line-height: 1.5; background: #fffdf5; border: 2px solid var(--color-merksatz-border); border-radius: 4px; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12); padding: 6px 12px; }
+.zettel-paar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); text-align: left; }
+.reveal .zettel-paar h3 { font-size: 0.7em; margin: 0 0 4px; }
+.reveal .zettel-paar pre.code-plain { font-size: 16px; line-height: 1.45; margin: 0 0 8px; }
+.zettel-paar .zettel { font-size: 18px; }
+.reveal .zettel-legende, .reveal .zettel-leer { font-size: 0.72em; line-height: 1.55; text-align: left; margin-top: var(--space-sm); }
+.zettel-zusatz { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; text-align: left; margin-top: var(--space-sm); }
+.reveal .zettel-zusatz p { font-size: 0.7em; margin: 0; }
+.reveal .zettel-zusatz pre.code-plain { font-size: 17px; margin: 0; }
+
+/* ===== Folie 11: Feld, Liste, Seite ===== */
+.p11 { display: grid; grid-template-columns: 0.8fr 1.35fr 1fr; gap: 10px var(--space-md); text-align: left; }
+.reveal .p11 pre.code-plain { grid-column: 1 / -1; font-size: 15px; line-height: 1.5; margin: 0; }
+.p11 .wb-form { grid-column: auto; grid-row: auto; margin: 0; }
+.p11-spalte { border: 3px solid var(--color-muted); border-radius: var(--radius); padding: 6px 14px 10px; font-size: 20px; min-height: 172px; box-sizing: border-box; }
+.p11-liste { border-color: var(--color-merksatz-border); }
+.p11-kopf { font-weight: 700; margin-bottom: 6px; }
+.p11-liste .p11-kopf { font-family: var(--font-mono); font-size: 17px; }
+.p11-liste .zettel { font-size: 14px; margin-bottom: 8px; }
+.p11-seite .wb-errors { font-size: 18px; margin-bottom: 6px; }
+.p11 [data-out] { min-height: 1.5em; }
+.p11 .p2-hinweis.sim-note { grid-column: 1 / -1; }
+
+/* ===== Trace: Ketten und Vorschau ===== */
+.chain { display: flex; align-items: stretch; gap: 0.25em; margin: 0.2em 0 0.5em; font-size: 0.6em; }
+.chain .chain-node {
+  flex: 1;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  text-align: center;
+  padding: 0.35em 0.25em;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.chain .chain-node b { font-family: var(--font-mono); font-size: 0.95em; }
+.chain .chain-arrow { align-self: center; color: var(--color-muted); font-size: 1.1em; }
+.chain .chain-node .nr { color: var(--color-muted); font-size: 0.8em; }
+
+.preview {
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  font-size: 0.7em;
+  background: var(--color-bg);
+}
+.preview .highlight-step { background: transparent; padding: 0.15em 0.3em; margin: 0.2em 0; display: block; border: 2px solid transparent; border-radius: var(--radius); }
+.preview .highlight-step.active { background: #fef3c7; border-color: var(--color-merksatz-border); outline: none; }
+.preview label { font-weight: 600; }
+.preview input, .preview select { width: 100%; font: inherit; padding: 0.3em 0.5em; border: 1px solid var(--color-muted); border-radius: 0.3em; box-sizing: border-box; background: var(--color-bg); }
+.preview .fake-button { display: inline-block; padding: 0.25em 1em; border-radius: var(--radius); background: var(--color-accent); color: var(--color-bg); }
+.preview .fake-error { color: var(--color-misconception); font-size: 0.9em; }
+
+.state-table { font-size: 0.8em; width: 100%; }
+.state-table td, .state-table th { padding: 0.25em 0.6em; border: 1px solid var(--color-muted); }
+.state-table tr.highlight-step { background: transparent; }
+.state-table tr.highlight-step.active { background: #fde68a; outline: none; }
+.state-table .ja { color: #166534; font-weight: 700; }
+.state-table .nein { color: var(--color-muted); }
+
+.reveal .slide-content table.regeln { font-size: 0.72em; }
+.reveal .slide-content table.regeln td:first-child { white-space: nowrap; }
+.slide-contrast .case-a h3, .slide-contrast .case-b h3 { margin: 0 0 0.2em; font-size: 0.9em; }
+.slide-contrast .fehlertext { font-family: var(--font-mono); font-size: 0.55em; color: var(--color-misconception); margin: 0.2em 0 0; }

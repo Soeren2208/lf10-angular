@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulare mit Signal Forms</title>
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/praesentation.css">
+  <link rel="stylesheet" href="css/formulare.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1 · Titel -->
+      <section class="slide-title">
+        <h1>Formulare</h1>
+        <p class="meta">Modell, Regeln, Fehlermeldungen und der Weg vom Tastendruck bis zur Anzeige</p>
+        <p class="meta">LF10 · FIAE · Beispiel: Serie hinzufügen</p>
+      </section>
+
+      <!-- 2 · Teil 1 · Vorhersage -->
+      <section class="slide-predict">
+        <h2>Teil 1: Du tippst „Dune“</h2>
+        <p class="prediction-prompt">Wann steht „Dune“ im Modell? <span class="wahl">A nach jedem Zeichen</span> <span class="wahl">B beim Verlassen des Feldes</span> <span class="wahl">C beim Absenden</span></p>
+        <div class="p2" id="p2">
+          <div class="p2-form wb-form">
+            <div class="wb-fieldrow">
+              <label for="p2-title">Titel</label>
+              <input id="p2-title" type="text" autocomplete="off" placeholder="Hier den Titel der Serie eingeben" disabled />
+            </div>
+            <button type="button" class="wb-submit" disabled>Anlegen</button>
+          </div>
+          <div class="p2-pfeil" data-k="verbindung"><span>⇄</span><code>showForm.title</code></div>
+          <div class="p2-modell wb-node" data-k="model">
+            <b>model()</b>
+            <div class="p2-wert">{ title: <span data-out="title">''</span> }</div>
+            <div class="p2-verlauf" data-out="verlauf"></div>
+          </div>
+<pre class="code-plain p2-html"><span class="datei-label">show-form.html</span>
+&lt;form [formRoot]="showForm"&gt;
+  &lt;label for="show-title"&gt;Titel&lt;/label&gt;
+<span data-k="c-input">  &lt;input id="show-title"
+         [formField]="showForm.title" /&gt;</span>
+  &lt;button type="submit"&gt;Anlegen&lt;/button&gt;
+&lt;/form&gt;</pre>
+          <div></div>
+<pre class="code-plain p2-ts"><span class="datei-label">show-form.ts</span>
+<span data-k="c-model">private readonly model =
+  signal({ title: '' });</span>
+
+protected readonly showForm =
+  form(this.model);</pre>
+          <div class="p2-hinweis sim-note" aria-live="polite">Erst vermuten: A, B oder C?</div>
+        </div>
+        <div class="fragment p2-frei"></div>
+        <div class="reveal-content fragment p2-loesung">
+          <p><strong>A: nach jedem Zeichen.</strong> Das Modell ist immer aktuell, niemand muss etwas „übernehmen“.</p>
+        </div>
+      </section>
+
+      <!-- 3 · Wer ist wer? -->
+      <section class="slide-notional-machine">
+        <h2>Wer ist wer?</h2>
+        <div class="w3">
+          <div class="w3-kopf w3-c1 fragment" data-fragment-index="0"><span>Zeigt an</span><code>&lt;input&gt;</code></div>
+          <div class="w3-kopf w3-c3 fragment" data-fragment-index="2"><span>Weiß etwas darüber</span><code class="lit">showForm = form(this.model)</code></div>
+          <div class="w3-kopf w3-c5"><span>Hat die Daten</span><code>model = signal({ title: '' })</code></div>
+
+          <div class="w3-c1 w3-linie w3-input fragment" data-fragment-index="0">Dune</div>
+          <div class="w3-c2 w3-linie w3-pfeil fragment" data-fragment-index="2"><span>⟷</span>formField</div>
+          <div class="w3-c3 w3-frage fragment current-visible" data-fragment-index="1">
+            <p>Hat der Nutzer schon getippt?<br />Ist der Titel erlaubt?<br />Wo steht das?</p>
+            <p><strong>Im Modell ist dafür kein Platz.</strong></p>
+          </div>
+          <div class="w3-c3 w3-form fragment" data-fragment-index="2">
+            <div class="w3-name">showForm.title</div>
+            <div class="w3-zeile w3-wert"><span>value()</span><span>'Dune'</span></div>
+            <div class="w3-zeile w3-dirty"><span>dirty()</span><span>true</span></div>
+            <div class="w3-zeile"><span>touched()</span><span>false</span></div>
+            <div class="w3-zeile"><span>errors()</span><span>[ ]</span></div>
+          </div>
+          <div class="w3-c4 w3-linie w3-pfeil fragment" data-fragment-index="2"><span>⟷</span>liest, schreibt</div>
+          <div class="w3-c5 w3-linie w3-daten">{ title: 'Dune' }</div>
+
+          <div class="w3-karte w3-k1 fragment" data-fragment-index="3">
+            <div class="w3-titel">Ohne <code>()</code>: den ganzen Kasten weitergeben</div>
+            <div class="w3-code">&lt;input [formField]="<b>showForm.title</b>" /&gt;</div>
+            <div>Das <code>input</code> wird an den orangen Kasten angeschlossen.</div>
+          </div>
+          <div class="w3-karte w3-k2 fragment" data-fragment-index="4">
+            <div class="w3-titel">Mit <code>()</code>: in den Kasten hineinschauen</div>
+            <div class="w3-code">showForm.title<b>()</b>.dirty()   →  true</div>
+            <div><code>()</code> öffnet den Kasten, <code>dirty()</code> liest eine Zeile.</div>
+          </div>
+        </div>
+        <div class="callout w3-satz fragment" data-fragment-index="4"><strong>Das Modell ist, was da steht. Das Formular ist, was man darüber weiß.</strong> Eine Kopie der Daten hat es nicht.</div>
+      </section>
+
+      <!-- 4 · Das HTML Zeile für Zeile -->
+      <section class="slide-trace">
+        <h2>Das HTML, Zeile für Zeile</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain klein"><span class="highlight-step" data-step-index="1">&lt;form [formRoot]="showForm"&gt;</span>
+  <span class="highlight-step" data-step-index="2">&lt;label for="show-title"&gt;Titel&lt;/label&gt;</span>
+  <span class="highlight-step" data-step-index="3">&lt;input id="show-title"
+    [formField]="showForm.title" /&gt;</span>
+  <span class="highlight-step" data-step-index="4">&lt;button type="submit"&gt;Anlegen&lt;/button&gt;</span>
+&lt;/form&gt;</pre>
+            <div class="preview">
+              <div class="highlight-step" data-step-index="1">
+                <div class="highlight-step" data-step-index="2"><label>Titel</label></div>
+                <div class="highlight-step" data-step-index="3"><input type="text" placeholder="Hier den Titel der Serie eingeben" aria-label="Titel (Vorschau)" tabindex="-1" /></div>
+                <div class="highlight-step" data-step-index="4"><span class="fake-button">Anlegen</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Formular</span> <code>formRoot</code> verbindet das ganze Formular mit <code>showForm</code>.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Beschriftung</span> <code>for</code> und <code>id</code> gehören zusammen: Ein Klick auf „Titel“ setzt den Cursor ins Feld.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">Feld</span> <code>formField</code> verbindet genau dieses <code>input</code> mit <code>showForm.title</code>.</li>
+              <li class="fragment highlight-step" data-step-index="4"><span class="subgoal-label">Absenden</span> Der Button löst <code>submit</code> aus. Was dann geschieht, zeigt Teil 3.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · Zwei Richtungen -->
+      <section class="slide-probe">
+        <h2>Werkbank 1: Zwei Richtungen</h2>
+        <div class="wb sim" id="wb2">
+<pre class="code-plain wb-code"><span data-k="c-model">private readonly model =
+  signal({ title: '' });</span>
+
+<span data-k="c-form">protected readonly showForm =
+  form(this.model);</span>
+
+<span data-k="h-input-title">&lt;input
+  [formField]="showForm.title" /&gt;</span>
+
+<span data-k="c-set">this.model.set({ title: 'Dune' });</span>
+<span data-k="c-reset">this.showForm().reset({ title: '' });</span></pre>
+          <div class="wb-mid"></div>
+          <div class="wb-form"></div>
+        </div>
+      </section>
+
+      <!-- 6 · ConcepTest 1 -->
+      <section class="slide-conceptest" id="ctWhere">
+        <h2>ConcepTest</h2>
+        <p class="frage">Jemand tippt „Dune“ ins Feld, den Button hat niemand angeklickt. Wo steht „Dune“?</p>
+        <div class="options">
+          <div class="option misconception" data-letter="A" data-misconception="M1">A) nur im <code>input</code>, das Modell bekommt es erst beim Absenden</div>
+          <div class="option correct" data-letter="B">B) in <code>model().title</code>. Das <code>input</code> zeigt es, <code>showForm.title().value()</code> liest es</div>
+          <div class="option misconception" data-letter="C" data-misconception="M2">C) in <code>model()</code> und in einer eigenen Kopie in <code>showForm</code>, die man abgleichen muss</div>
+          <div class="option misconception" data-letter="D" data-misconception="M6">D) in einer <code>Show</code>, die Angular beim Tippen anlegt</div>
+        </div>
+        <span class="fragment" data-toggle-target="#ctWhere" data-toggle-class="aufgeloest"></span>
+      </section>
+
+      <!-- 7 · Teil 2 · Vorhersage: leeres Pflichtfeld -->
+      <section class="slide-predict">
+        <h2>Teil 2: Das Feld ist leer</h2>
+        <p class="prediction-prompt">Die Seite ist gerade geladen. Ist der Button gesperrt? Steht schon eine Meldung da?</p>
+        <div class="p2 p8 zu" id="p8">
+          <div class="p2-form wb-form">
+            <div class="wb-fieldrow">
+              <label for="p8-title">Titel</label>
+              <input id="p8-title" type="text" autocomplete="off" disabled />
+              <div class="wb-errors" data-k="tmpl"></div>
+            </div>
+            <button type="button" class="wb-submit" data-k="button" disabled>Anlegen ?</button>
+          </div>
+          <div class="p2-pfeil" data-k="verbindung"><span>⇄</span><code>formField</code></div>
+          <div class="w3-form">
+            <div class="w3-name">showForm.title</div>
+            <div class="w3-zeile" data-k="value"><span>value()</span><span data-out="value">''</span></div>
+            <div class="w3-zeile" data-k="dirty"><span>dirty()</span><span data-out="dirty">false</span></div>
+            <div class="w3-zeile" data-k="touched"><span>touched()</span><span data-out="touched">false</span></div>
+            <div class="w3-zeile" data-k="errors"><span>errors()</span><span data-out="errors">?</span></div>
+          </div>
+<pre class="code-plain p2-html"><span class="datei-label">show-form.html</span>
+<span data-k="h-input">&lt;input [formField]="showForm.title" /&gt;</span>
+<span data-k="h-if">@if (showForm.title().touched()
+    || showForm.title().dirty()) {</span>
+<span data-k="h-for">  @for (error of showForm.title().errors();
+        track error.kind) {
+    &lt;div&gt;{{ error.message }}&lt;/div&gt;
+  }</span>
+}
+<span data-k="h-button">&lt;button [disabled]="showForm().invalid()"&gt;</span></pre>
+          <div></div>
+<pre class="code-plain p2-ts"><span class="datei-label">show-form.ts</span>
+<span data-k="c-model">private readonly model =
+  signal({ title: '' });</span>
+
+protected readonly showForm =
+  form(this.model, (path) => {
+<span data-k="c-rule">    required(path.title, {
+      message: 'Der Titel darf nicht leer sein.',
+    });</span>
+  });</pre>
+          <div class="p2-hinweis sim-note" aria-live="polite">Erst vermuten.</div>
+        </div>
+        <div class="fragment p2-frei"></div>
+      </section>
+
+      <!-- 8 · path als Baum -->
+      <section class="slide-notional-machine">
+        <h2>Drei Bäume, eine Gliederung</h2>
+<pre class="code-plain klein">model = signal({ title: 'Dune', year: 1900, genre: 'drama' })</pre>
+        <div class="baum3">
+          <div class="baum b-werte fragment" data-fragment-index="0">
+            <div class="b-kopf"><code>model()</code><span>die Werte</span></div>
+            <div class="z">●</div>
+            <div class="z">├─ title <span class="v">'Dune'</span></div>
+            <div class="z z-year">├─ year <span class="v">1900</span></div>
+            <div class="z">└─ genre <span class="v">'drama'</span></div>
+          </div>
+          <div class="baum b-path fragment" data-fragment-index="1">
+            <div class="b-kopf"><code>path</code><span>die Stellen für Regeln</span></div>
+            <div class="z">●</div>
+            <div class="z">├─ title <span class="regel fragment" data-fragment-index="2">← required</span></div>
+            <div class="z z-year">├─ year <span class="regel fragment" data-fragment-index="2">← min 1950</span></div>
+            <div class="z">└─ genre</div>
+          </div>
+          <div class="baum b-form fragment" data-fragment-index="3">
+            <div class="b-kopf"><code>showForm</code><span>der Zustand</span></div>
+            <div class="z">●</div>
+            <div class="z">├─ title <span class="v">errors [ ]</span></div>
+            <div class="z z-year">├─ year <span class="v">errors [ min ]</span></div>
+            <div class="z">└─ genre <span class="v">errors [ ]</span></div>
+          </div>
+        </div>
+        <div class="callout b-satz fragment" data-fragment-index="3">
+          Dieselbe Stelle, drei Fragen: <code>model().year</code>: Was steht da? <code>path.year</code>: Welche Regel gilt dort? <code>showForm.year()</code>: Wie geht es dem Feld?
+        </div>
+      </section>
+
+      <!-- 9 · path: aufbauen und prüfen -->
+      <section class="slide-contrast">
+        <h2><code>path</code>: einmal aufbauen, immer wieder prüfen</h2>
+        <div class="zeit">
+<pre class="code-plain klein zeit-code"><span class="einmal">form(this.model, (path) =&gt; {
+  required(path.title, { message: '…' });
+  validate(path.title,</span><span class="immer">    ({ value }) =&gt;
+      this.shows().some((show) =&gt; show.sameTitleAs(value()))
+        ? { kind: 'taken', message: '…' }
+        : undefined</span><span class="einmal">  );
+});</span></pre>
+          <div class="zeit-karten">
+            <div class="zeit-karte k-einmal fragment" data-fragment-index="0"><strong>Läuft einmal</strong> Beim Aufruf von <code>form(…)</code>: Welche Regel gehört an welchen Ast?</div>
+            <div class="zeit-karte k-immer fragment" data-fragment-index="1"><strong>Läuft bei jeder Änderung</strong> Was steht gerade da, und ist es erlaubt?</div>
+          </div>
+        </div>
+        <div class="callout fragment" data-fragment-index="2"><code>path.title</code> ist das <strong>Schild an der Schublade</strong>. <code>value()</code> ist, <strong>was gerade darin liegt</strong>.</div>
+        <div class="zeit-falsch fragment" data-fragment-index="3">
+<pre class="code-plain klein">required(<span class="hl-fehler">this.model().title</span>, …);</pre>
+          <p>Übergibt den <strong>Inhalt</strong> statt des Schilds: <code>required</code> weiß nicht, wo es aufpassen soll. <span class="fehlertext">TS2345: 'string' is not assignable to 'SchemaPath'</span></p>
+        </div>
+      </section>
+
+      <!-- 10 · Fehlerobjekt -->
+      <section class="slide-notional-machine">
+        <h2>Ein Fehler ist ein kleiner Zettel</h2>
+        <div class="zettel-paar">
+          <div>
+            <h3>Von dir geschrieben</h3>
+<pre class="code-plain klein">validate(path.title, ({ value }) =&gt; …
+  ? { kind: 'taken',
+      message: 'Diesen Titel gibt es schon.' }
+  : undefined);</pre>
+            <div class="zettel fragment" data-fragment-index="0"><b>kind</b><span>'taken'</span><b>message</b><span>'Diesen Titel gibt es schon.'</span></div>
+          </div>
+          <div>
+            <h3>Von Angular geschrieben</h3>
+<pre class="code-plain klein">required(path.title, {
+  message: 'Der Titel darf nicht leer sein.',
+});
+
+</pre>
+            <div class="zettel fragment" data-fragment-index="0"><b>kind</b><span>'required'</span><b>message</b><span>'Der Titel darf nicht leer sein.'</span></div>
+          </div>
+        </div>
+        <div class="callout zettel-legende fragment" data-fragment-index="1">
+          <code>kind</code>: <strong>welche Regel</strong> verletzt ist (liest der Code)<br><code>message</code>: was der <strong>Nutzer</strong> lesen soll<br>Kein Zettel (<code>undefined</code>): alles in Ordnung. Im Template heißt ein Zettel <code>error</code>.
+        </div>
+        <div class="zettel-zusatz fragment" data-fragment-index="2">
+          <p><strong>Wozu <code>kind</code>?</strong> Das Programm kann darauf reagieren, auch wenn du den Text änderst:</p>
+<pre class="code-plain klein">@if (error.kind === 'taken') { Schau in deine Liste. }</pre>
+        </div>
+        <div class="callout callout-warning zettel-leer fragment" data-fragment-index="3">
+          <code>required(path.title)</code> ohne <code>message</code>: Der Zettel enthält nur <code>kind: 'required'</code>. Auf der Seite erscheint eine <strong>leere Zeile</strong>.
+        </div>
+      </section>
+
+      <!-- 11 · Mehrere Fehler: die Schleife -->
+      <section class="slide-predict">
+        <h2>Ein Feld, mehrere Zettel</h2>
+        <p class="prediction-prompt">Du tippst ein kleines <code>x</code>. Wie viele Meldungen erscheinen? <span class="wahl">A eine</span> <span class="wahl">B zwei</span> <span class="wahl">C drei</span></p>
+        <div class="p11" id="p11">
+<pre class="code-plain p11-regeln"><span data-k="r-required">required(path.title, { message: 'Der Titel darf nicht leer sein.' });</span>
+<span data-k="r-min">minLength(path.title, 2, { message: 'Mindestens 2 Zeichen.' });</span>
+<span data-k="r-pattern">pattern(path.title, /^[A-ZÄÖÜ0-9]/, { message: 'Beginnt groß oder mit Ziffer.' });</span></pre>
+          <div class="p11-spalte wb-form">
+            <div class="wb-fieldrow">
+              <label for="p11-title">Titel</label>
+              <input id="p11-title" type="text" autocomplete="off" disabled />
+            </div>
+            <button type="button" class="wb-submit" disabled>Anlegen</button>
+          </div>
+          <div class="p11-spalte p11-liste">
+            <div class="p11-kopf">showForm.title().errors()</div>
+            <div data-out="liste">?</div>
+          </div>
+          <div class="p11-spalte p11-seite">
+            <div class="p11-kopf">Auf der Seite</div>
+            <div data-out="seite">?</div>
+          </div>
+<pre class="code-plain p11-schleife"><span data-k="for">@for (error of showForm.title().errors(); track error.kind) {
+  &lt;div&gt;{{ error.message }}&lt;/div&gt;
+}</span></pre>
+          <div class="p2-hinweis sim-note" aria-live="polite">Erst vermuten.</div>
+        </div>
+        <div class="fragment p11-schritt"></div>
+        <div class="fragment p11-schritt"></div>
+        <div class="fragment p11-schritt"></div>
+        <div class="fragment p11-schritt"></div>
+      </section>
+
+      <!-- 12 · Werkbank 2: validate -->
+      <section class="slide-probe">
+        <h2>Werkbank 2: Eine eigene Regel</h2>
+        <div class="wb sim" id="wb4">
+<pre class="code-plain wb-code"><span data-k="c-shows">shows = input.required&lt;readonly Show[]&gt;();</span>
+
+<span data-k="c-rule-required">required(path.title, { message: '…' });</span>
+
+<span data-k="c-rule-taken">validate(path.title, ({ value }) =&gt;
+  this.shows().some((show) =&gt;
+    show.sameTitleAs(value()))
+    ? { kind: 'taken',
+        message: 'Diesen Titel gibt es schon.' }
+    : undefined);</span></pre>
+          <div class="wb-mid"></div>
+          <div class="wb-form"></div>
+        </div>
+      </section>
+
+      <!-- 13 · touched und dirty -->
+      <section class="slide-trace">
+        <h2>Wann erscheint die Meldung?</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain klein"><span class="highlight-step" data-step-index="1">@if (showForm.title().touched()</span>
+<span class="highlight-step" data-step-index="1">    || showForm.title().dirty()) {</span>
+  @for (error of showForm.title().errors(); …) {
+    &lt;div&gt;{{ error.message }}&lt;/div&gt;
+  }
+}</pre>
+            <table class="state-table">
+              <thead><tr><th></th><th><code>touched()</code></th><th><code>dirty()</code></th><th>Meldung</th></tr></thead>
+              <tbody>
+                <tr class="highlight-step" data-step-index="1"><td>Seite geladen</td><td class="nein">false</td><td class="nein">false</td><td class="nein">versteckt</td></tr>
+                <tr class="highlight-step" data-step-index="2"><td>getippt</td><td class="nein">false</td><td class="ja">true</td><td class="ja">sichtbar</td></tr>
+                <tr class="highlight-step" data-step-index="3"><td>Feld verlassen</td><td class="ja">true</td><td class="ja">true</td><td class="ja">sichtbar</td></tr>
+                <tr class="highlight-step" data-step-index="4"><td><code>reset()</code></td><td class="nein">false</td><td class="nein">false</td><td class="nein">versteckt</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Bedingung</span> Die Meldung erscheint, wenn das Feld <strong>angefasst</strong> wurde.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Getippt</span> <code>dirty()</code> wird beim ersten Zeichen <code>true</code>.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">Verlassen</span> <code>touched()</code> wird <code>true</code>, wenn der Cursor das Feld verlässt. Auch ein Klick auf „Anlegen“ setzt alle Felder auf <code>touched</code>.</li>
+              <li class="fragment highlight-step" data-step-index="4"><span class="subgoal-label">Zurücksetzen</span> <code>reset()</code> setzt beides zurück. Ein <code>model.set(…)</code> ändert beides nicht.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · ConcepTest 2 -->
+      <section class="slide-conceptest" id="ctWhen">
+        <h2>ConcepTest</h2>
+        <p class="frage">Eine Regel liest <code>value()</code> und <code>this.shows()</code>. Wann wird sie neu ausgerechnet?</p>
+        <div class="options">
+          <div class="option misconception" data-letter="A" data-misconception="M4">A) erst beim Klick auf „Anlegen“</div>
+          <div class="option misconception" data-letter="B" data-misconception="M4">B) nur, wenn jemand im Feld tippt</div>
+          <div class="option correct" data-letter="C">C) wenn sich <code>value()</code> oder <code>shows()</code> ändert, egal wodurch</div>
+          <div class="option misconception" data-letter="D" data-misconception="M4">D) wenn der Code <code>showForm.validate()</code> aufruft</div>
+        </div>
+        <span class="fragment" data-toggle-target="#ctWhen" data-toggle-class="aufgeloest"></span>
+      </section>
+
+      <!-- 15 · Absenden -->
+      <section class="slide-trace">
+        <h2>Teil 3: Vom Klick zum leeren Formular</h2>
+        <div class="chain">
+          <div class="chain-node highlight-step" data-step-index="1"><span class="nr">1</span><b>Klick</b>Anlegen</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-node highlight-step" data-step-index="2"><span class="nr">2</span><b>submit()</b>prüft</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-node highlight-step" data-step-index="3"><span class="nr">3</span><b>create</b>meldet</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-node highlight-step" data-step-index="4"><span class="nr">4</span><b>service.add()</b>speichert</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-node highlight-step" data-step-index="5"><span class="nr">5</span><b>created</b>kommt zurück</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-node highlight-step" data-step-index="6"><span class="nr">6</span><b>effect</b>setzt zurück</div>
+        </div>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain sehr-klein"><span class="datei-label">show-form.html</span>
+<span class="highlight-step" data-step-index="1">&lt;form [formRoot]="showForm" (submit)="submit()"&gt;</span>
+<span class="datei-label">show-form.ts</span>
+<span class="highlight-step" data-step-index="2">submit() {
+  if (this.showForm().invalid()) { return; }</span>
+  <span class="highlight-step" data-step-index="3">this.create.emit(this.model().title);</span>
+}
+<span class="highlight-step" data-step-index="6">effect(() =&gt; {
+  if (this.created()) {
+    this.showForm().reset({ title: '' });
+  }
+});</span>
+<span class="datei-label">main-view.html</span>
+&lt;app-show-form
+  <span class="highlight-step" data-step-index="4">(create)="service.add($event)"</span>
+  <span class="highlight-step" data-step-index="5">[created]="service.lastCreated()"</span> /&gt;</pre>
+            <div class="callout t16-show fragment" data-fragment-index="4" data-step-index="5">Zurück kommt eine <code>Show</code> mit <code>id</code> und <code>title</code>. <code>show.title</code> und <code>model().title</code>: gleicher Name, andere Dinge.</div>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-fragment-index="0" data-step-index="1"><span class="subgoal-label">Klick</span> Der Button löst <code>submit</code> aus.</li>
+              <li class="fragment highlight-step" data-fragment-index="1" data-step-index="2"><span class="subgoal-label">Prüfen</span> <code>submit()</code> bricht ab, wenn <code>invalid()</code> wahr ist.</li>
+              <li class="fragment highlight-step" data-fragment-index="2" data-step-index="3"><span class="subgoal-label">Melden</span> <code>create.emit</code> gibt den Titel nach oben. Das Formular kennt keinen Server.</li>
+              <li class="fragment highlight-step" data-fragment-index="3" data-step-index="4"><span class="subgoal-label">Speichern</span> <code>MainView</code> ruft <code>service.add</code> auf.</li>
+              <li class="fragment highlight-step" data-fragment-index="4" data-step-index="5"><span class="subgoal-label">Zurückkommen</span> Die neue Serie kommt als <code>created</code> zurück.</li>
+              <li class="fragment highlight-step" data-fragment-index="5" data-step-index="6"><span class="subgoal-label">Zurücksetzen</span> Der <code>effect</code> liest <code>created()</code> und ruft <code>reset</code> auf.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · Feld oder Server -->
+      <section class="slide-contrast">
+        <h2>Fehler im Feld oder Fehler vom Server?</h2>
+        <p class="leitfrage">Wer prüft, wann, und wo steht die Meldung?</p>
+        <div class="grid-2">
+          <div class="case-a">
+            <h3>Die Anwendung (schnell)</h3>
+<pre class="code-plain klein">required(path.title, …);
+validate(path.title, …);
+
+<span class="com">// Anzeige unter dem Feld</span>
+showForm.title().errors()</pre>
+            <p class="kleiner">Prüft bei jedem Zeichen. Der Button wird gesperrt.</p>
+          </div>
+          <div class="case-b">
+            <h3>Der Server (streng)</h3>
+<pre class="code-plain klein">error = input&lt;ApiError | null&gt;(null);
+
+<span class="com">// Anzeige über dem Button</span>
+&lt;div class="alert alert-danger"&gt;
+  {{ error.message }}
+&lt;/div&gt;</pre>
+            <p class="kleiner">Prüft nach dem Absenden. Fängt auch, was die Anwendung nicht merkt.</p>
+          </div>
+        </div>
+        <div class="fragment callout">
+          Ein Titel aus <strong>lauter Leerzeichen</strong> besteht die Regeln im Feld. Der Server lehnt ihn ab (400). Die Anwendung kann den Server <strong>nicht ersetzen</strong>.
+        </div>
+      </section>
+
+      <!-- 17 · Teil 4 · weitere Felder -->
+      <section class="slide-trace">
+        <h2>Teil 4: Weitere Felder</h2>
+        <div class="grid-2">
+          <div class="trace-code">
+<pre class="code-plain sehr-klein"><span class="highlight-step" data-step-index="1">private readonly model = signal({
+  title: '',
+  year: null as number | null,
+  genre: 'drama',
+});</span>
+
+<span class="highlight-step" data-step-index="2">showForm = form(this.model, (path) =&gt; {
+  …
+});</span>
+
+<span class="highlight-step" data-step-index="3">&lt;input type="number"
+  [formField]="showForm.year" /&gt;
+&lt;select [formField]="showForm.genre"&gt;
+  &lt;option value="drama"&gt;Drama&lt;/option&gt; …
+&lt;/select&gt;</span>
+
+<span class="highlight-step" data-step-index="4">min(path.year, 1950,
+  { message: 'Nur Serien ab 1950.' });</span></pre>
+          </div>
+          <div>
+            <ol class="trace-steps">
+              <li class="fragment highlight-step" data-step-index="1"><span class="subgoal-label">Modell</span> Zwei Eigenschaften kommen dazu. Ein leeres Zahlenfeld ist <code>null</code>, deshalb <code>number | null</code>.</li>
+              <li class="fragment highlight-step" data-step-index="2"><span class="subgoal-label">Formular</span> <code>form(this.model, …)</code> bleibt, wie es ist. Es kennt <code>showForm.year</code> und <code>showForm.genre</code> von selbst.</li>
+              <li class="fragment highlight-step" data-step-index="3"><span class="subgoal-label">HTML</span> Jedes Feld bekommt sein <code>formField</code>: Zahl, Auswahl oder Text.</li>
+              <li class="fragment highlight-step" data-step-index="4"><span class="subgoal-label">Regel</span> Neue Regeln hängen an <code>path.year</code> oder <code>path.genre</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18 · Eingebaute Regeln -->
+      <section class="slide-content">
+        <h2>Die eingebauten Regeln</h2>
+        <table class="regeln">
+          <thead><tr><th>Regel</th><th>Beispiel</th><th><code>kind</code></th></tr></thead>
+          <tbody>
+            <tr class="fragment"><td><code>required</code></td><td><code>required(path.title, { message })</code></td><td><code>'required'</code></td></tr>
+            <tr class="fragment"><td><code>minLength</code>, <code>maxLength</code></td><td><code>minLength(path.title, 2, { message })</code></td><td><code>'minLength'</code>, <code>'maxLength'</code></td></tr>
+            <tr class="fragment"><td><code>min</code>, <code>max</code></td><td><code>min(path.year, 1950, { message })</code></td><td><code>'min'</code>, <code>'max'</code></td></tr>
+            <tr class="fragment"><td><code>pattern</code></td><td><code>pattern(path.channel, /^[A-Z]{2,5}$/, { message })</code></td><td><code>'pattern'</code></td></tr>
+            <tr class="fragment"><td><code>email</code></td><td><code>email(path.contact, { message })</code></td><td><code>'email'</code></td></tr>
+            <tr class="fragment"><td><code>validate</code></td><td>eigene Regel, wie <code>taken</code> in Werkbank 2</td><td>frei wählbar</td></tr>
+          </tbody>
+        </table>
+        <div class="callout fragment"><strong>Immer <code>{ message }</code> mitgeben.</strong> Ohne eigene Meldung hat der Fehler nur <code>kind</code>. Leere Felder prüft nur <code>required</code>, die anderen Regeln lassen sie durch.</div>
+      </section>
+
+      <!-- 19 · Werkbank 3 -->
+      <section class="slide-probe">
+        <h2>Werkbank 3: Mehrere Felder</h2>
+        <div class="wb sim" id="wb5">
+<pre class="code-plain wb-code"><span data-k="c-model">private readonly model = signal({
+  title: '',
+  year: null as number | null,
+  genre: 'drama',
+});</span>
+
+<span data-k="c-rule-required">required(path.title, { message: '…' });</span>
+<span data-k="c-rule-taken">validate(path.title, … 'taken' …);</span>
+<span data-k="c-rule-min">min(path.year, 1950,
+  { message: 'Nur Serien ab 1950.' });</span>
+<span data-k="c-rule-max">max(path.year, 2030,
+  { message: 'Höchstens 2030.' });</span></pre>
+          <div class="wb-mid"></div>
+          <div class="wb-form"></div>
+        </div>
+      </section>
+
+      <!-- 20 · mehrere Felder und Bedingungen -->
+      <section class="slide-content">
+        <h2>Regeln, die mehr wissen</h2>
+        <div class="grid-2">
+          <div>
+            <p class="datei-label">Eine Regel liest ein anderes Feld</p>
+<pre class="code-plain sehr-klein">validate(path.endYear,
+  ({ value, valueOf }) =&gt; {
+    const start = valueOf(path.year);
+    const end = value();
+    return start !== null &amp;&amp; end !== null
+        &amp;&amp; end &lt; start
+      ? { kind: 'endBeforeStart',
+          message: 'Das Ende liegt vor dem Anfang.' }
+      : undefined;
+  });</pre>
+          </div>
+          <div>
+            <p class="datei-label">Ein Feld nur manchmal bedienbar</p>
+<pre class="code-plain sehr-klein">disabled(path.endYear, ({ valueOf }) =&gt;
+  !valueOf(path.finished));</pre>
+            <p class="datei-label">Eine Regel nur manchmal</p>
+<pre class="code-plain sehr-klein">applyWhen(path,
+  ({ valueOf }) =&gt; valueOf(path.genre) === 'doku',
+  (doku) =&gt; {
+    minLength(doku.title, 5,
+      { message: 'Doku-Titel: mindestens 5 Zeichen.' });
+  });</pre>
+          </div>
+        </div>
+        <div class="callout"><code>valueOf(path.…)</code> liest den Wert eines <strong>anderen</strong> Feldes. Wie <code>value()</code> ist es ein Signal-Lesen: Ändert es sich, rechnet die Regel neu.</div>
+      </section>
+
+      <!-- 21 · ConcepTest 3 -->
+      <section class="slide-conceptest" id="ctRule">
+        <h2>ConcepTest</h2>
+        <p class="frage">Ein Serienende (<code>endYear</code>) darf nicht vor dem Start (<code>year</code>) liegen. Welche Regel brauchst du?</p>
+        <div class="options">
+          <div class="option misconception" data-letter="A" data-misconception="M7">A) <code>min(path.endYear, 1950)</code></div>
+          <div class="option correct" data-letter="B">B) <code>validate(path.endYear, …)</code>, die mit <code>valueOf(path.year)</code> vergleicht</div>
+          <div class="option misconception" data-letter="C" data-misconception="M8">C) <code>required(path.endYear)</code></div>
+          <div class="option misconception" data-letter="D" data-misconception="M9">D) <code>pattern(path.endYear, /^\d{4}$/)</code></div>
+        </div>
+        <span class="fragment" data-toggle-target="#ctRule" data-toggle-class="aufgeloest"></span>
+      </section>
+
+      <!-- 22 · Die fünf Sätze -->
+      <section class="slide-merksatz">
+        <h2>Das nimmst du mit</h2>
+        <ol>
+          <li>Das <strong>Modell</strong> ist die Quelle. <code>form(model)</code> verbindet es mit Regeln und Zustand, das <code>input</code> zeigt es an.</li>
+          <li><code>path.title</code> zeigt <strong>auf das Feld</strong>, <code>value()</code> liefert, was gerade drinsteht.</li>
+          <li>Eine Regel gibt einen <strong>Fehler</strong> <code>{ kind, message }</code> oder <code>undefined</code> zurück. Immer eine eigene <code>message</code> mitgeben.</li>
+          <li>Regeln <strong>rechnen sich selbst neu</strong>, wenn sich gelesene Signals ändern. Gezeigt wird die Meldung erst, wenn das Feld <code>dirty</code> oder <code>touched</code> ist.</li>
+          <li>Der Button schaut auf <code>invalid()</code>. Die Anwendung prüft <strong>schnell</strong>, der Server <strong>streng</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- 23 · Transfer -->
+      <section class="slide-arbeitsauftrag">
+        <h2>Ein neues Formular: Kommentar zu einer Serie</h2>
+        <ol class="aufgabe">
+          <li>Schreibe das Modell: <code>author</code> (Text), <code>text</code> (Text), <code>rating</code> (Zahl 1 bis 5).</li>
+          <li>Schreibe drei Regeln mit Meldung: Autor Pflicht, Text höchstens 200 Zeichen, Bewertung zwischen 1 und 5.</li>
+          <li>Schreibe das <code>input</code> für <code>rating</code>.</li>
+        </ol>
+        <div class="timer" data-duration="240">4:00</div>
+        <div class="fragment">
+<pre class="code-plain sehr-klein">private readonly model = signal({ author: '', text: '', rating: null as number | null });
+
+form(this.model, (path) =&gt; {
+  required(path.author, { message: 'Bitte einen Namen angeben.' });
+  maxLength(path.text, 200, { message: 'Höchstens 200 Zeichen.' });
+  min(path.rating, 1, { message: 'Mindestens 1.' });
+  max(path.rating, 5, { message: 'Höchstens 5.' });
+});
+
+&lt;input type="number" [formField]="commentForm.rating" /&gt;</pre>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <script src="vendor/reveal.js/dist/reveal.js"></script>
+  <script src="vendor/mermaid/mermaid.min.js"></script>
+  <script src="vendor/codemirror/codemirror.js"></script>
+  <script src="vendor/codemirror/mode/javascript.js"></script>
+  <script src="vendor/codemirror/mode/xml.js"></script>
+  <script src="vendor/codemirror/mode/htmlmixed.js"></script>
+  <script src="vendor/codemirror/mode/css.js"></script>
+  <script src="js/primitives.js"></script>
+  <script src="js/simulationen.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'fade',
+      controls: true,
+      progress: true,
+      width: 1280,
+      height: 720,
+      margin: 0.06,
+    });
+    if (window.mermaid) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'neutral',
+        securityLevel: 'strict',
+        flowchart: { htmlLabels: true, padding: 14 },
+        themeVariables: { fontFamily: '"Source Sans Pro", Helvetica, sans-serif', fontSize: '18px' },
+      });
+    }
+    Presentation.init();
+    Simulationen.init();
+  </script>
+</body>
+</html>

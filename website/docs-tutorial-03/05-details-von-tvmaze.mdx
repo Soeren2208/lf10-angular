@@ -5,6 +5,8 @@ slug: 05-details-von-tvmaze
 sidebar_position: 5
 ---
 
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
 # AB 05 – Details von TVmaze
 
 Zu jeder Serie in der Liste soll Lena Bild und Beschreibung sehen, um zu prüfen, ob ihr Titel die richtige Serie meint. Beides liegt nicht auf dem Server der Redaktion, sondern bei **TVmaze**, einer öffentlichen Datenbank. Dabei lernst du, wie die Anwendung eine **fremde Schnittstelle** benutzt, wie eine **Ressource** (`rxResource`) das Laden **automatisch** an ein Signal bindet, warum „nicht gefunden“ **kein Fehler** ist und wie du **fremden HTML-Text** sicher anzeigst.
@@ -804,3 +806,11 @@ Bevor du abgibst, geh die **Definition of Done** von der Übersichtsseite durch.
 :::tip Schon fertig? Dann bau selbst etwas
 In der [freien Übung „Fachbuchregal“](/tutorial-04/) setzt du das Gelernte ohne Schritt-für-Schritt-Anleitung um: mit Personas, Wireframe, User Stories und Testfällen, einem eigenen Server und der öffentlichen Buchdatenbank Open Library.
 :::
+
+## Zum Wiederholen: drei Präsentationen
+
+Die Grundlagen hinter deiner Anwendung kannst du dir noch einmal ansehen und an vielen Stellen selbst ausprobieren. Jede Präsentation öffnet sich in einem neuen Tab, weiter geht es mit den Pfeiltasten.
+
+- <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/')} target="_blank" rel="noopener">Angular auf einen Blick</a>: Komponenten, Eltern und Kind, Service und die einzige Quelle der Daten
+- <a href={useBaseUrl('/praesentationen/signals-das-wichtigste/')} target="_blank" rel="noopener">Signals: das Wichtigste</a>: `signal`, `computed` und `effect`
+- <a href={useBaseUrl('/praesentationen/formulare-mit-signal-forms/')} target="_blank" rel="noopener">Formulare mit Signal Forms</a>: Modell und Formular, Regeln, Fehlermeldungen und das Absenden, am Beispiel der Serien
