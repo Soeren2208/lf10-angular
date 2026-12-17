@@ -24,6 +24,7 @@ const praesentationen = [
   { quelle: 'angular-ueberblick-2026-12-03', name: 'angular-auf-einen-blick' },
   { quelle: 'signals-2026-12-09', name: 'signals-das-wichtigste' },
   { quelle: 'formulare-2026-12-16', name: 'formulare-mit-signal-forms' },
+  { quelle: 'komponenten-planen-2026-12-16', name: 'von-der-skizze-zum-komponentenbaum' },
 ];
 
 function groesse(dir) {

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Komponenten planen</title>
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="vendor/reveal.js/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/praesentation.css">
+  <link rel="stylesheet" href="css/komponenten.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1 · Titel -->
+      <section class="slide-title">
+        <h1>Von der Skizze zum Komponentenbaum</h1>
+        <p class="meta">Welche Komponenten? Wer ist Mutter, wer Kind? Was geht hinein, was heraus?</p>
+        <p class="meta">LF10 · FIAE · Beispiel: Mittagsbestellung</p>
+      </section>
+
+      <!-- 2 · Einstieg -->
+      <section class="slide-predict">
+        <h2>Wo würdest du anfangen?</h2>
+        <p>Die HiTec GmbH bestellt mittags gemeinsam Essen. Das ist die Speisekarte:</p>
+        <div class="sk sk-mitte">
+          <div class="sk-adresse">localhost:4200/menu</div>
+          <div class="sk-nav"><b>Mittagsbestellung</b><span class="aktiv">Speisekarte</span><span>Bestellung (0)</span></div>
+          <div class="sk-inhalt">
+            <div class="sk-sektion">
+              <h3>Pizza</h3>
+              <div class="sk-reihe">
+                <div class="sk-karte"><b>Margherita</b><span>8.50 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div>
+                <div class="sk-karte"><b>Funghi</b><span>9.00 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div>
+              </div>
+            </div>
+            <div class="sk-sektion">
+              <h3>Salate</h3>
+              <div class="sk-reihe">
+                <div class="sk-karte"><b>Caesar</b><span>7.50 €</span><span class="sk-allergene"><i>Ei</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div>
+                <div class="sk-karte"><b>Griechisch</b><span>7.00 €</span><span class="sk-allergene"><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="auftrag-kurz"><strong>Eine Minute, zu zweit:</strong> Welche Komponenten würdet ihr anlegen? Schreibt die Namen auf.</p>
+      </section>
+
+      <!-- 3 · Wiedererkennen -->
+      <section class="slide-notional-machine" id="tv">
+        <h2>Das hast du schon gebaut</h2>
+        <div class="zwei tv-zwei">
+          <div class="sk">
+            <div class="sk-inhalt komp k1" data-name="MainView" data-tv="main">
+              <h3>TV-Serien</h3>
+              <div class="tv-spalten">
+                <div>
+                  <div class="komp k2 tv-block" data-name="ShowList" data-tv="list">
+                    <div class="tv-tab"><span>1</span><span>Vikings</span><span>Ändern · Löschen</span></div>
+                    <div class="tv-tab"><span>2</span><span>Friends</span><span>Ändern · Löschen</span></div>
+                  </div>
+                  <div class="komp k2 tv-block" data-name="ShowForm" data-tv="form">
+                    <span>Neuer Titel</span> <span class="sk-feld">&nbsp;</span> <span class="sk-knopf">Anlegen</span>
+                  </div>
+                </div>
+                <div class="komp k2 tv-block" data-name="ShowDetail" data-tv="detail">
+                  <div class="tv-bild">Bild</div>
+                  <b>Vikings</b>
+                  <div>Beschreibung …</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="baum">
+            <div class="knoten k1" data-tv="main"><b>MainView</b><small>holt <code>ShowService</code> und <code>TvmazeService</code></small></div>
+            <div class="ast">
+              <div class="knoten k2" data-tv="list"><b>ShowList</b><small>hinein: <code>shows</code>, <code>selectedId</code>, <code>isChanging</code><br>heraus: <code>choose</code>, <code>rename</code>, <code>remove</code></small></div>
+              <div class="knoten k2" data-tv="form"><b>ShowForm</b><small>hinein: <code>shows</code>, <code>isSaving</code>, <code>error</code>, <code>created</code><br>heraus: <code>create</code></small></div>
+              <div class="knoten k2" data-tv="detail"><b>ShowDetail</b><small>hinein: <code>show</code>, <code>details</code>, <code>isLoading</code>, <code>error</code><br>heraus: <code>retry</code></small></div>
+            </div>
+          </div>
+        </div>
+        <span class="fragment" data-toggle-target="#tv [data-tv='main']" data-toggle-class="gefunden"></span>
+        <span class="fragment" data-toggle-target="#tv [data-tv='list']" data-toggle-class="gefunden"></span>
+        <span class="fragment" data-toggle-target="#tv [data-tv='form']" data-toggle-class="gefunden"></span>
+        <span class="fragment" data-toggle-target="#tv [data-tv='detail']" data-toggle-class="gefunden"></span>
+      </section>
+
+      <!-- 4 · Fünf Fragen -->
+      <section class="slide-content">
+        <h2>Fünf Fragen an die Skizze</h2>
+        <ol class="fragen">
+          <li><strong>Welche Ansichten haben eine eigene Adresse?</strong><br>Jede wird eine Seitenkomponente.</li>
+          <li><strong>Wo ziehe ich Kästen?</strong><br>Um alles, was mehrmals hintereinander steht (Kacheln), an verschiedenen Orten gebraucht wird (eine Fehlermeldung) oder eine eigene Aufgabe hat (ein Formular).</li>
+          <li><strong>Wer steckt in wem?</strong><br>Außen ist die Mutter, innen das Kind.</li>
+          <li><strong>Was geht hinein, was heraus?</strong><br>Eingänge und Ausgänge.</li>
+          <li><strong>Wo liegen die Daten?</strong> Frag der Reihe nach, das erste Ja gilt:
+            <span class="weg">Soll ein Link genau das zeigen? → <b>Adresse</b></span>
+            <span class="weg">Kommt es vom Server, oder braucht es mehr als eine Seite? → <b>Service</b></span>
+            <span class="weg">Sonst → <b>Komponente</b>. Brauchen es zwei Kinder, dann deren Mutter.</span></li>
+        </ol>
+      </section>
+
+      <!-- 5 · Frage 1 -->
+      <section class="slide-content" id="s-adr">
+        <h2>1. Welche Ansichten haben eine Adresse?</h2>
+        <div class="zwei">
+          <div class="sk">
+            <div class="sk-adresse">localhost:4200/menu</div>
+            <div class="sk-nav"><b>Mittagsbestellung</b><span class="aktiv">Speisekarte</span><span>Bestellung (3)</span></div>
+            <div class="sk-inhalt sk-klein komp k1" data-name="MenuView">
+              <h3>Pizza</h3>
+              <div class="sk-reihe"><div class="sk-karte"><b>Margherita</b></div><div class="sk-karte"><b>Funghi</b></div></div>
+              <h3>Salate</h3>
+              <div class="sk-reihe"><div class="sk-karte"><b>Caesar</b></div><div class="sk-karte"><b>Griechisch</b></div></div>
+            </div>
+          </div>
+          <div class="sk">
+            <div class="sk-adresse">localhost:4200/cart</div>
+            <div class="sk-nav"><b>Mittagsbestellung</b><span>Speisekarte</span><span class="aktiv">Bestellung (3)</span></div>
+            <div class="sk-inhalt sk-klein komp k1" data-name="CartView">
+              <h3>Deine Bestellung</h3>
+              <div class="sk-bzeile"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+              <div class="sk-bzeile"><b>Caesar</b><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+              <p>Summe: 24.50 €</p>
+              <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fragment kasten" data-toggle-target="#s-adr .komp" data-toggle-class="gefunden">
+          Zwei Adressen, also zwei Seiten: <code>MenuView</code> und <code>CartView</code>. Die Navigationsleiste steht immer da: Sie gehört in <code>App</code>.
+        </div>
+      </section>
+
+      <!-- 6 · Frage 2, Speisekarte -->
+      <section class="slide-notional-machine">
+        <h2>2. Wo ziehst du Kästen? Die Speisekarte</h2>
+        <p class="leitfrage">Kästen um alles, was <strong>mehrmals hintereinander steht</strong>, <strong>an verschiedenen Orten gebraucht wird</strong> oder <strong>eine eigene Aufgabe hat</strong>.</p>
+        <p class="sim-auftrag">Klicke in der Skizze auf alles, was eine eigene Komponente werden soll.</p>
+        <div class="zwei kaesten" id="k-menu">
+          <div class="sk klickbar">
+            <div class="sk-nav" data-k="nav"><b>Mittagsbestellung</b><span class="aktiv">Speisekarte</span><span>Bestellung (0)</span></div>
+            <div class="sk-inhalt komp k1" data-k="view" data-name="MenuView">
+              <div class="sk-sektion komp k2" data-k="section" data-name="MenuSection">
+                <h3>Pizza</h3>
+                <div class="sk-reihe">
+                  <div class="sk-karte komp k3" data-k="card" data-name="DishCard"><b data-k="name">Margherita</b><span data-k="price">8.50 €</span><span class="sk-allergene" data-k="allergen"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf" data-k="button">Hinzufügen</span></span></div>
+                  <div class="sk-karte komp k3" data-k="card" data-name="DishCard"><b data-k="name">Funghi</b><span data-k="price">9.00 €</span><span class="sk-allergene" data-k="allergen"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf" data-k="button">Hinzufügen</span></span></div>
+                </div>
+              </div>
+              <div class="sk-sektion komp k2" data-k="section" data-name="MenuSection">
+                <h3>Salate</h3>
+                <div class="sk-reihe">
+                  <div class="sk-karte komp k3" data-k="card" data-name="DishCard"><b data-k="name">Caesar</b><span data-k="price">7.50 €</span><span class="sk-allergene" data-k="allergen"><i>Ei</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf" data-k="button">Hinzufügen</span></span></div>
+                  <div class="sk-karte komp k3" data-k="card" data-name="DishCard"><b data-k="name">Griechisch</b><span data-k="price">7.00 €</span><span class="sk-allergene" data-k="allergen"><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf" data-k="button">Hinzufügen</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="seite">
+            <div class="sim-note" data-out="text" aria-live="polite">Drei Komponenten sind innerhalb der Seite versteckt.</div>
+            <div class="baum">
+              <div class="knoten k1 gefunden"><b>MenuView</b></div>
+              <div class="ast">
+                <div class="knoten k2" data-n="section"><b>MenuSection</b><small>2 mal</small></div>
+                <div class="ast">
+                  <div class="knoten k3" data-n="card"><b>DishCard</b><small>4 mal</small></div>
+                  <div class="ast">
+                    <div class="knoten k4" data-n="stepper"><b>QuantityStepper</b><small>4 mal</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sim-knoepfe"><button type="button" data-act="alle">Alle zeigen</button><button type="button" data-act="neu">Neu</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Frage 2, Bestellung -->
+      <section class="slide-notional-machine">
+        <h2>2. Wo ziehst du Kästen? Die Bestellung</h2>
+        <p class="leitfrage">Kästen um alles, was <strong>mehrmals hintereinander steht</strong>, <strong>an verschiedenen Orten gebraucht wird</strong> oder <strong>eine eigene Aufgabe hat</strong>.</p>
+        <p class="sim-auftrag">Eine Komponente davon gibt es schon.</p>
+        <div class="zwei kaesten" id="k-cart">
+          <div class="sk klickbar">
+            <div class="sk-nav" data-k="nav"><b>Mittagsbestellung</b><span>Speisekarte</span><span class="aktiv">Bestellung (3)</span></div>
+            <div class="sk-inhalt komp k1" data-k="view" data-name="CartView">
+              <h3 data-k="heading">Deine Bestellung</h3>
+              <div class="sk-bzeile komp k2" data-k="row" data-name="CartRow"><b data-k="name">Margherita</b><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf" data-k="button">Entfernen</span></div>
+              <div class="sk-bzeile komp k2" data-k="row" data-name="CartRow"><b data-k="name">Caesar</b><span class="sk-mengen komp k4" data-k="stepper" data-name="QuantityStepper"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf" data-k="button">Entfernen</span></div>
+              <p data-k="total">Summe: 24.50 €</p>
+              <div class="sk-bzeile komp k3" data-k="form" data-name="OrderForm"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+            </div>
+          </div>
+          <div class="seite">
+            <div class="sim-note" data-out="text" aria-live="polite">Drei Komponenten sind innerhalb der Seite versteckt.</div>
+            <div class="baum">
+              <div class="knoten k1 gefunden"><b>CartView</b></div>
+              <div class="ast">
+                <div class="knoten k2" data-n="row"><b>CartRow</b><small>2 mal</small></div>
+                <div class="ast">
+                  <div class="knoten k4" data-n="stepper"><b>QuantityStepper</b><small>dieselbe wie auf der Speisekarte</small></div>
+                </div>
+                <div class="knoten k3" data-n="form"><b>OrderForm</b></div>
+              </div>
+            </div>
+            <div class="sim-knoepfe"><button type="button" data-act="alle">Alle zeigen</button><button type="button" data-act="neu">Neu</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · Frage 3 -->
+      <section class="slide-content">
+        <h2>3. Wer steckt in wem?</h2>
+        <p class="leitfrage">Frag bei jedem Kasten: <strong>Welcher Kasten liegt direkt um ihn herum?</strong>
+          <span class="weg">Der ist seine <b>Mutter</b>. Im Code steht das Tag des Kindes in ihrem HTML.</span>
+          <span class="weg">Liegt keiner darum, ist es eine <b>Seite</b>. Sie gehört zu <code>App</code>, der Router setzt sie ein.</span></p>
+        <div class="zwei mutter">
+          <div class="baum baum-voll">
+            <div class="knoten k0"><b>App</b><small>Navigation</small></div>
+            <div class="ast">
+              <div class="knoten k1"><b>MenuView</b><small>Adresse <code>/menu</code></small></div>
+              <div class="ast">
+                <div class="knoten k2"><b>MenuSection</b></div>
+                <div class="ast">
+                  <div class="knoten k3"><b>DishCard</b></div>
+                  <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                </div>
+              </div>
+              <div class="knoten k1"><b>CartView</b><small>Adresse <code>/cart</code></small></div>
+              <div class="ast">
+                <div class="knoten k2"><b>CartRow</b></div>
+                <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                <div class="knoten k3"><b>OrderForm</b></div>
+              </div>
+            </div>
+          </div>
+          <div>
+<pre class="code-plain"><span class="datei-label">menu-section.html</span>
+&lt;h2&gt;{{ title() }}&lt;/h2&gt;
+@for (dish of dishes(); track dish.id) {
+  <span class="hl">&lt;app-dish-card</span> … /&gt;
+}</pre>
+<pre class="code-plain"><span class="datei-label">dish-card.html</span>
+&lt;h3&gt;{{ dish().name }}&lt;/h3&gt;
+…
+<span class="hl">&lt;app-quantity-stepper</span> … /&gt;
+&lt;button&gt;Hinzufügen&lt;/button&gt;</pre>          </div>
+        </div>
+      </section>
+
+      <!-- 9 · Daten der Speisekarte -->
+      <section class="slide-content daten-folie" id="s-gericht">
+        <h2>Welche Daten zeigt die Speisekarte?</h2>
+        <div class="leitfrage wozu">
+          <strong>Wozu gehört eine Angabe?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Kann man sie ausrechnen? → Nicht speichern.</li>
+            <li>Steht sie schon fest, bevor jemand etwas anklickt? → Sie beschreibt das <strong>Gericht</strong>.</li>
+            <li>Gehört sie zu etwas, das schon bestellt ist? → Sie gehört zur <strong>Bestellzeile</strong>.</li>
+            <li>Sonst ist sie erst eine Auswahl oder Eingabe. → Sie gehört noch zu keinem von beiden.</li>
+          </ol>
+        </div>
+        <div class="zwei daten-zwei">
+          <div class="sk">
+            <div class="sk-adresse">localhost:4200/menu</div>
+            <div class="sk-nav"><b>Mittagsbestellung</b><span class="aktiv">Speisekarte</span><span>Bestellung (3)</span></div>
+            <div class="sk-inhalt">
+              <h3><span class="f-kat">Pizza</span></h3>
+              <div class="sk-reihe"><div class="sk-karte"><b><span class="f-name">Margherita</span></b><span><span class="f-preis">8.50 €</span></span><span class="sk-allergene"><i class="f-all">Gluten</i><i class="f-all">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b><span class="f-name">Funghi</span></b><span><span class="f-preis">9.00 €</span></span><span class="sk-allergene"><i class="f-all">Gluten</i><i class="f-all">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+              <h3><span class="f-kat">Salate</span></h3>
+              <div class="sk-reihe"><div class="sk-karte"><b><span class="f-name">Caesar</span></b><span><span class="f-preis">7.50 €</span></span><span class="sk-allergene"><i class="f-all">Ei</i><i class="f-all">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b><span class="f-name">Griechisch</span></b><span><span class="f-preis">7.00 €</span></span><span class="sk-allergene"><i class="f-all">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+            </div>
+          </div>
+          <div class="fragment" data-toggle-target="#s-gericht" data-toggle-class="m1">
+<pre class="code-plain"><span class="datei-label">models/dish.ts</span>
+export interface Dish {
+  id: number;          <span class="com">// sieht man nicht</span>
+  <span class="f-name">name: string;</span>
+  <span class="f-preis">price: number;</span>
+  <span class="f-kat">category: 'Pizza' | 'Salat';</span>
+  <span class="f-all">allergens: string[];</span>
+}</pre>
+            <p class="kasten">Das alles beschreibt <strong>ein Gericht</strong>.</p>
+            <p class="fragment kasten">Die <strong>1</strong> auf der Karte ist erst eine Auswahl: Sie gehört nicht zum Gericht.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · Daten der Bestellung -->
+      <section class="slide-content daten-folie" id="s-zeile">
+        <h2>Welche Daten zeigt die Bestellung?</h2>
+        <div class="leitfrage wozu">
+          <strong>Wozu gehört eine Angabe?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Kann man sie ausrechnen? → Nicht speichern.</li>
+            <li>Steht sie schon fest, bevor jemand etwas anklickt? → Sie beschreibt das <strong>Gericht</strong>.</li>
+            <li>Gehört sie zu etwas, das schon bestellt ist? → Sie gehört zur <strong>Bestellzeile</strong>.</li>
+            <li>Sonst ist sie erst eine Auswahl oder Eingabe. → Sie gehört noch zu keinem von beiden.</li>
+          </ol>
+        </div>
+        <div class="zwei daten-zwei">
+          <div class="sk">
+            <div class="sk-adresse">localhost:4200/cart</div>
+            <div class="sk-nav"><b>Mittagsbestellung</b><span>Speisekarte</span><span class="aktiv">Bestellung <span class="f-sum">(3)</span></span></div>
+            <div class="sk-inhalt">
+              <h3>Deine Bestellung</h3>
+              <div class="sk-bzeile"><b><span class="f-name">Margherita</span></b><span class="sk-mengen"><i>−</i><u class="f-preis">2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+              <div class="sk-bzeile"><b><span class="f-name">Caesar</span></b><span class="sk-mengen"><i>−</i><u class="f-preis">1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+              <p><span class="f-sum">Summe: 24.50 €</span></p>
+              <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+            </div>
+          </div>
+          <div class="fragment" data-toggle-target="#s-zeile" data-toggle-class="m1">
+<pre class="code-plain"><span class="datei-label">models/cart-line.ts</span>
+export interface CartLine {
+  <span class="f-name">dish: Dish;</span>
+  <span class="f-preis">quantity: number;</span>
+}</pre>
+            <p class="kasten">Das beschreibt <strong>eine Bestellzeile</strong>. Sie enthält ein ganzes Gericht.</p>
+          </div>
+        </div>
+        <p class="fragment kasten" data-toggle-target="#s-zeile" data-toggle-class="m2"><span class="f-sum">Summe und (3)</span> stehen in keinem Interface: Sie werden aus den Zeilen <strong>berechnet</strong>.</p>
+        <p class="fragment kasten">Die Bestellung hält der <code>CartService</code>. Warum, klärt die Frage „Wo liegen die Daten?“.</p>
+      </section>
+
+      <!-- 11 · Frage 4, am kleinsten Baustein -->
+      <section class="slide-content">
+        <h2>4. Was geht hinein, was heraus?</h2>
+        <p>Am kleinsten Kind, dem Mengenwähler:</p>
+        <div class="steckbild">
+          <div class="pfeil rein"><b>hinein</b><code>value</code><span>Welche Zahl zeige ich?</span></div>
+          <div class="stecker"><span class="sk-mengen gross"><i>−</i><u>2</u><i>+</i></span><b>QuantityStepper</b></div>
+          <div class="pfeil raus"><b>heraus</b><code>valueChange</code><span>Die Person will eine andere Zahl.</span></div>
+        </div>
+        <div class="zwei daten">
+<pre class="code-plain"><span class="datei-label">quantity-stepper.ts</span>
+export class QuantityStepper {
+  readonly value = input.required&lt;number&gt;();
+  readonly valueChange = output&lt;number&gt;();
+}</pre>
+<pre class="code-plain"><span class="datei-label">quantity-stepper.html</span>
+&lt;button [disabled]="value() &lt;= 1"
+  (click)="valueChange.emit(value() - 1)"&gt;−&lt;/button&gt;
+&lt;span&gt;{{ value() }}&lt;/span&gt;
+&lt;button (click)="valueChange.emit(value() + 1)"&gt;+&lt;/button&gt;</pre>
+        </div>
+        <p class="kasten">Der Mengenwähler ändert die Zahl <strong>nicht selbst</strong>. Er meldet die gewünschte Zahl, die Mutter entscheidet.</p>
+      </section>
+
+      <!-- 12 · Frage 4, DishCard -->
+      <section class="slide-notional-machine rollen-folie">
+        <h2>Was geht in die Gerichtskarte hinein und heraus?</h2>
+        <div class="leitfrage wozu">
+          <strong>Wohin gehört das?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Ist es Arbeit für jemand anderen, oder braucht die Komponente es gar nicht? → <strong>macht jemand anderes</strong></li>
+            <li>Bekommt sie es von der Mutter? → <strong>hinein</strong></li>
+            <li>Muss die Mutter davon erfahren? → <strong>heraus</strong></li>
+            <li>Sonst → <strong>behält sie selbst</strong></li>
+          </ol>
+        </div>
+        <div class="rollen" id="rolle-karte">
+          <div>
+            <div class="sk"><div class="sk-inhalt"><div class="sk-karte"><b>Margherita</b><span>8.50 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div></div>
+<pre class="code-plain"><span class="datei-label">DishCard</span>
+export class DishCard {
+<span data-zeile="dish">  readonly dish = input.required&lt;Dish&gt;(); <span class="com">// hinein</span></span>
+<span data-zeile="add">  readonly add = output&lt;number&gt;();        <span class="com">// heraus</span></span>
+<span data-zeile="quantity">  protected readonly quantity = signal(1); <span class="com">// selbst</span></span>
+}</pre>
+            <p class="andere"><b>Macht jemand anderes:</b> <span data-zeile="menu">in die Bestellung legen: <code>MenuView</code></span></p>
+          </div>
+          <div class="r-frage">
+            <div class="s-karte">
+              <span class="s-wer">DishCard</span>
+              <span class="s-stand" data-out="stand"></span>
+              <span class="s-was" data-out="was"></span>
+            </div>
+            <div class="s-knoepfe">
+              <button type="button" data-ziel="rein">hinein <code>input()</code></button>
+              <button type="button" data-ziel="raus">heraus <code>output()</code></button>
+              <button type="button" data-ziel="drin">behält sie selbst</button>
+              <button type="button" data-ziel="fremd">macht jemand anderes</button>
+            </div>
+            <div class="sim-note" data-out="text" aria-live="polite"></div>
+            <div class="sim-knoepfe"><button type="button" data-act="weiter" disabled>Nächste Frage</button><button type="button" data-act="neu">Neu</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · Frage 4, CartRow -->
+      <section class="slide-notional-machine rollen-folie">
+        <h2>Und die Bestellzeile?</h2>
+        <div class="leitfrage wozu">
+          <strong>Wohin gehört das?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Ist es Arbeit für jemand anderen, oder braucht die Komponente es gar nicht? → <strong>macht jemand anderes</strong></li>
+            <li>Bekommt sie es von der Mutter? → <strong>hinein</strong></li>
+            <li>Muss die Mutter davon erfahren? → <strong>heraus</strong></li>
+            <li>Sonst → <strong>behält sie selbst</strong></li>
+          </ol>
+        </div>
+        <div class="rollen" id="rolle-zeile">
+          <div>
+            <div class="sk"><div class="sk-inhalt"><div class="sk-bzeile"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div></div></div>
+<pre class="code-plain"><span class="datei-label">CartRow</span>
+export class CartRow {
+<span data-zeile="line">  readonly line = input.required&lt;CartLine&gt;();  <span class="com">// hinein</span></span>
+<span data-zeile="change">  readonly quantityChange = output&lt;number&gt;(); <span class="com">// heraus</span></span>
+<span data-zeile="remove">  readonly remove = output();                 <span class="com">// heraus</span></span>
+<span data-zeile="fertig">  <span class="com">// selbst behalten: nichts</span></span>
+}</pre>
+            <p class="andere"><b>Macht jemand anderes:</b> <span data-zeile="save">Anzahl speichern: <code>CartService</code>.</span> <span data-zeile="sum">Summe: <code>CartView</code>.</span></p>
+          </div>
+          <div class="r-frage">
+            <div class="s-karte">
+              <span class="s-wer">CartRow</span>
+              <span class="s-stand" data-out="stand"></span>
+              <span class="s-was" data-out="was"></span>
+            </div>
+            <div class="s-knoepfe">
+              <button type="button" data-ziel="rein">hinein <code>input()</code></button>
+              <button type="button" data-ziel="raus">heraus <code>output()</code></button>
+              <button type="button" data-ziel="drin">behält sie selbst</button>
+              <button type="button" data-ziel="fremd">macht jemand anderes</button>
+            </div>
+            <div class="sim-note" data-out="text" aria-live="polite"></div>
+            <div class="sim-knoepfe"><button type="button" data-act="weiter" disabled>Nächste Frage</button><button type="button" data-act="neu">Neu</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · Frage 5, bestellung -->
+      <section class="slide-content wo-folie" id="wo-bestellung">
+        <h2>5. Wo liegt die Bestellung?</h2>
+        <div class="wo-raster">
+          <div>
+            <p class="wo-kopf">Wo sieht man das?</p>
+            <div class="wo-skizzen">
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/menu</div>
+              <div class="sk-nav"><span class="aktiv">Speisekarte</span><span class="">Bestellung <span class="hit">(3)</span></span></div>
+              <div class="sk-inhalt">
+                <h3>Pizza</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Margherita</b><span>8.50 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Funghi</b><span>9.00 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+                <h3>Salate</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Caesar</b><span>7.50 €</span><span class="sk-allergene"><i>Ei</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Griechisch</b><span>7.00 €</span><span class="sk-allergene"><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+              </div>
+            </div>
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/cart</div>
+              <div class="sk-nav"><span class="">Speisekarte</span><span class="aktiv">Bestellung <span class="hit">(3)</span></span></div>
+              <div class="sk-inhalt">
+                <h3>Deine Bestellung</h3>
+                <div class="sk-bzeile hit"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <div class="sk-bzeile hit"><b>Caesar</b><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <p><span class="hit">Summe: 24.50 €</span></p>
+                <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div>
+            <p class="wo-kopf">Wer braucht das?</p>
+            <div class="ort">Liegt im <b>CartService</b></div>
+            <div class="baum wo-baum">
+              <div class="knoten k0 braucht"><b>App</b><small>zeigt die (3)</small></div>
+              <div class="ast">
+                <div class="knoten k1 braucht"><b>MenuView</b><small>legt hinein</small></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>MenuSection</b></div>
+                  <div class="ast">
+                    <div class="knoten k3"><b>DishCard</b></div>
+                    <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  </div>
+                </div>
+                <div class="knoten k1 braucht"><b>CartView</b><small>zeigt alles</small></div>
+                <div class="ast">
+                  <div class="knoten k2 braucht"><b>CartRow</b><small>zeigt eine Zeile</small></div>
+                  <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  <div class="knoten k3"><b>OrderForm</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fragment s1"></span>
+        <span class="fragment s2"></span>
+        <div class="leitfrage wozu">
+          <strong>Wohin damit?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Soll ein Link genau das zeigen? → <b>Adresse</b> <span class="fragment antwort nein">Nein</span></li>
+            <li>Kommt es vom Server, oder braucht es mehr als eine Seite? → <b>Service</b> <span class="fragment antwort ja">Ja: beide Seiten brauchen sie</span></li>
+            <li>Sonst bleibt es in der Komponente. Brauchen es zwei Kinder, dann in deren Mutter. → <b>Komponente</b> </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 15 · Frage 5, anzahl -->
+      <section class="slide-content wo-folie" id="wo-anzahl">
+        <h2>Wo liegt die Anzahl auf der Gerichtskarte?</h2>
+        <div class="wo-raster">
+          <div>
+            <p class="wo-kopf">Wo sieht man das?</p>
+            <div class="wo-skizzen">
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/menu</div>
+              <div class="sk-nav"><span class="aktiv">Speisekarte</span><span class="">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3>Pizza</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Margherita</b><span>8.50 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u class="hit">1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Funghi</b><span>9.00 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u class="hit">1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+                <h3>Salate</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Caesar</b><span>7.50 €</span><span class="sk-allergene"><i>Ei</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u class="hit">1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Griechisch</b><span>7.00 €</span><span class="sk-allergene"><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u class="hit">1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+              </div>
+            </div>
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/cart</div>
+              <div class="sk-nav"><span class="">Speisekarte</span><span class="aktiv">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3>Deine Bestellung</h3>
+                <div class="sk-bzeile"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <div class="sk-bzeile"><b>Caesar</b><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <p>Summe: 24.50 €</p>
+                <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div>
+            <p class="wo-kopf">Wer braucht das?</p>
+            <div class="ort">Liegt in <b>DishCard</b></div>
+            <div class="baum wo-baum">
+              <div class="knoten k0"><b>App</b></div>
+              <div class="ast">
+                <div class="knoten k1"><b>MenuView</b></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>MenuSection</b></div>
+                  <div class="ast">
+                    <div class="knoten k3 braucht ort-knoten"><b>DishCard</b><small>merkt sie sich</small></div>
+                    <div class="ast"><div class="knoten k4 braucht"><b>QuantityStepper</b><small>zeigt sie</small></div></div>
+                  </div>
+                </div>
+                <div class="knoten k1"><b>CartView</b></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>CartRow</b></div>
+                  <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  <div class="knoten k3"><b>OrderForm</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fragment s1"></span>
+        <span class="fragment s2"></span>
+        <div class="leitfrage wozu">
+          <strong>Wohin damit?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Soll ein Link genau das zeigen? → <b>Adresse</b> <span class="fragment antwort nein">Nein</span></li>
+            <li>Kommt es vom Server, oder braucht es mehr als eine Seite? → <b>Service</b> <span class="fragment antwort nein">Nein</span></li>
+            <li>Sonst bleibt es in der Komponente. Brauchen es zwei Kinder, dann in deren Mutter. → <b>Komponente</b> <span class="fragment antwort ja">Also in DishCard</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 16 · Frage 5, gerichte -->
+      <section class="slide-content wo-folie" id="wo-gerichte">
+        <h2>Wo liegen alle Gerichte?</h2>
+        <div class="wo-raster">
+          <div>
+            <p class="wo-kopf">Wo sieht man das?</p>
+            <div class="wo-skizzen">
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/menu</div>
+              <div class="sk-nav"><span class="aktiv">Speisekarte</span><span class="">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3><span class="hit">Pizza</span></h3>
+                <div class="sk-reihe"><div class="sk-karte"><b><span class="hit">Margherita</span></b><span><span class="hit">8.50 €</span></span><span class="sk-allergene"><i class="hit">Gluten</i><i class="hit">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b><span class="hit">Funghi</span></b><span><span class="hit">9.00 €</span></span><span class="sk-allergene"><i class="hit">Gluten</i><i class="hit">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+                <h3><span class="hit">Salate</span></h3>
+                <div class="sk-reihe"><div class="sk-karte"><b><span class="hit">Caesar</span></b><span><span class="hit">7.50 €</span></span><span class="sk-allergene"><i class="hit">Ei</i><i class="hit">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b><span class="hit">Griechisch</span></b><span><span class="hit">7.00 €</span></span><span class="sk-allergene"><i class="hit">Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+              </div>
+            </div>
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200/cart</div>
+              <div class="sk-nav"><span class="">Speisekarte</span><span class="aktiv">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3>Deine Bestellung</h3>
+                <div class="sk-bzeile"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <div class="sk-bzeile"><b>Caesar</b><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <p>Summe: 24.50 €</p>
+                <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div>
+            <p class="wo-kopf">Wer braucht das?</p>
+            <div class="ort">Liegt im <b>MenuService</b></div>
+            <div class="baum wo-baum">
+              <div class="knoten k0"><b>App</b></div>
+              <div class="ast">
+                <div class="knoten k1 braucht"><b>MenuView</b><small>sortiert sie</small></div>
+                <div class="ast">
+                  <div class="knoten k2 braucht"><b>MenuSection</b><small>reiht sie auf</small></div>
+                  <div class="ast">
+                    <div class="knoten k3 braucht"><b>DishCard</b><small>zeigt eines</small></div>
+                    <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  </div>
+                </div>
+                <div class="knoten k1"><b>CartView</b></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>CartRow</b></div>
+                  <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  <div class="knoten k3"><b>OrderForm</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fragment s1"></span>
+        <span class="fragment s2"></span>
+        <div class="leitfrage wozu">
+          <strong>Wohin damit?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Soll ein Link genau das zeigen? → <b>Adresse</b> <span class="fragment antwort nein">Nein</span></li>
+            <li>Kommt es vom Server, oder braucht es mehr als eine Seite? → <b>Service</b> <span class="fragment antwort ja">Ja: sie kommen vom Server</span></li>
+            <li>Sonst bleibt es in der Komponente. Brauchen es zwei Kinder, dann in deren Mutter. → <b>Komponente</b> </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 17 · Frage 5, seite -->
+      <section class="slide-content wo-folie" id="wo-seite">
+        <h2>Wo liegt, welche Seite offen ist?</h2>
+        <div class="wo-raster">
+          <div>
+            <p class="wo-kopf">Wo sieht man das?</p>
+            <div class="wo-skizzen">
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200<span class="hit">/menu</span></div>
+              <div class="sk-nav"><span class="aktiv hit">Speisekarte</span><span class="">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3>Pizza</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Margherita</b><span>8.50 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Funghi</b><span>9.00 €</span><span class="sk-allergene"><i>Gluten</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+                <h3>Salate</h3>
+                <div class="sk-reihe"><div class="sk-karte"><b>Caesar</b><span>7.50 €</span><span class="sk-allergene"><i>Ei</i><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div><div class="sk-karte"><b>Griechisch</b><span>7.00 €</span><span class="sk-allergene"><i>Milch</i></span><span class="sk-zeile"><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Hinzufügen</span></span></div></div>
+              </div>
+            </div>
+            <div class="sk">
+              <div class="sk-adresse">localhost:4200<span class="hit">/cart</span></div>
+              <div class="sk-nav"><span class="">Speisekarte</span><span class="aktiv hit">Bestellung (3)</span></div>
+              <div class="sk-inhalt">
+                <h3>Deine Bestellung</h3>
+                <div class="sk-bzeile"><b>Margherita</b><span class="sk-mengen"><i>−</i><u>2</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <div class="sk-bzeile"><b>Caesar</b><span class="sk-mengen"><i>−</i><u>1</u><i>+</i></span><span class="sk-knopf">Entfernen</span></div>
+                <p>Summe: 24.50 €</p>
+                <div class="sk-bzeile"><span>Dein Name</span><span class="sk-feld">&nbsp;</span><span class="sk-knopf">Bestellen</span></div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div>
+            <p class="wo-kopf">Wer braucht das?</p>
+            <div class="ort">Liegt in der <b>Adresse</b></div>
+            <div class="baum wo-baum">
+              <div class="knoten k0 braucht"><b>App</b><small>markiert den Link</small></div>
+              <div class="ast">
+                <div class="knoten k1 braucht"><b>MenuView</b><small>bei /menu</small></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>MenuSection</b></div>
+                  <div class="ast">
+                    <div class="knoten k3"><b>DishCard</b></div>
+                    <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  </div>
+                </div>
+                <div class="knoten k1 braucht"><b>CartView</b><small>bei /cart</small></div>
+                <div class="ast">
+                  <div class="knoten k2"><b>CartRow</b></div>
+                  <div class="ast"><div class="knoten k4"><b>QuantityStepper</b></div></div>
+                  <div class="knoten k3"><b>OrderForm</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="fragment s1"></span>
+        <span class="fragment s2"></span>
+        <div class="leitfrage wozu">
+          <strong>Wohin damit?</strong> Frag der Reihe nach, das erste Ja gilt:
+          <ol>
+            <li>Soll ein Link genau das zeigen? → <b>Adresse</b> <span class="fragment antwort ja">Ja: man kann den Link weitergeben</span></li>
+            <li>Kommt es vom Server, oder braucht es mehr als eine Seite? → <b>Service</b> </li>
+            <li>Sonst bleibt es in der Komponente. Brauchen es zwei Kinder, dann in deren Mutter. → <b>Komponente</b> </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 18 · Frage 5, Zusammenfassung -->
+      <section class="slide-content">
+        <h2>Wo liegen die Daten? Zusammengefasst</h2>
+        <table class="wo">
+          <thead><tr><th>Angabe</th><th>Wo</th><th>Warum</th></tr></thead>
+          <tbody>
+            <tr><td>Welche Seite offen ist</td><td>in der Adresse</td><td>Man kann den Link weitergeben.</td></tr>
+            <tr><td>Alle Gerichte</td><td><code>MenuService</code></td><td>Sie kommen von außen.</td></tr>
+            <tr><td>Die Bestellung</td><td><code>CartService</code></td><td>Zwei Seiten und die Navigation brauchen sie.</td></tr>
+            <tr><td>Anzahl auf der Karte</td><td>Signal in <code>DishCard</code></td><td>Bis zum Hinzufügen interessiert sie niemanden sonst.</td></tr>
+            <tr class="du"><td>Und der eingetippte Name?</td><td><span class="fragment" data-fragment-index="1">Modell in <code>OrderForm</code></span></td><td><span class="fragment" data-fragment-index="1">Nur das Formular braucht ihn, bis du abschickst.</span></td></tr>
+          </tbody>
+        </table>
+        <p class="kasten">Die Faustregel: <strong>so weit innen wie möglich, so weit außen wie nötig.</strong></p>
+      </section>
+
+      <!-- 19 · Ablauf -->
+      <section class="slide-notional-machine">
+        <h2>Vom Klick zur Anzeige</h2>
+        <div class="zwei ablauf" id="ablauf">
+          <div class="kette">
+            <div class="glied k0" data-g="app">
+              <b>App</b><span>Navigation: Bestellung (<em data-out="count">0</em>)</span>
+            </div>
+            <div class="glied service" data-g="service"><b>CartService</b><span data-out="lines">noch leer</span></div>
+            <div class="glied k1" data-g="view"><b>MenuView</b></div>
+            <div class="glied k2" data-g="section"><b>MenuSection</b></div>
+            <div class="glied k3" data-g="card"><b>DishCard</b> Margherita<span><code>quantity</code> = <em data-out="quantity">1</em></span></div>
+            <div class="glied k4" data-g="stepper"><b>QuantityStepper</b><span class="sk-mengen"><i>−</i><u data-out="shown">1</u><i>+</i></span></div>
+          </div>
+          <div class="erklaerung">
+            <div class="a-kopf"><span data-out="nr">Ausgangslage</span></div>
+<pre class="code-plain"><span class="datei-label" data-out="datei">noch nichts geklickt</span>
+<span data-out="code"> </span></pre>
+            <div class="sim-note" data-out="text" aria-live="polite">Gleich klickt jemand bei Margherita auf + und dann auf „Hinzufügen“.</div>
+            <div class="sim-knoepfe"><button type="button" data-act="zurueck">Zurück</button><button type="button" data-act="weiter">Weiter</button></div>
+          </div>
+        </div>
+        <span class="fragment schritt"></span><span class="fragment schritt"></span><span class="fragment schritt"></span><span class="fragment schritt"></span><span class="fragment schritt"></span><span class="fragment schritt"></span><span class="fragment schritt"></span>
+      </section>
+
+      <!-- 20 · Worauf achten -->
+      <section class="slide-merksatz">
+        <h2>Darauf musst du achten</h2>
+        <ol class="achten">
+          <li>Ein Kind <strong>ändert nichts</strong>, was es über <code>input()</code> bekommt. Es <strong>meldet</strong>.</li>
+          <li>Ein Kind meldet nur, <strong>was es weiß</strong>: erst eine Zahl, eine Ebene höher das Gericht dazu.</li>
+          <li><strong>Keine Kopien.</strong> Was im Service steht, wird von dort gelesen.</li>
+          <li><strong>Nicht jeder Klick ist ein Ausgang.</strong> Ein Link ist ein <code>routerLink</code>, Internes bleibt ein Signal.</li>
+          <li><strong>Nicht zu fein, nicht zu grob:</strong> Die Aufgabe einer Komponente passt in einen Satz ohne „und“.</li>
+          <li>Nur <strong>Seiten</strong> holen Services, die Kinder zeigen und melden. Ausnahme hier: <code>App</code> liest die Anzahl.</li>
+        </ol>
+      </section>
+
+      <!-- 21 · Auftrag -->
+      <section class="slide-arbeitsauftrag">
+        <h2>Jetzt du: Plane das Fachbuchregal</h2>
+        <div class="drei">
+          <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQwIDU2NSIgd2lkdGg9IjEwNDAiIGhlaWdodD0iNTY1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldpcmVmcmFtZSBkZXMgUmVnYWxzOiBOYXZpZ2F0aW9uLCBLYWNoZWxuIG1pdCBUaXRlbGJpbGQsIFRpdGVsLCBBdXRvciB1bmQgVmVyZsO8Z2JhcmtlaXQsIExhZGVoaW53ZWlzIHVuZCBGZWhsZXJtZWxkdW5nIj4KPHJlY3Qgd2lkdGg9IjEwNDAiIGhlaWdodD0iNTY1IiBmaWxsPSIjZmZmZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwMDAiIGhlaWdodD0iNTIiIHJ4PSI4IiBmaWxsPSIjZjVmNmY4IiBzdHJva2U9IiMyYjJmMzYiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjQ0IiB5PSI1MiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+RmFjaGJ1Y2hyZWdhbDwvdGV4dD48dGV4dCB4PSI4MjAiIHk9IjUyIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5SZWdhbDwvdGV4dD48dGV4dCB4PSI4OTAiIHk9IjUyIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5CdWNoIGF1Zm5laG1lbjwvdGV4dD48dGV4dCB4PSI0NCIgeT0iMTE4IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5SZWdhbDwvdGV4dD48cmVjdCB4PSI3NjAiIHk9IjkyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjM0IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9Ijc3MCIgeT0iMTE0IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5UaXRlbCBvZGVyIEF1dG9yIGZpbHRlcm4gKFp1c2F0eik8L3RleHQ+PHJlY3QgeD0iNDQiIHk9IjE1MCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNTQiIHk9IjE2MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxNzAiIHJ4PSI2IiBmaWxsPSIjZjVmNmY4IiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTU0IDE2MEwyNTQgMzMwTTI1NCAxNjBMNTQgMzMwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjU4IiB5PSIzNTYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPlRpdGVsPC90ZXh0Pjx0ZXh0IHg9IjU4IiB5PSIzNzgiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkF1dG9yPC90ZXh0PjxyZWN0IHg9IjU4IiB5PSIzOTIiIHdpZHRoPSI3NCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjZTNmMmU4IiBzdHJva2U9IiMyZTdkNGYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iOTUiIHk9IjQwNiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPnZlcmbDvGdiYXI8L3RleHQ+PHRleHQgeD0iNTgiIHk9IjQzNCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+S2xpY2sgw7ZmZm5ldCBkYXMgQnVjaDwvdGV4dD48cmVjdCB4PSIyODkiIHk9IjE1MCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iMjk5IiB5PSIxNjAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0yOTkgMTYwTDQ5OSAzMzBNNDk5IDE2MEwyOTkgMzMwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjMwMyIgeT0iMzU2IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5UaXRlbDwvdGV4dD48dGV4dCB4PSIzMDMiIHk9IjM3OCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QXV0b3I8L3RleHQ+PHJlY3QgeD0iMzAzIiB5PSIzOTIiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjZmZmNGQ2IiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMzQ5IiB5PSI0MDYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5hdXNnZWxpZWhlbjwvdGV4dD48dGV4dCB4PSIzMDMiIHk9IjQzNCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+S2xpY2sgw7ZmZm5ldCBkYXMgQnVjaDwvdGV4dD48cmVjdCB4PSI1MzQiIHk9IjE1MCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNTQ0IiB5PSIxNjAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik01NDQgMTYwTDc0NCAzMzBNNzQ0IDE2MEw1NDQgMzMwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjU0OCIgeT0iMzU2IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5UaXRlbDwvdGV4dD48dGV4dCB4PSI1NDgiIHk9IjM3OCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QXV0b3I8L3RleHQ+PHJlY3QgeD0iNTQ4IiB5PSIzOTIiIHdpZHRoPSI3NCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjZTNmMmU4IiBzdHJva2U9IiMyZTdkNGYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTg1IiB5PSI0MDYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj52ZXJmw7xnYmFyPC90ZXh0Pjx0ZXh0IHg9IjU0OCIgeT0iNDM0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5LbGljayDDtmZmbmV0IGRhcyBCdWNoPC90ZXh0PjxyZWN0IHg9Ijc3OSIgeT0iMTUwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjMwMCIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzlhYTFhYiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cmVjdCB4PSI3ODkiIHk9IjE2MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxNzAiIHJ4PSI2IiBmaWxsPSIjZjVmNmY4IiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iODg5IiB5PSIyNDkiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5LZWluIFRpdGVsYmlsZDwvdGV4dD48dGV4dCB4PSI3OTMiIHk9IjM1NiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+SGlUZWMgUmljaHRsaW5pZW48L3RleHQ+PHRleHQgeD0iNzkzIiB5PSIzNzgiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkhpVGVjIEdtYkg8L3RleHQ+PHJlY3QgeD0iNzkzIiB5PSIzOTIiIHdpZHRoPSI3NCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjZTNmMmU4IiBzdHJva2U9IiMyZTdkNGYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iODMwIiB5PSI0MDYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj52ZXJmw7xnYmFyPC90ZXh0Pjx0ZXh0IHg9Ijc5MyIgeT0iNDM0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5LbGljayDDtmZmbmV0IGRhcyBCdWNoPC90ZXh0PjxyZWN0IHg9IjQ0IiB5PSI0NzgiIHdpZHRoPSI0NjAiIGhlaWdodD0iNjIiIHJ4PSI2IiBmaWxsPSIjZmZmNGQ2IiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjAiIHk9IjUwNCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QmVpbSBMYWRlbjog4oCeQsO8Y2hlciB3ZXJkZW4gZ2VsYWRlbiDigKbigJw8L3RleHQ+PHRleHQgeD0iNjAiIHk9IjUyNiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QXVmIHNjaG1hbGVuIEZlbnN0ZXJuIHLDvGNrZW4gZGllIEthY2hlbG4gdW50ZXJlaW5hbmRlci48L3RleHQ+PHJlY3QgeD0iNTMwIiB5PSI0NzgiIHdpZHRoPSI0NzAiIGhlaWdodD0iNjIiIHJ4PSI2IiBmaWxsPSIjZmRlY2VhIiBzdHJva2U9IiNiNDIzMTgiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTQ2IiB5PSI1MTQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNiNDIzMTgiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkRlciBTZXJ2ZXIgaXN0IG5pY2h0IGVycmVpY2hiYXIuPC90ZXh0PjxyZWN0IHg9IjgzMCIgeT0iNDk0IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjMwIiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIyZjM2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjkwNSIgeT0iNTE0IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+RXJuZXV0IHZlcnN1Y2hlbjwvdGV4dD4KPC9zdmc+Cg==" alt="Skizze des Regals mit Kacheln"><figcaption><code>/books</code></figcaption></figure>
+          <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQwIDUyMCIgd2lkdGg9IjEwNDAiIGhlaWdodD0iNTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldpcmVmcmFtZSBlaW5lcyBCdWNoczogVGl0ZWxiaWxkLCBBbmdhYmVuLCBBdXNsZWloZW4gb2RlciBadXLDvGNrZ2ViZW4sIEJlc2NocmVpYnVuZyB1bmQgRmVobGVybWVsZHVuZyI+CjxyZWN0IHdpZHRoPSIxMDQwIiBoZWlnaHQ9IjUyMCIgZmlsbD0iI2ZmZmZmZiIvPgo8cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjUyIiByeD0iOCIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjMmIyZjM2IiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI0NCIgeT0iNTIiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkZhY2hidWNocmVnYWw8L3RleHQ+PHRleHQgeD0iODIwIiB5PSI1MiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+UmVnYWw8L3RleHQ+PHRleHQgeD0iODkwIiB5PSI1MiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QnVjaCBhdWZuZWhtZW48L3RleHQ+PHRleHQgeD0iNDQiIHk9IjEwOCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+4oaQIFp1csO8Y2sgenVtIFJlZ2FsPC90ZXh0PjxyZWN0IHg9IjQ0IiB5PSIxMzAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMjkwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik00NCAxMzBMMjY0IDQyME0yNjQgMTMwTDQ0IDQyMCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEiLz48dGV4dCB4PSIyOTYiIHk9IjE1NiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+VGl0ZWwgZGVzIEJ1Y2hzPC90ZXh0Pjx0ZXh0IHg9IjI5NiIgeT0iMTg0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5BdXRvciDCtyBFcnNjaGVpbnVuZ3NqYWhyPC90ZXh0PjxyZWN0IHg9IjI5NiIgeT0iMjAwIiB3aWR0aD0iNzQiIGhlaWdodD0iMjAiIHJ4PSIxMCIgZmlsbD0iI2UzZjJlOCIgc3Ryb2tlPSIjMmU3ZDRmIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjMzMyIgeT0iMjE0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+dmVyZsO8Z2JhcjwvdGV4dD48dGV4dCB4PSIyOTYiIHk9IjI0OCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+V2VyIGxlaWh0IGRhcyBCdWNoIGF1cz88L3RleHQ+PHJlY3QgeD0iMjk2IiB5PSIyNTgiIHdpZHRoPSIzMDAiIGhlaWdodD0iMzQiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMzA2IiB5PSIyODAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPk5hbWU8L3RleHQ+PHJlY3QgeD0iNjA2IiB5PSIyNjAiIHdpZHRoPSIxMTAiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMmIyZjM2IiBzdHJva2U9IiMyYjJmMzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjYxIiB5PSIyODAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5BdXNsZWloZW48L3RleHQ+PHRleHQgeD0iMjk2IiB5PSIzMzYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkJlc2NocmVpYnVuZzwvdGV4dD48bGluZSB4MT0iMjk2IiB5MT0iMzYwIiB4Mj0iNjk2IiB5Mj0iMzYwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjI5NiIgeTE9IjM3NiIgeDI9IjY5NiIgeTI9IjM3NiIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyOTYiIHkxPSIzOTIiIHgyPSI2OTYiIHkyPSIzOTIiIHN0cm9rZT0iIzlhYTFhYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjk2IiB5MT0iNDA4IiB4Mj0iNTM2IiB5Mj0iNDA4IiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjk2IiB5PSI0NDYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPk9kZXI6IOKAnlp1IGRpZXNlbSBCdWNoIGdpYnQgZXMga2VpbmUgQmVzY2hyZWlidW5nLuKAnDwvdGV4dD48cmVjdCB4PSIyOTYiIHk9IjQ2NiIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIzMCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzlhYTFhYiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIzODYiIHk9IjQ4NiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkF1c3NvcnRpZXJlbiAoWnVzYXR6KTwvdGV4dD48cmVjdCB4PSI3NTAiIHk9IjEzMCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxMzAiIHJ4PSI2IiBmaWxsPSIjZmZmNGQ2IiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNzY2IiB5PSIxNTYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPldlbm4gYXVzZ2VsaWVoZW46PC90ZXh0PjxyZWN0IHg9Ijc2NiIgeT0iMTcwIiB3aWR0aD0iOTIiIGhlaWdodD0iMjAiIHJ4PSIxMCIgZmlsbD0iI2ZmZjRkNiIgc3Ryb2tlPSIjYjc3OTFmIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjgxMiIgeT0iMTg0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+YXVzZ2VsaWVoZW48L3RleHQ+PHRleHQgeD0iNzY2IiB5PSIyMTQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPmFuIEF5bGluPC90ZXh0PjxyZWN0IHg9Ijc2NiIgeT0iMjI0IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjMwIiByeD0iNSIgZmlsbD0iIzJiMmYzNiIgc3Ryb2tlPSIjMmIyZjM2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjgyNiIgeT0iMjQ0IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjZmZmZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+WnVyw7xja2dlYmVuPC90ZXh0PjxyZWN0IHg9Ijc1MCIgeT0iMjgwIiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjgwIiByeD0iNiIgZmlsbD0iI2ZkZWNlYSIgc3Ryb2tlPSIjYjQyMzE4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9Ijc2NiIgeT0iMzA2IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjYjQyMzE4IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5EYXMgQnVjaCBpc3Qgc2Nob24gYW48L3RleHQ+PHRleHQgeD0iNzY2IiB5PSIzMjYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiNiNDIzMTgiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkF5bGluIGF1c2dlbGllaGVuLjwvdGV4dD48dGV4dCB4PSI3NjYiIHk9IjM0OCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+KGplbWFuZCB3YXIgc2NobmVsbGVyKTwvdGV4dD4KPC9zdmc+Cg==" alt="Skizze der Ansicht eines Buchs"><figcaption><code>/books/3</code></figcaption></figure>
+          <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDQwIDYxMCIgd2lkdGg9IjEwNDAiIGhlaWdodD0iNjEwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldpcmVmcmFtZSBCdWNoIGF1Zm5laG1lbjogU3VjaGZlbGQsIFRyZWZmZXIgYWxzIEthY2hlbG4gbWl0IEtub3BmIElucyBSZWdhbCBzdGVsbGVuIG9kZXIgU3RlaHQgaW0gUmVnYWwsIEhpbndlaXNlIGbDvHIgTGFkZW4sIGtlaW5lIFRyZWZmZXIgdW5kIEZlaGxlciI+CjxyZWN0IHdpZHRoPSIxMDQwIiBoZWlnaHQ9IjYxMCIgZmlsbD0iI2ZmZmZmZiIvPgo8cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjUyIiByeD0iOCIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjMmIyZjM2IiBzdHJva2Utd2lkdGg9IjIiLz48dGV4dCB4PSI0NCIgeT0iNTIiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkZhY2hidWNocmVnYWw8L3RleHQ+PHRleHQgeD0iODIwIiB5PSI1MiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+UmVnYWw8L3RleHQ+PHRleHQgeD0iODkwIiB5PSI1MiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QnVjaCBhdWZuZWhtZW48L3RleHQ+PHRleHQgeD0iNDQiIHk9IjExOCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QnVjaCBhdWZuZWhtZW48L3RleHQ+PHRleHQgeD0iNDQiIHk9IjE1MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+VGl0ZWwgb2RlciBBdXRvciBpbiBkZXIgT3BlbiBMaWJyYXJ5IHN1Y2hlbjwvdGV4dD48cmVjdCB4PSI0NCIgeT0iMTYwIiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjM0IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjU0IiB5PSIxODIiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPnouIEIuIHNwcmluZyBib290PC90ZXh0PjxyZWN0IHg9IjU3NiIgeT0iMTYyIiB3aWR0aD0iOTAiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMmIyZjM2IiBzdHJva2U9IiMyYjJmMzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjIxIiB5PSIxODIiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5TdWNoZW48L3RleHQ+PHJlY3QgeD0iNDQiIHk9IjIyMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNTQiIHk9IjIzMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxNzAiIHJ4PSI2IiBmaWxsPSIjZjVmNmY4IiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTU0IDIzMEwyNTQgNDAwTTI1NCAyMzBMNTQgNDAwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjU4IiB5PSI0MjYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPlRpdGVsPC90ZXh0Pjx0ZXh0IHg9IjU4IiB5PSI0NDgiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPkF1dG9yPC90ZXh0PjxyZWN0IHg9IjU4IiB5PSI0NzAiIHdpZHRoPSIxOTIiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMmIyZjM2IiBzdHJva2U9IiMyYjJmMzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMTU0IiB5PSI0OTAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5JbnMgUmVnYWwgc3RlbGxlbjwvdGV4dD48cmVjdCB4PSIyODkiIHk9IjIyMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iMjk5IiB5PSIyMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0yOTkgMjMwTDQ5OSA0MDBNNDk5IDIzMEwyOTkgNDAwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjMwMyIgeT0iNDI2IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5UaXRlbDwvdGV4dD48dGV4dCB4PSIzMDMiIHk9IjQ0OCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QXV0b3I8L3RleHQ+PHJlY3QgeD0iMzAzIiB5PSI0NzAiIHdpZHRoPSIxOTIiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMzk5IiB5PSI0OTAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5TdGVodCBpbSBSZWdhbDwvdGV4dD48cmVjdCB4PSI1MzQiIHk9IjIyMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNTQ0IiB5PSIyMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik01NDQgMjMwTDc0NCA0MDBNNzQ0IDIzMEw1NDQgNDAwIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjU0OCIgeT0iNDI2IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyZjM2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5UaXRlbDwvdGV4dD48dGV4dCB4PSI1NDgiIHk9IjQ0OCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+QXV0b3I8L3RleHQ+PHJlY3QgeD0iNTQ4IiB5PSI0NzAiIHdpZHRoPSIxOTIiIGhlaWdodD0iMzAiIHJ4PSI1IiBmaWxsPSIjMmIyZjM2IiBzdHJva2U9IiMyYjJmMzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjQ0IiB5PSI0OTAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5JbnMgUmVnYWwgc3RlbGxlbjwvdGV4dD48cmVjdCB4PSI3NzkiIHk9IjIyMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMDAiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM5YWExYWIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNzg5IiB5PSIyMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTcwIiByeD0iNiIgZmlsbD0iI2Y1ZjZmOCIgc3Ryb2tlPSIjOWFhMWFiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9Ijg4OSIgeT0iMzE5IiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+S2VpbiBUaXRlbGJpbGQ8L3RleHQ+PHRleHQgeD0iNzkzIiB5PSI0MjYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyYjJmMzYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPlRpdGVsPC90ZXh0Pjx0ZXh0IHg9Ijc5MyIgeT0iNDQ4IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksICdTZWdvZSBVSScsIEFyaWFsLCBzYW5zLXNlcmlmIj5BdXRvcjwvdGV4dD48cmVjdCB4PSI3OTMiIHk9IjQ3MCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIzMCIgcng9IjUiIGZpbGw9IiMyYjJmMzYiIHN0cm9rZT0iIzJiMmYzNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI4ODkiIHk9IjQ5MCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgJ1NlZ29lIFVJJywgQXJpYWwsIHNhbnMtc2VyaWYiPklucyBSZWdhbCBzdGVsbGVuPC90ZXh0PjxyZWN0IHg9IjQ0IiB5PSI1NDgiIHdpZHRoPSI0NjAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZmZmNGQ2IiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjAiIHk9IjU3NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmYzNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+4oCeRGllIFN1Y2hlIGzDpHVmdCDigKbigJwgb2RlciDigJ5LZWluZSBUcmVmZmVyLuKAnDwvdGV4dD48cmVjdCB4PSI1MzAiIHk9IjU0OCIgd2lkdGg9IjQ3MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNmZGVjZWEiIHN0cm9rZT0iI2I0MjMxOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI1NDYiIHk9IjU3NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iI2I0MjMxOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiI+RGllIE9wZW4gTGlicmFyeSBpc3QgbmljaHQgZXJyZWljaGJhci4gIFtFcm5ldXQgdmVyc3VjaGVuXTwvdGV4dD4KPC9zdmc+Cg==" alt="Skizze zum Aufnehmen eines Buchs"><figcaption><code>/add</code></figcaption></figure>
+        </div>
+        <ol class="aufgabe">
+          <li>Zeichne die Kästen in die drei Skizzen.</li>
+          <li>Zeichne den Baum.</li>
+          <li>Fülle die Tabelle aus: <em>Komponente · Mutter · hinein · heraus · Service?</em></li>
+          <li>Schreibe auf, wo jede Angabe liegt.</li>
+        </ol>
+        <div class="timer" data-duration="900">15:00</div>
+      </section>
+
+      <!-- 22 · Selbst prüfen -->
+      <section class="slide-merksatz">
+        <h2>Prüfe deinen Plan selbst</h2>
+        <ul class="pruefen">
+          <li>Hat jede Adresse eine eigene Seitenkomponente?</li>
+          <li>Kann jedes Kind mit <strong>erfundenen Daten</strong> etwas anzeigen, ganz ohne Server?</li>
+          <li>Hört bei jedem Ausgang eine Mutter zu?</li>
+          <li>Steht jede Angabe an <strong>genau einer</strong> Stelle?</li>
+          <li>Zeigst du irgendwo zweimal dasselbe? Dann ist das eine Komponente.</li>
+          <li>Kannst du die Aufgabe jeder Komponente in einem Satz sagen?</li>
+        </ul>
+        <p class="kasten">Vergleiche mit einem anderen Paar. Wenn eure Bäume verschieden sind: Welche Frage habt ihr verschieden beantwortet?</p>
+      </section>
+
+    </div>
+  </div>
+  <script src="vendor/reveal.js/dist/reveal.js"></script>
+  <script src="vendor/mermaid/mermaid.min.js"></script>
+  <script src="vendor/codemirror/codemirror.js"></script>
+  <script src="vendor/codemirror/mode/javascript.js"></script>
+  <script src="vendor/codemirror/mode/xml.js"></script>
+  <script src="vendor/codemirror/mode/htmlmixed.js"></script>
+  <script src="vendor/codemirror/mode/css.js"></script>
+  <script src="js/primitives.js"></script>
+  <script src="js/simulationen.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'fade',
+      controls: true,
+      progress: true,
+      width: 1280,
+      height: 720,
+      margin: 0.06,
+    });
+    Presentation.init();
+    Simulationen.init();
+  </script>
+</body>
+</html>
