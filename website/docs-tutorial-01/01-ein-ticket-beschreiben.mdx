@@ -34,7 +34,7 @@ import solutionAssignee from '@site/src/data/solution-ab01-a5.json';
 >
 > Deshalb entsteht eine **Weboberfläche** für die Tickets. Dahinter braucht die Software für jedes Ticket eine **feste Form**, die solche Fehler gar nicht erst zulässt.
 >
-> **Dein Auftrag:** Beschreibe ein Ticket in TypeScript so genau, dass der **Compiler** Fehler findet, bevor sie jemand bemerkt. Dazu schreibst du die ersten drei kleinen Funktionen.
+> **Dein Auftrag:** Beschreibe ein Ticket in TypeScript so genau, dass der **Compiler** Fehler findet, bevor sie jemand bemerkt. Dazu bekommt das Ticket seine ersten drei Methoden.
 
 ## Lernziele
 
@@ -42,7 +42,7 @@ Nach Bearbeitung dieses Arbeitsblatts kannst du:
 
 - die Ausgabe von **Compiler** und **Tests** lesen und beide unterscheiden
 - erklären, warum ein Programm trotz **Typfehlern** läuft
-- Daten mit einem **Interface** beschreiben, mit optionalen und schreibgeschützten Feldern
+- eine **Klasse** in TypeScript schreiben, mit optionalen und schreibgeschützten Feldern
 - mit einem **Union-Typ** festlegen, welche Werte erlaubt sind
 - einen **Template-String** und den Operator `??` einsetzen
 
@@ -65,7 +65,7 @@ WebStorm fragt im Hintergrund denselben Compiler wie `npm run check` und unterst
 Am Anfang ist alles rot. Das ist die Arbeitsliste: Jede Aufgabe macht ein Stück davon grün.
 
 :::info Zum Nachschlagen
-Den Rechner einzurichten (Node.js, WebStorm, Git) erklärt die Anleitung [Entwicklungsumgebung einrichten](/vorbereitung/einrichten). Warum es TypeScript überhaupt gibt, erklärt das Infoblatt [Was ist TypeScript – und warum gibt es das?](/infoblaetter/warum-typescript). Wofür `interface`, `readonly` und Co. stehen, steht im Infoblatt [Typen: Daten beschreiben](/infoblaetter/typen). Du musst es nicht vorher lesen. Schlag nach, wenn dir ein Begriff fehlt.
+Den Rechner einzurichten (Node.js, WebStorm, Git) erklärt die Anleitung [Entwicklungsumgebung einrichten](/vorbereitung/einrichten). Warum es TypeScript überhaupt gibt, erklärt das Infoblatt [Was ist TypeScript – und warum gibt es das?](/infoblaetter/warum-typescript). Wofür `readonly`, `?` und `??` stehen, steht im Infoblatt [Typen: Daten beschreiben](/infoblaetter/typen), was Klassen von Java unterscheidet, im Infoblatt [Klassen in TypeScript](/infoblaetter/klassen). Du musst es nicht vorher lesen. Schlag nach, wenn dir ein Begriff fehlt.
 :::
 
 ## Aufgaben
@@ -117,7 +117,7 @@ npm run test:ab01
 
 Die Ausgabe hat drei Teile: **Oben** stehen die Namen der Tests, jeder mit einem ×, **darunter** die Fehlermeldungen der einzelnen Tests, und **ganz unten** stehen die Zahlen (`Tests … failed`). Alle Tests sind rot. **Notiere die Zahl** aus der letzten Zeile.
 
-Die Namen beginnen mit einem Buchstaben und einer Nummer, zum Beispiel `A3`. Der Buchstabe sagt dir, zu welchem Arbeitsblatt der Test gehört: `A` zu AB 01, `B` zu AB 02, `C` zu AB 03. Mit `npm run test:ab01` laufen nur die Tests mit **A**. Für die nächsten Arbeitsblätter gibt es `npm run test:ab02` und `npm run test:ab03`. Mit `npm test` laufen alle auf einmal, die Ausgabe ist dann sehr lang. `A1` und `A2` gibt es nur als Prüfungen des Compilers (in `src/types.check.ts`, mehr dazu in Aufgabe 3). Tests sind erst `A3` bis `A5`.
+Die Namen beginnen mit einem Buchstaben und einer Nummer, zum Beispiel `A3`. Der Buchstabe sagt dir, zu welchem Arbeitsblatt der Test gehört: `A` zu AB 01, `B` zu AB 02, `C` zu AB 03. Mit `npm run test:ab01` laufen nur die Tests mit **A**. Für die nächsten Arbeitsblätter gibt es `npm run test:ab02` und `npm run test:ab03`. Mit `npm test` laufen alle auf einmal, die Ausgabe ist dann sehr lang. `A2` gibt es nur als Prüfung des Compilers (in `src/types.check.ts`, mehr dazu in Aufgabe 3).
 
 <Task id="ts-ab01-a1-check">Lass jetzt den Compiler prüfen:</Task>
 
@@ -129,9 +129,9 @@ Du siehst mehrere Meldungen mit dem Text `Unused '@ts-expect-error' directive`. 
 
 ### Aufgabe 2 – Fehlermeldungen vorhersagen
 
-*Etwa 15 Minuten.*
+*Etwa 10 Minuten.*
 
-Öffne die Datei `explore/type-errors.ts`. Sie enthält vier Zeilen mit einem Typfehler (gekennzeichnet mit `(1)` bis `(4)`):
+Öffne die Datei `explore/type-errors.ts`. Sie enthält drei Zeilen mit einem Typfehler (gekennzeichnet mit `(1)` bis `(3)`):
 
 ```ts title="explore/type-errors.ts"
 const count: number = 'drei'; // (1)
@@ -144,15 +144,18 @@ function double(value: number): number {
   return value * 2;
 }
 console.log('double("4"):', double('4')); // (3)
-
-type Status = 'offen' | 'erledigt';
-const status: Status = 'wartet'; // (4)
-console.log('status:', status);
 ```
 
-Zwei Dinge in diesem Code sind neu für dich. `const` ist wie `final` in Java: Der Name zeigt danach immer auf denselben Wert, du schreibst fast immer `const`. Am Ende der Datei steht noch `export {};` mit einem Kommentar. Das macht die Datei zu einem eigenen Modul, mehr musst du dazu nicht wissen.
+**Das ist anders als in Java:**
 
-<Task id="ts-ab01-a2-predict">Der Compiler beanstandet alle vier Zeilen. **Bevor du etwas ausführst:** Überlege, was das Programm auf der Konsole ausgäbe, wenn man es trotz der Fehler starten würde. Trage deine Vermutung für die Zeilen `(1)` bis `(4)` ein und prüfe sie.</Task>
+- `const` ist wie `final`: Der Name zeigt danach immer auf denselben Wert. Du schreibst fast immer `const`.
+- Der Typ steht **hinter** dem Namen, mit einem Doppelpunkt: `count: number`. Für ganze Zahlen und Kommazahlen gibt es nur einen Typ, `number`.
+- `{ id: 1, title: 'Drucker defekt' }` ist ein **Objekt** mit zwei Feldern. Es entsteht direkt aus den geschweiften Klammern, ohne Klasse und ohne `new`.
+- `function double(…)` ist eine **Funktion**. Sie gehört zu keiner Klasse. `value` ist ihr Parameter, der Typ des Ergebnisses steht hinter den Klammern.
+
+Am Ende der Datei steht noch `export {};` mit einem Kommentar. Das macht die Datei zu einem eigenen Modul, mehr musst du dazu nicht wissen.
+
+<Task id="ts-ab01-a2-predict">Der Compiler beanstandet alle drei Zeilen. **Bevor du etwas ausführst:** Überlege, was das Programm auf der Konsole ausgäbe, wenn man es trotz der Fehler starten würde. Trage deine Vermutung für die Zeilen `(1)` bis `(3)` ein und prüfe sie.</Task>
 
 <FillInTable
   storageKey="ts-ab01-a2-prediction"
@@ -163,7 +166,6 @@ Zwei Dinge in diesem Code sind neu für dich. `const` ist wie `final` in Java: D
     {id: 'z1', links: <><code>(1)</code> <code>console.log('count:', count)</code></>, loesung: 'drei', klartext: 'count: drei'},
     {id: 'z2', links: <><code>(2)</code> <code>console.log('title:', ticket.tilte)</code></>, loesung: 'undefined', klartext: 'title: undefined (das Feld heißt title, tilte gibt es nicht)'},
     {id: 'z3', links: <><code>(3)</code> <code>double('4')</code></>, loesung: '8', klartext: '8 (JavaScript macht aus dem Text "4" bei der Multiplikation die Zahl 4)'},
-    {id: 'z4', links: <><code>(4)</code> <code>console.log('status:', status)</code></>, loesung: 'wartet', klartext: 'status: wartet'},
   ]}
 />
 
@@ -187,164 +189,155 @@ npm run errors:run
 ```
 
 :::info Das Wichtigste aus diesem Arbeitsblatt
-Das Programm läuft, obwohl der Compiler vier Fehler gemeldet hat. Der Grund: **Typen gibt es nur beim Schreiben.** Der Compiler prüft deinen Code *bevor* er läuft und entfernt die Typen danach. Das fertige JavaScript weiß nichts mehr von `number` oder `Status`.
+Das Programm läuft, obwohl der Compiler drei Fehler gemeldet hat. Der Grund: **Typen gibt es nur beim Schreiben.** Der Compiler prüft deinen Code *bevor* er läuft und entfernt die Typen danach. Das fertige JavaScript weiß nichts mehr von `number`.
 
 Ein Typfehler bricht also nichts ab. Er **warnt** nur, und zwar zu einem Zeitpunkt, an dem der Fehler noch billig ist. Deshalb sind beide Prüfer wichtig: Die Tests zeigen, ob der Code das Richtige tut, und der Compiler zeigt, ob die Typen stimmen.
 :::
 
 <Task id="ts-ab01-a2-note">Notiere in einem Satz, warum Zeile `(3)` besonders gefährlich ist.</Task>
 
-### Aufgabe 3 – Das Ticket beschreiben
+### Aufgabe 3 – Die Klasse `Ticket`
 
 *Etwa 20 Minuten.*
 
-Ein Ticket besteht aus diesen Feldern:
+Ein Ticket besteht aus diesen Angaben:
 
 | Feld | Bedeutung | Beispiel | Pflicht? |
 |---|---|---|---|
-| `id` | Nummer des Tickets, ändert sich nie | `7` | ja, **nur lesbar** |
+| `id` | Nummer des Tickets | `7` | ja |
 | `title` | Kurzbeschreibung | `'Drucker defekt'` | ja |
 | `status` | Bearbeitungsstand | `'offen'` | ja |
 | `priority` | 1 = hoch, 2 = mittel, 3 = niedrig | `1` | ja |
-| `assignee` | Wer sich kümmert, kann noch niemand sein | `'Mara Voss'` | **nein** |
 | `createdAt` | Datum der Meldung | `'2026-11-02'` | ja |
+| `assignee` | Wer sich kümmert, kann noch niemand sein | `'Mara Voss'` | **nein** |
 
-<Task id="ts-ab01-a3-open">Öffne `src/ticket.ts`. Dort steht als Platzhalter `export type Ticket = any;` (was `any` bedeutet, erfährst du gleich unter dem Gerüst). Ersetze die Zeile durch ein **Interface**, das die Form eines Tickets beschreibt, und ergänze die vier fehlenden Felder. Vorerst ist `status` ein Text (`string`) und `priority` eine Zahl (`number`). `assignee` und `createdAt` sind ebenfalls Texte, auch das Datum (Begründung unten). Der Block unten ersetzt die alte Zeile **ganz**, lösche sie also.</Task>
+Wie in Java schreibst du dafür eine **Klasse** mit Feldern und einem Konstruktor. Für die ersten beiden Felder sähe sie so aus:
 
-:::info Meldet der Compiler „Duplicate …“?
-Dann steht derselbe Name zweimal in der Datei, zum Beispiel `Duplicate identifier 'Ticket'` oder `Duplicate function implementation`. Du hast die alte Version nicht gelöscht. Entferne sie: Was im Block steht, ersetzt sie **vollständig**. Das gilt in diesem Arbeitsblatt für jeden Block, der eine ganze Funktion oder ein ganzes Interface zeigt.
-:::
-
-```ts title="src/ticket.ts"
-export interface Ticket {
+```ts
+export class Ticket {
   readonly id: number;
-  title: string;
-  // Ergänze: status, priority, assignee (optional!) und createdAt
+  readonly title: string;
+
+  constructor(id: number, title: string) {
+    this.id = id;
+    this.title = title;
+  }
 }
 ```
 
-<details>
-<summary>Tipp: Wie macht man ein Feld optional?</summary>
+- Der Konstruktor heißt immer `constructor`, nicht wie die Klasse.
+- `readonly` entspricht `final`: Das Feld bekommt seinen Wert im Konstruktor und ändert sich danach nie.
+- Getter brauchst du nicht. Ohne `private` ist ein Feld von außen lesbar (`ticket.title`), und `readonly` verhindert, dass es jemand ändert.
 
-Mit einem Fragezeichen hinter dem Namen: `assignee?: string;`. Dann darf das Feld fehlen. Liest du es trotzdem, ist sein Wert `undefined`. Der Compiler erinnert dich später daran, diesen Fall zu behandeln.
+Jede Angabe steht hier dreimal: als Feld, als Parameter und in der Zuweisung. TypeScript hat dafür eine Kurzform, die es in Java nicht gibt: Schreibst du `readonly` vor einen **Konstruktorparameter**, wird der Parameter gleichzeitig zum Feld und bekommt den übergebenen Wert. Dieselbe Klasse in der Kurzform:
+
+```ts
+export class Ticket {
+  constructor(
+    readonly id: number,
+    readonly title: string,
+  ) {}
+}
+```
+
+Die Felder und die Zuweisungen entfallen, deshalb bleibt der Körper des Konstruktors leer: `{}`. So schreibst du dein Ticket. Die lange Form mit Feldern über dem Konstruktor brauchst du wieder bei den Komponenten in Angular.
+
+<Task id="ts-ab01-a3-open">Öffne `src/ticket.ts`. In der Klasse `Ticket` stehen als Platzhalter sechs Felder vom Typ `any` und ein Konstruktor, der nichts tut. **Ersetze** beides durch einen Konstruktor in der Kurzform, mit allen sechs Angaben in der Reihenfolge der Tabelle. Vorerst ist `status` ein Text (`string`) und `priority` eine Zahl (`number`). `createdAt` und `assignee` sind Texte. Die vier Methoden darunter bleiben stehen.</Task>
+
+Ein Ticket kann ohne Bearbeiter sein. Ein Fragezeichen macht eine Angabe **optional**: `readonly assignee?: string`. Fehlt sie, ist ihr Wert `undefined`. Optionale Parameter stehen am Ende der Liste.
+
+<details>
+<summary>Lösung: Konstruktor</summary>
+
+```ts title="src/ticket.ts"
+export class Ticket {
+  constructor(
+    readonly id: number,
+    readonly title: string,
+    readonly status: string,
+    readonly priority: number,
+    readonly createdAt: string,
+    readonly assignee?: string,
+  ) {}
+
+  // … die vier Methoden
+}
+```
 
 </details>
 
-**Was war das `any`?** Mit `type Name = …` gibst du einem Typ einen Namen. Der Starter hatte `Ticket` vorerst mit `any` belegt: Ein Wert vom Typ `any` darf alles sein, und der Compiler prüft **nichts** daran. Mit `any` hättest du `ticket.titel` oder `ticket.id = 'abc'` schreiben können, und es hätte keine Meldung gegeben. Deshalb übersetzte das Projekt am Anfang fehlerfrei, obwohl noch kein Typ beschrieben war.
-
-Das erklärt auch die Meldungen `Unused '@ts-expect-error' directive` aus Aufgabe 1: Die Prüfungen in `src/types.check.ts` erwarten Fehler, aber mit `any` verbietet der Compiler nichts. Du ersetzt Platzhalter für Platzhalter durch echte Typen, und die Meldungen verschwinden nach und nach. In deinen eigenen Programmen solltest du `any` möglichst nie schreiben, weil es genau die Prüfung abschaltet, wegen der es TypeScript gibt. Mehr dazu steht im Infoblatt [Typen: Daten beschreiben](/infoblaetter/typen).
-
-**Warum ein Interface und keine Klasse?** In Java hättest du für das Ticket eine Klasse geschrieben, mit Feldern, Konstruktor, Gettern und Settern, und Tickets mit `new Ticket(...)` erzeugt. In TypeScript gehst du bei Daten oft einen einfacheren Weg: Ein Ticket ist ein gewöhnliches Objekt, das du direkt hinschreibst oder als JSON vom Server bekommst:
-
-```ts
-const ticket = { id: 7, title: 'Drucker defekt', status: 'offen' };
-```
-
-Ein `interface` legt nur fest, **welche Felder** so ein Objekt haben muss und welche Typen sie haben. Es ist keine Vorlage, aus der man Objekte erzeugt: Es hat keinen Konstruktor, du benutzt kein `new`, und nach dem Kompilieren ist es verschwunden. Der Compiler prüft damit nur, ob ein Objekt passt.
-
-| Java | TypeScript |
-|---|---|
-| `class Ticket` mit Feldern, Konstruktor und Gettern | `interface Ticket` nur mit den Feldern |
-| `new Ticket(7, "Drucker defekt")` | `{ id: 7, title: 'Drucker defekt' }` |
-| Die Klasse gibt es auch zur Laufzeit | Das Interface gibt es nur beim Schreiben |
-| Ein Java-`interface` ist ein Vertrag mit Methoden, den Klassen erfüllen | Ein TypeScript-`interface` beschreibt die Form von Daten |
-
-Klassen gibt es in TypeScript auch. Du brauchst sie, wenn ein Objekt eigenes Verhalten und einen eigenen Zustand hat. Das kommt in AB 03.
-
-:::info Warum ist `createdAt` ein Text und kein `Date`?
-Einen Datentyp für Datum und Uhrzeit gibt es: `Date`. Er ist in JavaScript eingebaut, du erzeugst ihn mit `new Date('2026-11-02')`. Ein reines Datum wie `LocalDate` in Java kennt JavaScript aber nicht, ein `Date` ist immer ein Zeitpunkt mit Uhrzeit.
-
-Der wichtigere Grund: **JSON hat keinen Datentyp für Datum.** Ein Datum kommt vom Server als Text an, zum Beispiel `"2026-11-02"`, und `response.json()` macht daraus kein `Date`. Würdest du `createdAt: Date` schreiben, behauptest du etwas, das zur Laufzeit nicht stimmt: Der Compiler glaubt dir, und `ticket.createdAt.getFullYear()` stürzt ab, weil dort ein Text liegt. Genau dieses Problem lernst du in AB 03 kennen („der Compiler glaubt dir“).
-
-Darum ist das Datum hier ein Text im Format `'JJJJ-MM-TT'` (ISO 8601, zum Beispiel `'2026-11-02'`). Dieses Format sortiert sich als Text schon in Datumsreihenfolge. Brauchst du später ein `Date`, wandelst du den Text an der Stelle um: `new Date(ticket.createdAt)`.
+:::info Warum ist `createdAt` ein Text und kein Datum?
+Ein reines Datum wie `LocalDate` in Java kennt JavaScript nicht. Es gibt nur `Date`, und das ist immer ein Zeitpunkt mit Uhrzeit. Auch ein Server schickt ein Datum als Text, denn JSON hat keinen Datentyp dafür. Das Format `'JJJJ-MM-TT'` (ISO 8601) sortiert sich als Text schon in Datumsreihenfolge.
 :::
 
-<Task id="ts-ab01-a3-check">Lass den Compiler prüfen:</Task>
+<Task id="ts-ab01-a3-test">Starte `npm run test:ab01`. Der Test `A1 Konstruktor` ist jetzt grün.</Task>
 
-```bash
-npm run check
-```
+<Task id="ts-ab01-a3-check">Lass den Compiler prüfen: `npm run check`. Statt acht Meldungen sind nur noch **drei** übrig.</Task>
 
-Statt acht Meldungen sind jetzt nur noch **drei** übrig. Öffne `src/types.check.ts` und suche die Zeilen. In dieser Datei steht über jeder Meldung, was der Compiler dort **melden müsste**:
+**Was die Meldungen bedeuten.** Öffne `src/types.check.ts`. In dieser Datei steht über jeder Zeile, was der Compiler dort **melden müsste**:
 
 ```ts
 // @ts-expect-error A2: Als Status ist nur "offen", "in Arbeit" oder "erledigt" erlaubt
-const invalidStatus: Ticket = { ...valid, status: 'wartet' };
+const invalidStatus = new Ticket(1, 'Test', 'wartet', 1, '2026-11-02');
 ```
 
-Die Zeile sagt: „Hier MUSS ein Fehler kommen.“ Kommt keiner, meldet der Compiler `Unused '@ts-expect-error' directive`: Dein Typ ist an dieser Stelle noch zu locker. Du siehst also genau, was deine Typen noch nicht verbieten.
+Der Kommentar sagt: „Hier MUSS ein Fehler kommen.“ Kommt keiner, meldet der Compiler `Unused '@ts-expect-error' directive`: Dein Typ ist an dieser Stelle noch zu locker. Am Anfang waren das alle acht Stellen, denn der Starter hatte überall `any`. Ein Wert vom Typ `any` darf alles sein, und der Compiler prüft **nichts** daran. In deinen eigenen Programmen solltest du `any` möglichst nie schreiben, weil es genau die Prüfung abschaltet, wegen der es TypeScript gibt.
 
 <Task id="ts-ab01-a3-read">Lies die drei übrigen Kommentare. Sie beginnen alle mit `A2`: Sie warten darauf, dass du in Aufgabe 4 die erlaubten Werte festlegst.</Task>
 
-<details>
-<summary>Probiere: Was macht readonly?</summary>
-
-Entferne in `src/ticket.ts` kurz das Wort `readonly` vor `id` und starte `npm run check`. Es kommt eine **zusätzliche** Meldung: Der Compiler verbietet `valid.id = 2` nun nicht mehr, deshalb ist die Prüfung in `types.check.ts` überflüssig. Setze `readonly` danach wieder ein.
-
-</details>
+:::note Interfaces in fremdem Code
+In fremdem Angular-Code siehst du für reine Daten oft ein `interface` statt einer Klasse. Was das ist und wann du es brauchst, lernst du im Tutorial zu den TV-Serien.
+:::
 
 ### Aufgabe 4 – Erlaubte Werte festlegen
 
-*Etwa 15 Minuten.*
+*Etwa 10 Minuten.*
 
 Ein Text darf alles sein, auch `'wartet'` oder ein Tippfehler wie `'ofen'`. Für den Status gibt es aber nur drei gültige Werte. Der Compiler kann das prüfen, wenn du ihm die erlaubten Werte nennst.
 
-<Task id="ts-ab01-a4-predict">Vorhersage: Das Ticket `{ ...valid, status: 'wartet' }` steht in `types.check.ts` (`...valid` heißt: alle Felder von `valid` übernehmen und `status` überschreiben, mehr dazu in AB 02). Meldet der Compiler dafür **im Moment** einen Fehler? Schau nach, ob deine Vermutung stimmt.</Task>
-
-<Task id="ts-ab01-a4-types">Ersetze in `src/ticket.ts` die beiden Zeilen mit `any` durch zwei **Union-Typen**: Ein Union-Typ listet die erlaubten Werte auf, getrennt durch `|` (gesprochen „oder“).</Task>
+<Task id="ts-ab01-a4-types">Ersetze in `src/ticket.ts` die beiden Zeilen mit `any` durch zwei **Union-Typen**: Ein Union-Typ listet die erlaubten Werte auf, getrennt durch `|` (gesprochen „oder“). Mit `type Name = …` gibst du einem Typ einen Namen.</Task>
 
 ```ts title="src/ticket.ts"
 export type Status = 'offen' | 'in Arbeit' | 'erledigt';
 export type Priority = 1 | 2 | 3;
 ```
 
-<Task id="ts-ab01-a4-use">Benutze die neuen Typen im Interface: `status: Status;` und `priority: Priority;`.</Task>
+<Task id="ts-ab01-a4-use">Benutze die neuen Typen im Konstruktor: `readonly status: Status` und `readonly priority: Priority`.</Task>
 
 <Task id="ts-ab01-a4-check">Starte `npm run check`. Es bleibt **keine** Meldung übrig: Der Compiler ist zufrieden.</Task>
 
-<Task id="ts-ab01-a4-editor">Probiere den Editor aus: Tippe irgendwo in `ticket.ts` die Zeile `const s: Status = '` und warte kurz. WebStorm schlägt dir jetzt die drei erlaubten Werte vor. Lösche die Zeile wieder.</Task>
+<Task id="ts-ab01-a4-editor">Probiere den Editor aus: Tippe am Ende von `ticket.ts` die Zeile `const s: Status = '` und warte kurz. WebStorm schlägt dir die drei erlaubten Werte vor. Lösche die Zeile wieder.</Task>
 
-:::tip Warum das hilft
-Ein Typ ist mehr als eine Prüfung: Er erzählt dem Editor, was du meinst. Mit `Status` schlägt WebStorm die drei Werte vor, und ein Tippfehler wird sofort rot unterstrichen. Das ist später in Angular sehr viel wert, zum Beispiel bei Eingaben von Komponenten.
-:::
+### Aufgabe 5 – Drei Methoden schreiben
 
-### Aufgabe 5 – Drei Funktionen schreiben
+*Etwa 25 Minuten.*
 
-*Etwa 30 Minuten.*
+Ein Ticket soll Fragen über sich selbst beantworten können: Wie zeige ich dich an? Bist du dringend? Wer kümmert sich um dich? Dafür bekommt die Klasse drei **Methoden**. Zu jeder gibt es Tests, die du als Arbeitsliste nutzt.
 
-Jetzt kommen die ersten Funktionen. Für jede gibt es Tests, die du als Arbeitsliste nutzt: Lies zuerst die Namen der Tests in der Ausgabe von `npm run test:ab01`, dann schreibst du die Funktion.
+#### A3: `describe`
 
-#### A3: `describeTicket`
+Die Methode **gibt einen Text zurück**, eine Zeile für die Anzeige.
 
-Die Funktion bekommt ein Ticket und **gibt einen Text zurück**, eine Zeile für die Anzeige. Sie schreibt nichts auf die Konsole: Sie liefert den Text mit `return` an den Aufrufer. Was der damit macht, ist seine Sache. Im Moment sind das die Tests, später die Oberfläche.
-
-| Ticket | Ergebnis |
+| Ticket | Ergebnis von `ticket.describe()` |
 |---|---|
 | Nummer 7, Titel `Drucker defekt`, Status `offen` | `#7 Drucker defekt [offen]` |
 
-Diese Funktion bekommst du als Vorlage zum Übernehmen. Die Erklärung dazu folgt direkt darunter.
-
-<Task id="ts-ab01-a5-describe">Öffne `src/ticket.ts`. Ersetze in `describeTicket` **nur** die Zeile `throw new Error('TODO A3: describeTicket');` durch die Zeile mit `return`. Die Zeile mit `export function` bleibt stehen. Die Funktion sieht danach so aus:</Task>
+<Task id="ts-ab01-a5-describe">Ersetze in `describe` die Zeile `throw new Error('TODO A3: describe');` durch die Zeile mit `return`:</Task>
 
 ```ts title="src/ticket.ts"
-export function describeTicket(ticket: Ticket): string {
-  return `#${ticket.id} ${ticket.title} [${ticket.status}]`;
-}
+  describe(): string {
+    return `#${this.id} ${this.title} [${this.status}]`;
+  }
 ```
 
-<Task id="ts-ab01-a5-describe-test">Starte `npm run test:ab01`. Die Tests `A3 describeTicket` sind jetzt grün.</Task>
+**So funktioniert die Methode:**
 
-**So funktioniert die Funktion:**
+- `describe(): string` ist der Kopf der Methode. Der Typ des Ergebnisses steht hinter den Klammern.
+- Auf die eigenen Felder greifst du mit `this.` zu. In Java darfst du `this` meistens weglassen, in TypeScript ist es **immer nötig**.
+- Der Text steht zwischen **Backticks** und heißt **Template-String**. Mit `${…}` setzt du an dieser Stelle einen Wert ein. Alles andere, das `#`, die Leerzeichen und die eckigen Klammern, bleibt als Text stehen. In Java hättest du die Teile mit `+` verbunden.
+- Den Backtick tippst du auf der deutschen Tastatur mit **Umschalt + ´** (die Taste rechts neben dem ß) und danach der **Leertaste**.
 
-- `describeTicket(ticket: Ticket): string` ist der Kopf der Funktion. Anders als in Java steht der Typ **hinter** dem Namen: `ticket: Ticket` heißt „Parameter `ticket` vom Typ `Ticket`“, und `: string` hinter den Klammern ist der Typ des Ergebnisses.
-- `return` gibt den Text an den Aufrufer zurück. Die `throw`-Zeile davor war nur der Platzhalter: Sie bricht das Programm mit einem Fehler ab, deshalb waren die Tests rot.
-- Der Text steht zwischen **Backticks** und heißt **Template-String**. Mit `${…}` setzt du an dieser Stelle einen Wert ein, hier den Wert eines Feldes: `${ticket.id}` ist die Nummer, `${ticket.title}` der Titel. Alles andere, das `#`, die Leerzeichen und die eckigen Klammern, bleibt als Text stehen. Aus dem Ticket von oben wird `#7 Drucker defekt [offen]`.
-- In Java hättest du die Teile mit `+` verbunden: `"#" + ticket.getId() + " " + ticket.getTitle() + …`. Das geht in TypeScript auch. Der Template-String ist lesbarer. Beachte außerdem: Auf die Felder greifst du direkt zu (`ticket.id`), es gibt keine Getter.
-- Den Backtick tippst du auf der deutschen Tastatur mit **Umschalt + ´** (die Taste rechts neben dem ß) und danach der **Leertaste**. Die Taste wartet sonst auf einen Buchstaben, den sie mit dem Akzent versehen soll, und die Leertaste setzt den Backtick allein.
-
-Mehr zu Template-Strings steht im Infoblatt [Typen](/infoblaetter/typen).
-
-<Task id="ts-ab01-a5-describe-typo">Probiere, was der Typ dir hier bringt: Ändere `${ticket.status}` kurz in `${ticket.statu}`. WebStorm unterstreicht den Fehler sofort rot, und `npm run check` meldet, dass es das Feld nicht gibt. Mach die Änderung wieder rückgängig.</Task>
+<Task id="ts-ab01-a5-describe-test">Starte `npm run test:ab01`. Die Tests `A3 describe` sind jetzt grün.</Task>
 
 #### A4: `isUrgent`
 
@@ -358,58 +351,46 @@ Zum Vergleichen schreibst du in TypeScript `===` (gleich) und `!==` (ungleich), 
 
 #### A5: `assigneeName`
 
-Die Funktion liefert den Namen der bearbeitenden Person als Text. Gibt es keine, ist das Ergebnis der Text `nicht zugewiesen`.
+Die Methode liefert den Namen der bearbeitenden Person. Gibt es keine, ist das Ergebnis der Text `nicht zugewiesen`.
 
-| Ticket | Ergebnis |
-|---|---|
-| `assignee` ist `'Mara Voss'` | `Mara Voss` |
-| Das Feld `assignee` fehlt | `nicht zugewiesen` |
-
-Das Feld `assignee` ist optional (Aufgabe 3). Fehlt es, ist sein Wert `undefined`. Auch diese Funktion bekommst du als Vorlage zum Übernehmen, die Erklärung folgt direkt darunter.
-
-<Task id="ts-ab01-a5-assignee">Ersetze in `assigneeName` **nur** die Zeile `throw new Error('TODO A5: assigneeName');` durch die Zeile mit `return`. Die Zeile mit `export function` bleibt stehen. Die Funktion sieht danach so aus:</Task>
+<Task id="ts-ab01-a5-assignee">Ersetze in `assigneeName` die Zeile `throw new Error('TODO A5: assigneeName');` durch die Zeile mit `return`:</Task>
 
 ```ts title="src/ticket.ts"
-export function assigneeName(ticket: Ticket): string {
-  return ticket.assignee ?? 'nicht zugewiesen';
-}
+  assigneeName(): string {
+    return this.assignee ?? 'nicht zugewiesen';
+  }
 ```
 
-<Task id="ts-ab01-a5-assignee-test">Starte `npm run test:ab01`. Die drei Tests `A5 assigneeName` sind jetzt grün.</Task>
-
-**Was bedeutet `??`?**
-
-`??` heißt: „Nimm den linken Wert. Fehlt er (`undefined` oder `null`), nimm den rechten.“ In Java würdest du schreiben: `ticket.getAssignee() != null ? ticket.getAssignee() : "nicht zugewiesen"`. `??` ist die Kurzform dafür.
+**Was bedeutet `??`?** „Nimm den linken Wert. Fehlt er (`undefined` oder `null`), nimm den rechten.“ In Java würdest du schreiben: `assignee != null ? assignee : "nicht zugewiesen"`.
 
 | Ausdruck | Ergebnis | Warum |
 |---|---|---|
 | `undefined ?? 'nicht zugewiesen'` | `'nicht zugewiesen'` | links fehlt der Wert |
-| `null ?? 'nicht zugewiesen'` | `'nicht zugewiesen'` | `null` heißt auch „kein Wert“ |
 | `'Mara Voss' ?? 'nicht zugewiesen'` | `'Mara Voss'` | links steht ein Wert |
 | `'' ?? 'nicht zugewiesen'` | `''` | ein leerer Text ist ein Wert und bleibt |
 
-Der Typ von `ticket.assignee` ist `string | undefined`, gesprochen „Text **oder** undefined“. Hinter dem `??` steht ein Text. Damit ist das Ergebnis der ganzen Zeile immer ein `string`, und genau das verlangt der Rückgabetyp der Funktion.
+<Task id="ts-ab01-a5-assignee-test">Starte `npm run test:ab01`. Alle Tests sind jetzt grün.</Task>
 
-<Task id="ts-ab01-a5-assignee-check">Probiere, was der Compiler dazu sagt: Lösche kurz ` ?? 'nicht zugewiesen'`. WebStorm unterstreicht die Zeile rot, und auch `npm run check` meldet `Type 'string | undefined' is not assignable to type 'string'`. Der Compiler lässt nicht zu, dass du den Fall „kein Bearbeiter“ vergisst. Setze den Teil danach wieder ein.</Task>
+<Task id="ts-ab01-a5-assignee-check">Probiere, was der Compiler dazu sagt: Lösche kurz ` ?? 'nicht zugewiesen'`. WebStorm unterstreicht die Zeile rot und meldet `Type 'string | undefined' is not assignable to type 'string'`. `string | undefined` heißt „Text **oder** nichts“. Der Compiler lässt nicht zu, dass du den Fall „kein Bearbeiter“ vergisst. Setze den Teil danach wieder ein.</Task>
 
 <details>
 <summary>Zusatz: Warum nicht `||`?</summary>
 
 In Java kennst du `||` als „oder“ für Wahrheitswerte. In JavaScript und TypeScript wählt `||` außerdem den rechten Wert, wenn der linke „unecht“ ist. Das ist mehr als „fehlt“: Unecht sind der leere Text `''`, die Zahl `0`, `false`, `undefined` und `null`. Du wirst `||` in fremdem Code oft sehen.
 
-Probiere es aus: Ersetze `??` kurz durch `||` und starte `npm run test:ab01`. Ein Test wird rot, nämlich `ein leerer Name ist ein Name und wird nicht ersetzt`. Er prüft ein Ticket mit dem leeren Namen `''`. `||` ersetzt ihn durch `nicht zugewiesen`, `??` lässt ihn stehen. Setze danach wieder `??` ein.
-
-Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirklich etwas fehlt.
+Probiere es aus: Ersetze `??` kurz durch `||` und starte `npm run test:ab01`. Ein Test wird rot, nämlich `ein leerer Name ist ein Name und wird nicht ersetzt`. Setze danach wieder `??` ein.
 
 </details>
 
 <Solution daten={solutionAssignee} titel="Musterlösung für A5: assigneeName" />
 
-<Solution daten={solution} titel="Die ganze Datei src/ticket.ts (Typen und alle drei Funktionen)" />
+<Solution daten={solution} titel="Die ganze Datei src/ticket.ts nach diesem Arbeitsblatt" />
+
+In der Klasse steht noch die Methode `withStatus` mit einem `TODO C1`. Sie gehört zu AB 03.
 
 ### Aufgabe 6 – Prüfen
 
-*Etwa 10 Minuten.*
+*Etwa 5 Minuten.*
 
 <Task id="ts-ab01-a6-all">Führe die folgenden Testfälle aus und halte die Ergebnisse fest.</Task>
 
@@ -421,7 +402,7 @@ Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirkl
       beschreibung: 'Die Tests zu AB 01 sind grün',
       vorbedingung: 'Aufgaben 3 bis 5 sind erledigt',
       schritte: ['npm run test:ab01 ausführen'],
-      erwartet: <>Alle neun Tests der Gruppen <code>A3</code>, <code>A4</code> und <code>A5</code> sind grün.</>
+      erwartet: <>Alle zehn Tests der Gruppen <code>A1</code>, <code>A3</code>, <code>A4</code> und <code>A5</code> sind grün.</>
     },
     {
       id: 'TF-02',
@@ -429,20 +410,6 @@ Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirkl
       vorbedingung: 'Aufgaben 3 und 4 sind erledigt',
       schritte: ['npm run check ausführen'],
       erwartet: <>Der Compiler meldet nichts mehr.</>
-    },
-    {
-      id: 'TF-03',
-      beschreibung: 'readonly schützt die id',
-      vorbedingung: 'TF-02 ist erfüllt',
-      schritte: ['In ticket.ts das Wort readonly vor id entfernen', 'npm run check ausführen', 'readonly wieder einsetzen'],
-      erwartet: <>Es kommt eine <b>zusätzliche</b> Meldung <code>Unused '@ts-expect-error' directive</code> bei der Zeile <code>valid.id = 2</code>. Nach dem Einsetzen ist sie wieder weg.</>
-    },
-    {
-      id: 'TF-04',
-      beschreibung: 'Ein Typfehler stoppt das Programm nicht',
-      vorbedingung: 'Das Projekt ist installiert',
-      schritte: ['npm run errors:run ausführen'],
-      erwartet: <>Vier Zeilen Ausgabe: <code>count: drei</code>, <code>title: undefined</code>, <code>double("4"): 8</code> und <code>status: wartet</code>.</>
     }
   ]}
 />
@@ -452,7 +419,9 @@ Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirkl
 :::tip Das hast du gelernt
 - Der **Compiler** (`npm run check`) prüft Typen, die **Tests** (`npm run test:ab01`) prüfen Verhalten. Beides ist nötig.
 - **Typen gibt es nur beim Schreiben:** Das Programm läuft auch mit Typfehlern, weil die Typen beim Kompilieren verschwinden.
-- Ein **Interface** beschreibt die Form von Daten. Optionale Felder tragen ein `?`, unveränderliche das Wort `readonly`.
+- Eine **Klasse** hält Daten und das Verhalten dazu zusammen. Optionale Felder tragen ein `?`, unveränderliche das Wort `readonly`.
+- Ein **Konstruktorparameter mit `readonly`** ist gleichzeitig ein Feld. Das erspart die Felder und die Zuweisungen.
+- Auf die eigenen Felder greifst du immer mit **`this.`** zu.
 - Ein **Union-Typ** wie `'offen' | 'in Arbeit' | 'erledigt'` erlaubt nur die genannten Werte und gibt dem Editor Vorschläge.
 - Ein **Template-String** setzt Werte mit `${…}` in einen Text ein.
 - `??` ersetzt nur `undefined` und `null`, ein leerer Text bleibt ein Wert. Für optionale Felder ist meistens `??` richtig.
@@ -465,7 +434,7 @@ Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirkl
 3. Was ist der Unterschied zwischen `status: string` und `status: Status` (mit dem Union-Typ)?
 4. Was liefert `undefined ?? 'nicht zugewiesen'`, und was liefert `'' ?? 'nicht zugewiesen'`?
 5. Ein Kollege schreibt `status: any`. Was geht dadurch verloren?
-6. Wozu dient `readonly` bei `id`? Wann meldet der Compiler dann einen Fehler?
+6. Was bewirkt `readonly` vor einem Konstruktorparameter? Nenne beide Wirkungen.
 
 <details>
 <summary>Antworten</summary>
@@ -475,6 +444,6 @@ Für optionale Felder ist meistens `??` richtig, weil es nur ersetzt, wenn wirkl
 3. `string` erlaubt jeden Text, auch `'wartet'` und Tippfehler. Der Union-Typ erlaubt nur die drei genannten Werte. Der Compiler meldet alles andere, und der Editor schlägt die gültigen Werte vor.
 4. `undefined ?? 'nicht zugewiesen'` liefert `'nicht zugewiesen'`, weil links der Wert fehlt. `'' ?? 'nicht zugewiesen'` liefert `''`, weil `??` nur bei `undefined` und `null` ersetzt und ein leerer Text ein Wert ist.
 5. Mit `any` prüft der Compiler das Feld nicht mehr. Falsche Werte und Tippfehler fallen nicht auf, und der Editor kann keine Vorschläge machen. `any` schaltet die Prüfung für diese Stelle aus.
-6. `readonly` schützt die Nummer davor, nachträglich geändert zu werden. Der Compiler meldet einen Fehler, sobald jemand zum Beispiel `ticket.id = 5` schreibt.
+6. Der Parameter wird gleichzeitig zu einem Feld der Klasse, und dieses Feld lässt sich nachträglich nicht ändern: Der Compiler meldet einen Fehler, sobald jemand zum Beispiel `ticket.id = 5` schreibt.
 
 </details>

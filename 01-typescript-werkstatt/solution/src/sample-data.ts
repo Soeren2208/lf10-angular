@@ -1,13 +1,14 @@
 // Beispieldaten der Support-Abteilung. Sie sind vorgegeben und werden von den Tests benutzt.
-import type { Ticket } from './ticket';
+// Reihenfolge der Angaben: Nummer, Titel, Status, Priorität, Datum der Meldung, Bearbeiter (darf fehlen)
+import { Ticket } from './ticket';
 
-export const sampleTickets: Ticket[] = [
-  { id: 1, title: 'VPN-Zugang für neue Mitarbeiterin einrichten', status: 'erledigt', priority: 3, assignee: 'Jonas Beck', createdAt: '2026-11-02' },
-  { id: 2, title: 'Server im Rack 3 meldet Temperaturwarnung', status: 'in Arbeit', priority: 1, assignee: 'Mara Voss', createdAt: '2026-11-03' },
-  { id: 3, title: 'Drucker im Büro 2 druckt nicht', status: 'offen', priority: 2, createdAt: '2026-11-03' },
-  { id: 4, title: 'E-Mail-Postfach der Geschäftsführung läuft voll', status: 'offen', priority: 1, assignee: 'Jonas Beck', createdAt: '2026-11-04' },
-  { id: 5, title: 'Monitor an Arbeitsplatz 14 flackert', status: 'offen', priority: 3, createdAt: '2026-11-05' },
-  { id: 6, title: 'Passwort zurücksetzen (Buchhaltung)', status: 'erledigt', priority: 1, assignee: 'Mara Voss', createdAt: '2026-11-05' },
-  { id: 7, title: 'Software-Lizenz läuft ab', status: 'in Arbeit', priority: 2, assignee: 'Jonas Beck', createdAt: '2026-11-06' },
-  { id: 8, title: 'WLAN im Besprechungsraum instabil', status: 'offen', priority: 2, assignee: 'Mara Voss', createdAt: '2026-11-09' },
+export const sampleTickets: readonly Ticket[] = [
+  new Ticket(1, 'VPN-Zugang für neue Mitarbeiterin einrichten', 'erledigt', 3, '2026-11-02', 'Jonas Beck'),
+  new Ticket(2, 'Server im Rack 3 meldet Temperaturwarnung', 'in Arbeit', 1, '2026-11-03', 'Mara Voss'),
+  new Ticket(3, 'Drucker im Büro 2 druckt nicht', 'offen', 2, '2026-11-03'),
+  new Ticket(4, 'E-Mail-Postfach der Geschäftsführung läuft voll', 'offen', 1, '2026-11-04', 'Jonas Beck'),
+  new Ticket(5, 'Monitor an Arbeitsplatz 14 flackert', 'offen', 3, '2026-11-05'),
+  new Ticket(6, 'Passwort zurücksetzen (Buchhaltung)', 'erledigt', 1, '2026-11-05', 'Mara Voss'),
+  new Ticket(7, 'Software-Lizenz läuft ab', 'in Arbeit', 2, '2026-11-06', 'Jonas Beck'),
+  new Ticket(8, 'WLAN im Besprechungsraum instabil', 'offen', 2, '2026-11-09', 'Mara Voss'),
 ];

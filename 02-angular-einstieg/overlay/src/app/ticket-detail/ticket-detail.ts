@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { assigneeName, isUrgent } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../ticket-labels';
 
@@ -28,8 +27,6 @@ export class TicketDetail {
       ticket,
       statusText: STATUS_LABEL[ticket.status],
       priorityText: PRIORITY_LABEL[ticket.priority],
-      urgent: isUrgent(ticket),
-      assignee: assigneeName(ticket),
     };
   });
 }

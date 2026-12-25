@@ -1,8 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
@@ -15,15 +13,12 @@ import { TicketCard } from '../ticket-card/ticket-card';
 export class TicketBoard {
   private readonly service = inject(TicketService);
   private readonly router = inject(Router);
-
   protected readonly urgentOnly = signal(false);
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.service.tickets().filter(isUrgent) : this.service.tickets()));
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {

@@ -12,7 +12,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 Das Board wird lebendig: Tickets wechseln ihren Stand, und die Spalten zählen mit. Dabei lernst du, warum eine Anzeige veralten kann und wie **Signals** das verhindern.
 
-*Dauer: etwa eine Doppelstunde.*
+*Dauer: etwas mehr als eine Doppelstunde.*
 
 ## Die Anforderung
 
@@ -55,7 +55,7 @@ Daraus hat dein Team im Sprint-Planning-Meeting 3 folgende Tasks abgeleitet:
 | T_1 | Karte: Wechsel anbieten und dem Board melden | A_1, A_2 |
 | T_2 | Board: Stand eines Tickets ändern | A_3 |
 | T_3 | Experiment: Ein Kollege übernimmt ein Ticket | Voraussetzung für T_4 |
-| T_4 | Zustand des Boards als Signal halten | Voraussetzung für T_5 |
+| T_4 | Zustand als Signal halten | Voraussetzung für T_5 |
 | T_5 | Abgeleitete Werte mit `computed` berechnen | Voraussetzung für AB 04 |
 | T_6 | Anzahl über jeder Spalte zeigen | A_4, A_5, A_6 |
 | T_7 | Testfälle ausführen | alle |
@@ -76,13 +76,12 @@ Unten auf jeder Karte stehen Knöpfe für den Wechsel in den benachbarten Stand.
 
 <TaskBadge>T_1 · Karte: Wechsel anbieten und dem Board melden</TaskBadge>
 
-Die Karte zeigt ein Ticket, das ihr das Board gegeben hat. Die Tickets gehören dem Board, deshalb darf die Karte sie nicht selbst ändern. Sie kann dem Board aber **melden**: „Der Benutzer möchte dieses Ticket in den Stand X verschieben.“ Dafür gibt es den **Ausgang** `output()`. Er ist das Gegenstück zum Eingang `input()` aus AB 01: Mit `input()` kommen Daten vom Board, der Eltern-Komponente, in die Karte hinein. Mit `output()` geht eine Meldung von der Karte zurück zum Board.
+Die Karte zeigt ein Ticket, das ihr das Board gegeben hat. Um die Tickets kümmert sich das Board, deshalb ändert die Karte sie nicht selbst. Sie kann dem Board aber **melden**: „Der Benutzer möchte dieses Ticket in den Stand X verschieben.“ Dafür gibt es den **Ausgang** `output()`. Er ist das Gegenstück zum Eingang `input()` aus AB 01: Mit `input()` kommen Daten vom Board, der Eltern-Komponente, in die Karte hinein. Mit `output()` geht eine Meldung von der Karte zurück zum Board.
 
 <Task id="t2-ab03-a1-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-card/ticket-card.ts" {1,3,14}
+```ts title="src/app/ticket-card/ticket-card.ts" {1-2,13}
 import { Component, input, output } from '@angular/core';
-import { assigneeName, isUrgent } from '../ticket';
 import type { Status, Ticket } from '../ticket';
 import { PRIORITY_LABEL } from '../ticket-labels';
 
@@ -96,16 +95,8 @@ export class TicketCard {
   readonly ticket = input.required<Ticket>();
   readonly statusChange = output<Status>();
 
-  protected urgent(): boolean {
-    return isUrgent(this.ticket());
-  }
-
   protected priorityText(): string {
     return PRIORITY_LABEL[this.ticket().priority];
-  }
-
-  protected assignee(): string {
-    return assigneeName(this.ticket());
   }
 }
 ```
@@ -115,10 +106,10 @@ export class TicketCard {
 <Task id="t2-ab03-a1-html">**Ergänze** in `ticket-card.html` die hervorgehobenen Zeilen. Welche Knöpfe eine Karte bekommt, hängt von ihrem Stand ab:</Task>
 
 ```html title="src/app/ticket-card/ticket-card.html" {16-29}
-<article class="card" [class.urgent]="urgent()">
+<article class="card" [class.urgent]="ticket().isUrgent()">
   <header class="card-head">
     <span class="ticket-id">#{{ ticket().id }}</span>
-    @if (urgent()) {
+    @if (ticket().isUrgent()) {
       <span class="tag-urgent">dringend</span>
     }
   </header>
@@ -127,7 +118,7 @@ export class TicketCard {
 
   <div class="meta">
     <span class="prio" [attr.data-priority]="ticket().priority">{{ priorityText() }}</span>
-    <span class="assignee">{{ assignee() }}</span>
+    <span class="assignee">{{ ticket().assigneeName() }}</span>
   </div>
 
   <footer class="actions">
@@ -172,18 +163,17 @@ export class TicketCard {
 
 <TaskBadge>T_2 · Board: Stand eines Tickets ändern</TaskBadge>
 
-Jetzt hört das Board auf die Meldung der Karte und ändert das Ticket. Dafür hast du in der Werkstatt `withStatus` geschrieben: Die Funktion liefert dieselbe Liste mit geändertem Stand und lässt die alte unverändert.
+Jetzt hört das Board auf die Meldung der Karte und ändert das Ticket. Das kann dein `TicketService` schon: In der Werkstatt hast du `setStatus(id, status)` geschrieben.
 
 <Task id="t2-ab03-a2-predict">Sage voraus: Du klickst bei Ticket #3 auf „In Arbeit →“. In welcher Spalte steht es danach, und an welcher Stelle? Schreibe es auf.</Task>
 
-<Task id="t2-ab03-a2-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+<Task id="t2-ab03-a2-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen:</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {5,15,28-30}
+```ts title="src/app/ticket-board/ticket-board.ts" {27-29}
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -193,13 +183,13 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
   protected urgentOnly = false;
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    const tickets = this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;
-    return sortedByPriority(ticketsWithStatus(tickets, status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -207,19 +197,18 @@ export class TicketBoard {
   }
 
   protected changeStatus(id: number, status: Status): void {
-    this.tickets = withStatus(this.tickets, id, status);
+    this.service.setStatus(id, status);
   }
 }
 ```
 
-**Das ist neu:**
-
-- `changeStatus(id, status)` ersetzt die Liste `tickets` durch die Liste, die `withStatus` liefert.
-- Deshalb steht bei `tickets` kein `readonly` mehr: Das Feld bekommt einen neuen Wert.
+`changeStatus` reicht die Änderung an den Service weiter. Der tauscht das Ticket in seiner Liste gegen ein neues mit dem neuen Stand aus.
 
 <Task id="t2-ab03-a2-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen. Die Karte steht in jeder der drei Spalten, also ergänzt du die Zeile dreimal:</Task>
 
-```html title="src/app/ticket-board/ticket-board.html" {16,29,42}
+```html title="src/app/ticket-board/ticket-board.html" {18,31,44}
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly" (change)="toggleUrgent()" />
@@ -301,12 +290,11 @@ Im Betrieb ändern nicht nur du, sondern auch deine Kollegen Tickets, und dein B
 
 <Task id="t2-ab03-a3-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen:</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {18-21}
+```ts title="src/app/ticket-board/ticket-board.ts" {17-20}
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -316,7 +304,7 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
   protected urgentOnly = false;
 
   constructor() {
@@ -324,10 +312,10 @@ export class TicketBoard {
     setTimeout(() => this.changeStatus(3, 'in Arbeit'), 5000);
   }
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    const tickets = this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;
-    return sortedByPriority(ticketsWithStatus(tickets, status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -335,7 +323,7 @@ export class TicketBoard {
   }
 
   protected changeStatus(id: number, status: Status): void {
-    this.tickets = withStatus(this.tickets, id, status);
+    this.service.setStatus(id, status);
   }
 }
 ```
@@ -350,37 +338,91 @@ export class TicketBoard {
 <details>
 <summary>Auflösung</summary>
 
-Nach sechs Sekunden steht #3 noch in „Offen“. Erst nach dem Klick auf den Haken springt es nach „In Arbeit“. Die Liste `tickets` war die ganze Zeit schon geändert. Die **Anzeige** hat sich nicht erneuert, bis der Klick sie dazu gebracht hat.
+Nach sechs Sekunden steht #3 noch in „Offen“. Erst nach dem Klick auf den Haken springt es nach „In Arbeit“. Der Service hatte die Liste die ganze Zeit schon geändert. Die **Anzeige** hat sich nicht erneuert, bis der Klick sie dazu gebracht hat.
 
 </details>
 
-**Warum das so ist:** Angular zeichnet das Board nur neu, wenn es einen Anlass dafür kennt. Ein Klick im Template ist so ein Anlass. Deshalb hat Aufgabe 2 funktioniert. Ein Timer ist keiner: Das Feld hat einen neuen Wert, aber niemand hat es Angular gesagt. Neue Angular-Projekte kommen ohne die Bibliothek Zone.js, die früher jeden Timer beobachtet hat.
+**Warum das so ist:** Angular zeichnet das Board nur neu, wenn es einen Anlass dafür kennt. Ein Klick im Template ist so ein Anlass. Deshalb hat Aufgabe 2 funktioniert. Ein Timer ist keiner: Das Feld `tickets` im Service hat einen neuen Wert, aber niemand hat es Angular gesagt. Neue Angular-Projekte kommen ohne die Bibliothek Zone.js, die früher jeden Timer beobachtet hat.
+
+Der Service hat die Liste also richtig ersetzt, wie in der Werkstatt. Es fehlt jemand, der Angular von der neuen Liste erzählt.
 
 Ein Kollege, der ein Ticket übernimmt, ist genau der Fall, in dem du das Board nicht anfassen willst, damit es stimmt. Dafür gibt es Signals.
 
 ### Aufgabe 4 – Der Zustand als Signal
 
-*Etwa 20 Minuten.*
+*Etwa 30 Minuten.*
 
-<TaskBadge>T_4 · Zustand des Boards als Signal halten</TaskBadge>
+<TaskBadge>T_4 · Zustand als Signal halten</TaskBadge>
 
 Ein **Signal** ist ein Behälter für einen Wert, in den Angular hineinschauen kann:
 
 - `signal(startwert)` legt ihn an: `signal(sampleTickets)` ist ein Behälter, der die Beispieltickets enthält.
 - **Lesen** schreibst du wie einen Funktionsaufruf, mit Klammern: `tickets()`. Dabei merkt sich Angular, wer gelesen hat, zum Beispiel das Template.
 - **Schreiben** geht mit `tickets.set(neuerWert)` oder mit `tickets.update((alt) => neu)`. `update` bekommt den alten Wert und liefert den neuen.
-- Ändert sich ein Signal, erneuert Angular genau die Stellen, die es gelesen haben. Auch dann, wenn die Änderung von einem Timer kommt.
+- Ändert sich ein Signal, erneuert Angular die Komponenten, die es gelesen haben. Auch dann, wenn die Änderung von einem Timer kommt.
 
 Jetzt weißt du auch, warum du in AB 01 `ticket()` mit Klammern geschrieben hast: `input()` liefert ein Signal. Alles zum Nachlesen, auch die häufigsten Fehler, steht im Infoblatt [Signals](/infoblaetter/signals). Als Präsentation mit Ausprobier-Folien gibt es sie ebenfalls: <a href={useBaseUrl('/praesentationen/signals-das-wichtigste/')} target="_blank" rel="noopener">Signals: das Wichtigste</a> (öffnet sich in einem neuen Tab).
 
-<Task id="t2-ab03-a4-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+Zuerst wird die Liste im Service zum Signal. Das Signal meldet jede Änderung von selbst.
 
-```ts title="src/app/ticket-board/ticket-board.ts" {1,15-16,25,30,34}
+<Task id="t2-ab03-a4-service">**Lösche** in `ticket.service.ts` den Konstruktor. **Ergänze** dann die hervorgehobenen Zeilen, die meisten ersetzen eine alte. So sieht die ganze Datei danach aus:</Task>
+
+```ts title="src/app/ticket.service.ts" {1-2,7,11,21,26,31,36}
+import { signal } from '@angular/core';
+import { sampleTickets } from './sample-data';
+import type { Status, Ticket } from './ticket';
+
+/** Hält die Tickets, wertet sie aus und ändert sie. */
+export class TicketService {
+  private readonly tickets = signal<readonly Ticket[]>(sampleTickets);
+
+  /** Alle Tickets. */
+  all(): readonly Ticket[] {
+    return this.tickets();
+  }
+
+  /** Alle Tickets mit dem Stand `status`, die dringendsten zuerst. */
+  ticketsWithStatus(status: Status): Ticket[] {
+    return this.sortedByPriority().filter((ticket) => ticket.status === status);
+  }
+
+  /** Das Ticket mit der Nummer `id`. Gibt es keins, ist das Ergebnis `undefined`. */
+  find(id: number): Ticket | undefined {
+    return this.tickets().find((ticket) => ticket.id === id);
+  }
+
+  /** Alle Tickets, die dringendsten zuerst (Priorität 1 vor 2 vor 3), bei Gleichstand das kleinere `id` zuerst. */
+  sortedByPriority(): Ticket[] {
+    return [...this.tickets()].sort((a, b) => a.priority - b.priority || a.id - b.id);
+  }
+
+  /** Fügt ein Ticket am Ende hinzu. */
+  add(ticket: Ticket): void {
+    this.tickets.update((tickets) => [...tickets, ticket]);
+  }
+
+  /** Setzt den Stand des Tickets `id`. Gibt es die Nummer nicht, geschieht nichts. */
+  setStatus(id: number, status: Status): void {
+    this.tickets.update((tickets) => tickets.map((ticket) => (ticket.id === id ? ticket.withStatus(status) : ticket)));
+  }
+}
+```
+
+**Das ist neu:**
+
+- `tickets` ist jetzt ein Signal. Sein Startwert sind die Beispieldaten, deshalb braucht der Service keinen Konstruktor mehr. `signal<readonly Ticket[]>(…)` legt den Typ des Inhalts fest: eine Liste, die nur gelesen und als Ganzes ersetzt wird.
+- Das Feld selbst bekommt nie einen neuen Wert, nur der Behälter ändert seinen Inhalt. Deshalb steht jetzt `readonly` da.
+- Überall, wo der Service die Liste **liest**, stehen Klammern: `this.tickets()`.
+- `add` und `setStatus` **schreiben** mit `update`. Die Pfeilfunktion bekommt die alte Liste und gibt die neue zurück. Wie die neue Liste entsteht, hat sich nicht geändert.
+
+Im Board wird auch der Schalter ein Signal.
+
+<Task id="t2-ab03-a4-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen. Sie ersetzen die alten. Den Import von `sampleTickets` brauchst du nicht mehr, lösche ihn.</Task>
+
+```ts title="src/app/ticket-board/ticket-board.ts" {1,13-14,24,28}
 import { Component, signal } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -390,7 +432,7 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = signal(sampleTickets);
+  protected readonly service = new TicketService();
   protected readonly urgentOnly = signal(false);
 
   constructor() {
@@ -398,10 +440,10 @@ export class TicketBoard {
     setTimeout(() => this.changeStatus(3, 'in Arbeit'), 5000);
   }
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    const tickets = this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets();
-    return sortedByPriority(ticketsWithStatus(tickets, status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -409,16 +451,12 @@ export class TicketBoard {
   }
 
   protected changeStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+    this.service.setStatus(id, status);
   }
 }
 ```
 
-**Das ist neu:**
-
-- `tickets` und `urgentOnly` sind jetzt Signale. Das Feld selbst bekommt nie einen neuen Wert, nur der Behälter ändert seinen Inhalt. Deshalb steht wieder `readonly` da.
-- `ticketsOf` liest die Signale mit Klammern: `this.urgentOnly()`, `this.tickets()`.
-- `toggleUrgent()` und `changeStatus()` schreiben mit `update`. `(value) => !value` ist eine Pfeilfunktion, die den alten Wert bekommt und den umgekehrten zurückgibt.
+`ticketsOf` liest den Schalter mit Klammern, `this.urgentOnly()`. `(value) => !value` in `toggleUrgent()` bekommt den alten Wert und gibt den umgekehrten zurück.
 
 <Task id="t2-ab03-a4-html">Das Template liest `urgentOnly` jetzt auch als Signal. **Schreibe** in `ticket-board.html` die Zeile mit `[checked]` entsprechend um.</Task>
 
@@ -426,6 +464,8 @@ export class TicketBoard {
 <summary>Lösung: ticket-board.html</summary>
 
 ```html title="src/app/ticket-board/ticket-board.html"
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly()" (change)="toggleUrgent()" />
@@ -487,62 +527,64 @@ export class TicketBoard {
 
 <TaskBadge>T_5 · Abgeleitete Werte mit `computed` berechnen</TaskBadge>
 
-Die erste Zeile von `ticketsOf` wählt, welche Tickets das Board zeigt: alle oder nur die dringenden. Das ist ein **abgeleiteter** Wert: Er wird aus `tickets` und `urgentOnly` berechnet, und er ist für alle drei Spalten derselbe. Trotzdem rechnet ihn jeder der drei Aufrufe bei jeder Prüfung des Templates von vorn. Für abgeleitete Werte gibt es `computed`:
+`sortedByPriority()` sortiert bei jedem Aufruf alle Tickets. Jede der drei Spalten ruft die Methode auf, bei jeder Prüfung des Templates, auch wenn sich an den Tickets nichts geändert hat. Dabei ist das Ergebnis immer dasselbe: Die sortierte Liste ist ein **abgeleiteter** Wert, sie ergibt sich vollständig aus `tickets`. Für abgeleitete Werte gibt es `computed`:
 
 - `computed(() => …)` berechnet einen Wert aus Signalen. Es merkt sich, welche Signale darin gelesen wurden, und rechnet nur neu, wenn sich eines davon ändert. Sonst liefert es das gemerkte Ergebnis.
-- Ein `computed` liest du wie ein Signal, mit Klammern. Im Template ändert sich deshalb nichts: `ticketsOf('offen')` bleibt `ticketsOf('offen')`.
+- Ein `computed` liest du wie ein Signal, mit Klammern. Wer `this.sortedByPriority()` aufruft, merkt vom Umbau nichts.
 - Ein `computed` kannst du nur lesen, nicht beschreiben. Sein Wert ergibt sich immer aus den Signalen, von denen er abhängt.
 
 Bei acht Tickets merkst du keinen Unterschied. Bei langen Listen und aufwendigen Berechnungen spart `computed` Arbeit, und der abgeleitete Wert kann nie vom Zustand abweichen, aus dem er entsteht.
 
-<Task id="t2-ab03-a5-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe. Wo eine hervorgehobene Zeile eine alte ersetzt, ersetzt du sie.</Task>
+<Task id="t2-ab03-a5-class">**Lösche** in `ticket.service.ts` die Methode `sortedByPriority` und **ergänze** die hervorgehobenen Zeilen, auch den Import.</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {1,18-19,23}
-import { Component, computed, signal } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
-import { TicketCard } from '../ticket-card/ticket-card';
+```ts title="src/app/ticket.service.ts" {1,9-10}
+import { computed, signal } from '@angular/core';
+import { sampleTickets } from './sample-data';
+import type { Status, Ticket } from './ticket';
 
-@Component({
-  imports: [TicketCard],
-  selector: 'app-ticket-board',
-  styleUrl: './ticket-board.css',
-  templateUrl: './ticket-board.html',
-})
-export class TicketBoard {
-  protected readonly tickets = signal(sampleTickets);
-  protected readonly urgentOnly = signal(false);
+/** Hält die Tickets, wertet sie aus und ändert sie. */
+export class TicketService {
+  private readonly tickets = signal<readonly Ticket[]>(sampleTickets);
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets()));
+  /** Alle Tickets, die dringendsten zuerst (Priorität 1 vor 2 vor 3), bei Gleichstand das kleinere `id` zuerst. */
+  readonly sortedByPriority = computed(() => [...this.tickets()].sort((a, b) => a.priority - b.priority || a.id - b.id));
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Alle Tickets. */
+  all(): readonly Ticket[] {
+    return this.tickets();
   }
 
-  protected toggleUrgent(): void {
-    this.urgentOnly.update((value) => !value);
+  /** Alle Tickets mit dem Stand `status`, die dringendsten zuerst. */
+  ticketsWithStatus(status: Status): Ticket[] {
+    return this.sortedByPriority().filter((ticket) => ticket.status === status);
   }
 
-  protected changeStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+  /** Das Ticket mit der Nummer `id`. Gibt es keins, ist das Ergebnis `undefined`. */
+  find(id: number): Ticket | undefined {
+    return this.tickets().find((ticket) => ticket.id === id);
+  }
+
+  /** Fügt ein Ticket am Ende hinzu. */
+  add(ticket: Ticket): void {
+    this.tickets.update((tickets) => [...tickets, ticket]);
+  }
+
+  /** Setzt den Stand des Tickets `id`. Gibt es die Nummer nicht, geschieht nichts. */
+  setStatus(id: number, status: Status): void {
+    this.tickets.update((tickets) => tickets.map((ticket) => (ticket.id === id ? ticket.withStatus(status) : ticket)));
   }
 }
 ```
 
-`visible` ist ein Feld mit einem `computed`. Es wird einmal berechnet und von allen drei Aufrufen von `ticketsOf` benutzt, bis sich `tickets` oder `urgentOnly` ändert. Der Timer aus dem Experiment ist weg.
+`sortedByPriority` ist jetzt ein Feld mit einem `computed`. Die Liste wird einmal sortiert und von allen Spalten benutzt, bis sich `tickets` ändert.
 
-<Task id="t2-ab03-a5-card">Auch in der Karte sind `urgent`, `priorityText`, und `assignee` abgeleitete Werte: Sie hängen alle am Signal `ticket()`. **Schreibe** sie als `computed`-Werte um. Im Template der Karte ändert sich nichts.</Task>
+<Task id="t2-ab03-a5-card">Auch in der Karte gibt es einen abgeleiteten Wert: `priorityText` hängt nur am Signal `ticket()`. **Schreibe** ihn als `computed` um. Im Template der Karte ändert sich nichts.</Task>
 
 <details>
 <summary>Lösung: ticket-card.ts</summary>
 
 ```ts title="src/app/ticket-card/ticket-card.ts"
 import { Component, computed, input, output } from '@angular/core';
-import { assigneeName, isUrgent } from '../ticket';
 import type { Status, Ticket } from '../ticket';
 import { PRIORITY_LABEL } from '../ticket-labels';
 
@@ -556,9 +598,7 @@ export class TicketCard {
   readonly ticket = input.required<Ticket>();
   readonly statusChange = output<Status>();
 
-  protected readonly urgent = computed(() => isUrgent(this.ticket()));
   protected readonly priorityText = computed(() => PRIORITY_LABEL[this.ticket().priority]);
-  protected readonly assignee = computed(() => assigneeName(this.ticket()));
 }
 ```
 
@@ -673,11 +713,9 @@ In `ticket-board.html` steht der Abschnitt einer Spalte dreimal da, und bei jede
 <summary>Lösung</summary>
 
 ```ts title="src/app/ticket-board/ticket-board.ts"
-import { Component, computed, signal } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
+import { Component, signal } from '@angular/core';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -687,7 +725,7 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = signal(sampleTickets);
+  protected readonly service = new TicketService();
   protected readonly urgentOnly = signal(false);
 
   /** Die drei Spalten des Boards, von links nach rechts. */
@@ -697,12 +735,10 @@ export class TicketBoard {
     { status: 'erledigt', css: 'done', label: 'Erledigt' },
   ];
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets()));
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -710,12 +746,14 @@ export class TicketBoard {
   }
 
   protected changeStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+    this.service.setStatus(id, status);
   }
 }
 ```
 
 ```html title="src/app/ticket-board/ticket-board.html"
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly()" (change)="toggleUrgent()" />
@@ -750,16 +788,16 @@ Die Liste `columns` beschreibt die Spalten, das Template schreibt sie aus. Eine 
 
 ## Das hast du gelernt
 
-- Mit **`output()`** meldet eine Komponente etwas an die Komponente, die sie einsetzt (die Eltern), mit `.emit(…)`. Die Eltern hören mit `(name)="…"` zu und bekommt den Wert als `$event`.
+- Mit **`output()`** meldet eine Komponente etwas an die Komponente, die sie einsetzt (die Eltern), mit `.emit(…)`. Die Eltern hören mit `(name)="…"` zu und bekommen den Wert als `$event`.
 - Eine Anzeige kann veralten, wenn sich Daten ändern, ohne dass Angular es erfährt, zum Beispiel in einem Timer.
-- **Signals** lösen das: `signal(…)` legt sie an, `x()` liest, `x.set(…)` und `x.update(…)` schreiben. Angular erneuert genau die Stellen, die das Signal gelesen haben.
+- **Signals** lösen das: `signal(…)` legt sie an, `x()` liest, `x.set(…)` und `x.update(…)` schreiben. Angular erneuert die Komponenten, die das Signal gelesen haben.
 - **`computed`** leitet einen Wert aus Signalen ab und rechnet nur neu, wenn sich eines davon ändert. Es liest sich wie ein Signal.
 - `input()` liefert auch ein Signal. Darum schreibst du `ticket()`.
 
 ## Selbstkontrolle
 
 1. Was ist der Unterschied zwischen `input()` und `output()`?
-2. Im Experiment war die Liste `tickets` nach fünf Sekunden schon geändert, das Board zeigte es aber nicht. Warum?
+2. Im Experiment war die Liste im Service nach fünf Sekunden schon geändert, das Board zeigte es aber nicht. Warum?
 3. Wie liest du ein Signal, und wie schreibst du es?
 4. Wann nimmst du `computed` statt eines `signal`?
 5. Warum stimmen die Zahlen über den Spalten immer, auch wenn der Haken gesetzt ist?
@@ -770,7 +808,7 @@ Die Liste `columns` beschreibt die Spalten, das Template schreibt sie aus. Eine 
 1. Mit `input()` bekommt eine Komponente Daten von der Komponente, die sie einsetzt (den Eltern). Mit `output()` meldet sie etwas an diese zurück.
 2. Angular zeichnet das Board nur neu, wenn es einen Anlass kennt. Ein Timer ist keiner. Ein Signal sagt Angular Bescheid, sobald es sich ändert.
 3. Lesen mit Klammern, `x()`. Schreiben mit `x.set(neuerWert)` oder `x.update((alt) => neu)`.
-4. Für Werte, die sich aus anderen Signalen berechnen lassen und nicht selbst geschrieben werden, wie `visible`.
-5. Die Zahl ist die Länge der Liste, die die Spalte anzeigt. Diese Liste kommt aus `ticketsOf`, und die liest die Signale `tickets` und `urgentOnly` über `visible`. Ändert sich eines davon, erneuert Angular auch die Zahl.
+4. Für Werte, die sich aus anderen Signalen berechnen lassen und nicht selbst geschrieben werden, wie `sortedByPriority`.
+5. Die Zahl ist die Länge der Liste, die die Spalte anzeigt. Diese Liste kommt aus `ticketsOf`, und die Methode liest das Signal `urgentOnly` und über den Service das Signal `tickets`. Ändert sich eines davon, erneuert Angular auch die Zahl.
 
 </details>

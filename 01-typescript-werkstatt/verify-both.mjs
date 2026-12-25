@@ -78,9 +78,9 @@ report(starterTests.passed === 0, `Alle Tests rot (grün: ${starterTests.passed}
 
 console.log('\n3b. Skripte pro Arbeitsblatt (test:ab01 bis test:ab03)');
 const perWorksheet = [
-  ['test:ab01', 9],
-  ['test:ab02', 11],
-  ['test:ab03', 10],
+  ['test:ab01', 10],
+  ['test:ab02', 9],
+  ['test:ab03', 6],
 ];
 let sumTotal = 0;
 for (const [script, count] of perWorksheet) {
@@ -94,14 +94,13 @@ report(sumTotal === solutionTests.total, `Die drei Skripte zusammen decken alle 
 
 console.log('\n4. Fehlerhafte Lösungen (Mutanten) – jede muss auffallen');
 const mutants = [
-  ['ticket.ts', "return ticket.assignee ?? 'nicht zugewiesen';", "return ticket.assignee || 'nicht zugewiesen';", '?? durch || ersetzt'],
-  ['ticket.ts', "return ticket.priority === 1 && ticket.status !== 'erledigt';", 'return ticket.priority === 1;', 'isUrgent ignoriert erledigt'],
-  ['ticket-list.ts', 'return [...tickets].sort(', 'return (tickets as Ticket[]).sort(', 'sortedByPriority sortiert die Eingabe selbst'],
-  ['ticket-list.ts', 'ticket.id === id ? { ...ticket, status } : ticket', 'ticket.id === id ? Object.assign(ticket, { status }) : ticket', 'withStatus ändert das Ticket selbst'],
-  ['ticket-store.ts', 'this.tickets = [...this.tickets, ticket];', '(this.tickets as Ticket[]).push(ticket);', 'add ändert die alte Liste'],
-  ['ticket-store.ts', 'this.tickets = [...this.tickets, ticket];\n    this.notify();', 'this.tickets = [...this.tickets, ticket];', 'add meldet nichts'],
-  ['ticket-store.ts', "    if (!this.tickets.some((ticket) => ticket.id === id)) {\n      return;\n    }\n", '', 'setStatus meldet auch bei unbekannter Nummer'],
-  ['ticket-store.ts', 'return () => {\n      this.listeners.delete(listener);\n    };', 'return () => {};', 'Abmelden tut nichts'],
+  ['ticket.ts', "return this.assignee ?? 'nicht zugewiesen';", "return this.assignee || 'nicht zugewiesen';", '?? durch || ersetzt'],
+  ['ticket.ts', "return this.priority === 1 && this.status !== 'erledigt';", 'return this.priority === 1;', 'isUrgent ignoriert erledigt'],
+  ['ticket.ts', 'this.createdAt, this.assignee);', 'this.createdAt);', 'withStatus vergisst den Bearbeiter'],
+  ['ticket.ts', 'return new Ticket(this.id, this.title, status, this.priority, this.createdAt, this.assignee);', 'return Object.assign(this, { status });', 'withStatus ändert das Ticket selbst'],
+  ['ticket.service.ts', 'return [...this.tickets].sort(', 'return (this.tickets as Ticket[]).sort(', 'sortedByPriority sortiert die Liste des Service selbst'],
+  ['ticket.service.ts', 'this.tickets = [...this.tickets, ticket];', '(this.tickets as Ticket[]).push(ticket);', 'add ändert die alte Liste'],
+  ['ticket.service.ts', 'ticket.id === id ? ticket.withStatus(status) : ticket)', 'ticket.id === id ? ticket.withStatus(status) : ticket.withStatus(ticket.status))', 'setStatus ersetzt alle Tickets'],
 ];
 for (const [file, from, to, name] of mutants) {
   const path = join(solution, 'src', file);

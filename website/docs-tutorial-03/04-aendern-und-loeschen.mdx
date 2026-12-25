@@ -162,7 +162,7 @@ export class ShowApiService {
 **Das ist neu:**
 
 - `this.http.put<ShowDto>(url, body)` bereitet eine PUT-Anfrage vor, wie `post` mit Adresse und Körper. Der Server antwortet mit der geänderten Serie, die `map` wieder zu einem `Show` macht.
-- `` `${BASE_URL}/${id}` `` ist ein **Textmuster** in Backticks (Schrägstrich-Akzent, nicht Anführungszeichen). Was in `${ … }` steht, wird eingesetzt: Bei `id` gleich 2 entsteht `http://localhost:3000/api/shows/2`. Das kennst du aus den Platzhaltern in Angular-Templates, nur dass es hier reiner TypeScript-Text ist.
+- `` `${BASE_URL}/${id}` `` ist ein **Template-String**, wie in `describe()` in der Werkstatt. Bei `id` gleich 2 entsteht `http://localhost:3000/api/shows/2`.
 - `this.http.delete<void>(url)` löscht. Es gibt keinen Körper, und die Antwort hat keinen Inhalt. `Observable<void>` heißt: Das Observable liefert **keinen Wert**, es meldet nur, dass es geklappt hat (`next`) oder nicht (`error`). `void` kennst du von Methoden, die nichts zurückgeben.
 - `toApiError` ist die Fehlerübersetzung aus AB 02, die du bisher in jeder Methode hingeschrieben hast. Bei vier Methoden wäre das viermal dieselbe Zeile, deshalb steht sie jetzt **einmal** oben und wird benannt. `catchError(toApiError)` übergibt die Funktion selbst. `catchError` ruft sie auf, wenn ein Fehler kommt. Das Verhalten der ersten beiden Methoden ändert sich nicht.
 
@@ -272,8 +272,8 @@ export class ShowService {
 
 - `isChanging` und `changeError` sind wie `isSaving` und `saveError` aufgebaut: privat beschreibbar, nach außen nur lesbar. `changeError` gehört zum **Ändern und Löschen**, `saveError` zum **Anlegen**. Die Meldung zum Anlegen steht am Formular, die zum Ändern und Löschen gehört zur Liste. Deshalb sind es getrennte Signale.
 - In `rename` ersetzt die Liste **eine** Serie: `shows.map(…)` geht jede Serie durch und baut eine **neue Liste**. Die Funktion in `map` entscheidet für jede Serie, was in die neue Liste kommt. `map` kennst du von `dtos.map(…)` in AB 01.
-- `show.id === updated.id ? updated : show` ist eine **Bedingung mit Ergebnis**: Vor dem `?` steht die Frage, dahinter, was herauskommt, wenn sie stimmt (`updated`), und nach dem `:`, was sonst herauskommt (`show`). Es ist ein `if`/`else`, das einen Wert liefert. Hat die Serie die Nummer der geänderten, kommt die **geänderte** in die Liste, sonst bleibt die alte.
-- In `remove` verschwindet eine Serie: `shows.filter((show) => show.id !== id)` baut eine neue Liste und behält nur die Serien, für die die Funktion `true` liefert. Hier sind es alle, deren Nummer **nicht** die gelöschte ist. `filter` ist neu: Wie `map` verändert es die Liste nicht, es liefert eine neue.
+- `show.id === updated.id ? updated : show` ist der Bedingungsoperator, den du aus `setStatus` in der Werkstatt kennst. Hat die Serie die Nummer der geänderten, kommt die **geänderte** in die Liste, sonst bleibt die alte.
+- In `remove` verschwindet eine Serie: `shows.filter((show) => show.id !== id)` baut eine neue Liste und behält nur die Serien, für die die Funktion `true` liefert. Hier sind es alle, deren Nummer **nicht** die gelöschte ist. `filter` kennst du aus der Werkstatt: Wie `map` verändert es die Liste nicht, es liefert eine neue.
 - Der Service ändert die Liste **erst, wenn der Server Ja gesagt hat** (im `next`). Kommt ein Fehler, bleibt die Liste, wie sie war, und `changeError` hält den Grund (A_6, A_10). Der Service kennt weder die Liste noch die Zeilen.
 
 ### Aufgabe 3 – Ändern in der Liste

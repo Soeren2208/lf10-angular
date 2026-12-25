@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -12,13 +11,13 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
   protected urgentOnly = false;
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    const tickets = this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;
-    return sortedByPriority(ticketsWithStatus(tickets, status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {

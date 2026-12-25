@@ -1,6 +1,6 @@
 // AB 01 – Fehlermeldungen vorhersagen
 //
-// Dieser Code enthält vier Fehler. Bevor du etwas startest:
+// Dieser Code enthält drei Fehler. Bevor du etwas startest:
 //   1. Lies jede Zeile mit einer Nummer und sage vorher, ob der Compiler meckert und was er melden wird.
 //   2. Starte dann im Terminal:  npm run errors
 //   3. Vergleiche deine Vorhersage mit den Meldungen.
@@ -17,9 +17,5 @@ function double(value: number): number {
 }
 console.log('double("4"):', double('4')); // (3)
 
-type Status = 'offen' | 'erledigt';
-const status: Status = 'wartet'; // (4)
-console.log('status:', status);
-
-// Diese Zeile macht die Datei zu einem Modul: Die Namen darüber (count, ticket, status) gelten nur hier.
+// Diese Zeile macht die Datei zu einem Modul: Die Namen darüber (count, ticket, double) gelten nur hier.
 export {};

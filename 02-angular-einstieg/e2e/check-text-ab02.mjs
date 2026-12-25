@@ -60,28 +60,43 @@ function toRanges(lines, text) {
   return parts.join(',');
 }
 
+// --- ticket.service.ts: aus der Werkstatt kopiert, open() und titles() durch ticketsWithStatus ersetzt ----------
+const service = stageFile('ticket.service.ts');
+const workshop = fs.readFileSync(root + '01-typescript-werkstatt/solution/src/ticket.service.ts', 'utf8').replace(/\r\n/g, '\n');
+const sortedMethod = [
+  '  /** Alle Tickets mit dem Stand `status`, die dringendsten zuerst. */',
+  '  ticketsWithStatus(status: Status): Ticket[] {',
+  '    return this.sortedByPriority().filter((ticket) => ticket.status === status);',
+  '  }',
+].join('\n');
+const unsortedMethod = [
+  '  /** Alle Tickets mit dem Stand `status`. */',
+  '  ticketsWithStatus(status: Status): Ticket[] {',
+  '    return this.tickets.filter((ticket) => ticket.status === status);',
+  '  }',
+].join('\n');
+const from = workshop.indexOf('  /** Alle Tickets mit dem Status `offen`. */');
+const to = workshop.indexOf('  /** Das Ticket mit der Nummer');
+if (service !== workshop.slice(0, from) + sortedMethod + '\n\n' + workshop.slice(to)) {
+  problems.push('ticket.service.ts der Stufe AB 02 weicht von der Werkstatt-Lösung ab (erlaubt ist nur ticketsWithStatus statt open und titles).');
+}
+
 // --- ticket-board.ts: Endstand (Aufgabe 6) rückwärts ------------------------------------------------
 const tsFinal = stageFile('ticket-board/ticket-board.ts');
 
-let tsSorted = tsFinal; // Zustand nach Aufgabe 5: sortiert, noch ohne Schalter
-tsSorted = cut(tsSorted, "import { isUrgent } from '../ticket';\n");
-tsSorted = cut(tsSorted, '  protected urgentOnly = false;\n');
-tsSorted = cut(
-  tsSorted,
-  '    const tickets = this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;\n    return sortedByPriority(ticketsWithStatus(tickets, status));',
-  '    return sortedByPriority(ticketsWithStatus(this.tickets, status));',
+let tsColumns = tsFinal; // Zustand nach Aufgabe 4: drei Spalten, noch ohne Schalter
+tsColumns = cut(tsColumns, '  protected urgentOnly = false;\n');
+tsColumns = cut(tsColumns, '/** Die Tickets eines Standes: alle oder nur die dringenden. */', '/** Die Tickets eines Standes. */');
+tsColumns = cut(
+  tsColumns,
+  '    const tickets = this.service.ticketsWithStatus(status);\n    return this.urgentOnly ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;',
+  '    return this.service.ticketsWithStatus(status);',
 );
-tsSorted = cut(tsSorted, '\n  protected toggleUrgent(): void {\n    this.urgentOnly = !this.urgentOnly;\n  }\n');
+tsColumns = cut(tsColumns, '\n  protected toggleUrgent(): void {\n    this.urgentOnly = !this.urgentOnly;\n  }\n');
 
-let tsUnsorted = tsSorted; // Zustand nach Aufgabe 4: drei Spalten, noch ohne Sortierung
-tsUnsorted = cut(tsUnsorted, "import { sortedByPriority, ticketsWithStatus } from '../ticket-list';", "import { ticketsWithStatus } from '../ticket-list';");
-tsUnsorted = cut(tsUnsorted, 'sortedByPriority(ticketsWithStatus(this.tickets, status))', 'ticketsWithStatus(this.tickets, status)');
-tsUnsorted = cut(tsUnsorted, '/** Die Tickets eines Standes, die dringendsten zuerst. */', '/** Die Tickets mit dem passenden Stand. */');
-
-let tsPlain = tsUnsorted; // Zustand nach Aufgabe 3: alle Tickets in einer Spalte
-tsPlain = cut(tsPlain, "import type { Status } from '../ticket';\n");
-tsPlain = cut(tsPlain, "import { ticketsWithStatus } from '../ticket-list';\n");
-tsPlain = tsPlain.replace(/\n  \/\*\* Die Tickets mit[\s\S]*?\n  }\n/, '');
+let tsPlain = tsColumns; // Zustand nach Aufgabe 3: alle Tickets in einer Spalte
+tsPlain = cut(tsPlain, "import type { Status, Ticket } from '../ticket';\n");
+tsPlain = tsPlain.replace(/\n  \/\*\* Die Tickets eines Standes[\s\S]*?\n  }\n/, '');
 
 // So legt die Angular-CLI die Komponente an (Aufgabe 1):
 const cliBoardTs = [
@@ -101,12 +116,14 @@ const htmlFinal = stageFile('ticket-board/ticket-board.html');
 const emptyBlock = '    } @empty {\n      <p class="empty">Keine Tickets</p>\n    }\n';
 if (htmlFinal.split(emptyBlock).length !== 4) problems.push('Ableitung nicht möglich: Der @empty-Block steht nicht dreimal im Endstand.');
 const htmlSwitch = htmlFinal.split(emptyBlock).join('    }\n');
-const toolbar = htmlSwitch.slice(0, htmlSwitch.indexOf('<div class="columns">'));
+const heading = '<h1 class="board-title">Support-Tickets</h1>\n\n';
+if (!htmlFinal.startsWith(heading)) problems.push('Ableitung nicht möglich: Das Board beginnt nicht mit seiner Überschrift.');
+const toolbar = htmlSwitch.slice(heading.length, htmlSwitch.indexOf('<div class="columns">'));
 const htmlColumns = htmlSwitch.replace(toolbar, ''); // Aufgabe 4: drei Spalten, noch ohne Schalter
 const secondSection = htmlColumns.indexOf('\n  <section class="column progress">');
 if (secondSection < 0) problems.push('Ableitung nicht möglich: Die zweite Spalte steht nicht im Endstand.');
 const htmlOne = htmlColumns.slice(0, secondSection).trimEnd() + '\n</div>\n'; // Aufgabe 4, erster Schritt: nur die Spalte „Offen“
-const htmlPlain = ['<div class="column">', '  @for (ticket of tickets; track ticket.id) {', '    <app-ticket-card [ticket]="ticket" />', '  }', '</div>'].join('\n');
+const htmlPlain = heading + ['<div class="column">', '  @for (ticket of service.all(); track ticket.id) {', '    <app-ticket-card [ticket]="ticket" />', '  }', '</div>'].join('\n');
 
 // --- Blöcke des Arbeitsblatts -----------------------------------------------------------------------
 const blocks = [...mdx.matchAll(/```(\w+) title="([^"]+)"([^\n]*)\n([\s\S]*?)```/g)].map((match) => ({
@@ -114,17 +131,19 @@ const blocks = [...mdx.matchAll(/```(\w+) title="([^"]+)"([^\n]*)\n([\s\S]*?)```
   meta: (match[3].match(/\{([^}]*)\}/) ?? ['', ''])[1].replace(/\s/g, ''),
   code: match[4],
 }));
+const S = 'src/app/ticket.service.ts';
 const T = 'src/app/ticket-board/ticket-board.ts';
 const H = 'src/app/ticket-board/ticket-board.html';
 const expectations = [
   // [Titel, Nummer des Blocks, erwarteter Text, vorheriger Stand (null = keine Hervorhebung), Beschreibung]
   [T, 0, tsPlain, cliBoardTs, 'ticket-board.ts nach Aufgabe 3 (Ergänze)'],
   [H, 0, htmlPlain, null, 'ticket-board.html nach Aufgabe 3 (Tippe ab)'],
-  [T, 1, tsUnsorted, tsPlain, 'ticket-board.ts nach Aufgabe 4 (Ergänze)'],
+  [S, 0, unsortedMethod, null, 'ticketsWithStatus nach Aufgabe 2 (Lösung)'],
+  [S, 1, sortedMethod, null, 'ticketsWithStatus nach Aufgabe 5 (Lösung)'],
+  [T, 1, tsColumns, tsPlain, 'ticket-board.ts nach Aufgabe 4 (Ergänze)'],
   [H, 1, htmlOne, htmlPlain, 'ticket-board.html nach Aufgabe 4, Schritt 1: eine Spalte (Ergänze)'],
   [H, 2, htmlColumns, null, 'ticket-board.html nach Aufgabe 4, Schritt 2: drei Spalten (Lösung)'],
-  [T, 2, tsSorted, null, 'ticket-board.ts nach Aufgabe 5 (Lösung)'],
-  [T, 3, tsFinal, tsSorted, 'ticket-board.ts nach Aufgabe 6 (Ergänze)'],
+  [T, 2, tsFinal, tsColumns, 'ticket-board.ts nach Aufgabe 6 (Ergänze)'],
   [H, 3, htmlSwitch, htmlColumns, 'ticket-board.html nach Aufgabe 6 (Ergänze)'],
   [H, 4, htmlFinal, htmlSwitch, 'ticket-board.html nach Aufgabe 7 (Ergänze)'],
 ];

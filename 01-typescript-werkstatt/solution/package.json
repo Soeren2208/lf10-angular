@@ -7,8 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "test:ab01": "vitest run src/ticket.test.ts",
-    "test:ab02": "vitest run src/ticket-list.test.ts",
-    "test:ab03": "vitest run src/ticket-store.test.ts",
+    "test:ab02": "vitest run src/ticket.service.read.test.ts",
+    "test:ab03": "vitest run src/ticket.service.change.test.ts",
     "posttest:ab01": "node scripts/hint.mjs",
     "posttest:ab02": "node scripts/hint.mjs",
     "posttest:ab03": "node scripts/hint.mjs",
@@ -16,8 +16,7 @@
     "check": "tsc --noEmit",
     "verify": "node scripts/verify.mjs",
     "errors": "tsc --noEmit -p tsconfig.errors.json",
-    "errors:run": "tsx explore/type-errors.ts",
-    "display": "tsx explore/display.ts"
+    "errors:run": "tsx explore/type-errors.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -68,21 +68,11 @@ let cardTsMethods = cut(cardTsFinal, "import { Component, computed, input, outpu
 cardTsMethods = cut(
   cardTsMethods,
   [
-    '  protected readonly urgent = computed(() => isUrgent(this.ticket()));',
     '  protected readonly priorityText = computed(() => PRIORITY_LABEL[this.ticket().priority]);',
-    '  protected readonly assignee = computed(() => assigneeName(this.ticket()));',
   ].join('\n'),
   [
-    '  protected urgent(): boolean {',
-    '    return isUrgent(this.ticket());',
-    '  }',
-    '',
     '  protected priorityText(): string {',
     '    return PRIORITY_LABEL[this.ticket().priority];',
-    '  }',
-    '',
-    '  protected assignee(): string {',
-    '    return assigneeName(this.ticket());',
     '  }',
   ].join('\n'),
 );
@@ -97,31 +87,28 @@ const timer = [
   '  }',
 ].join('\n');
 
-// Zustand nach Aufgabe 4: Signale, aber noch ohne computed. Die Auswahl „alle oder nur die dringenden“ steht in ticketsOf.
-let boardSignals = cut(boardTsFinal, "import { Component, computed, signal } from '@angular/core';", "import { Component, signal } from '@angular/core';");
-boardSignals = cut(
-  boardSignals,
-  [
-    '  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */',
-    '  private readonly visible = computed(() => (this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets()));',
-    '',
-    '',
-  ].join('\n'),
-);
-boardSignals = cut(
-  boardSignals,
-  '    return sortedByPriority(ticketsWithStatus(this.visible(), status));',
-  '    const tickets = this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets();\n    return sortedByPriority(ticketsWithStatus(tickets, status));',
-);
-boardSignals = cut(boardSignals, '  protected readonly urgentOnly = signal(false);\n', '  protected readonly urgentOnly = signal(false);\n' + timer + '\n');
+// Zustand nach Aufgabe 4: urgentOnly ist ein Signal, der Timer aus dem Experiment steht noch da.
+const boardSignals = cut(boardTsFinal, '  protected readonly urgentOnly = signal(false);\n', '  protected readonly urgentOnly = signal(false);\n' + timer + '\n');
 
-let boardPlainTimer = cut(boardSignals, "import { Component, signal } from '@angular/core';", "import { Component } from '@angular/core';");
-boardPlainTimer = cut(boardPlainTimer, 'protected readonly tickets = signal(sampleTickets);', 'protected tickets = sampleTickets;');
+let boardPlainTimer = cut(boardSignals, "import { Component, signal } from '@angular/core';\n", "import { Component } from '@angular/core';\nimport { sampleTickets } from '../sample-data';\n");
+boardPlainTimer = cut(boardPlainTimer, 'new TicketService()', 'new TicketService(sampleTickets)');
 boardPlainTimer = cut(boardPlainTimer, 'protected readonly urgentOnly = signal(false);', 'protected urgentOnly = false;');
-boardPlainTimer = cut(boardPlainTimer, 'this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets();', 'this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;');
+boardPlainTimer = cut(boardPlainTimer, 'this.urgentOnly() ?', 'this.urgentOnly ?');
 boardPlainTimer = cut(boardPlainTimer, 'this.urgentOnly.update((value) => !value);', 'this.urgentOnly = !this.urgentOnly;');
-boardPlainTimer = cut(boardPlainTimer, 'this.tickets.update((tickets) => withStatus(tickets, id, status));', 'this.tickets = withStatus(this.tickets, id, status);');
 const boardPlain = cut(boardPlainTimer, timer + '\n', '');
+
+// --- Service --------------------------------------------------------------------------------------
+const serviceFinal = read('ab03', 'ticket.service.ts');
+const sortComment = '  /** Alle Tickets, die dringendsten zuerst (Priorität 1 vor 2 vor 3), bei Gleichstand das kleinere `id` zuerst. */\n';
+const sortExpression = '[...this.tickets()].sort((a, b) => a.priority - b.priority || a.id - b.id)';
+// Zustand nach Aufgabe 4: Die Liste ist ein Signal, sortedByPriority ist noch eine Methode.
+let serviceSignals = cut(serviceFinal, "import { computed, signal } from '@angular/core';", "import { signal } from '@angular/core';");
+serviceSignals = cut(serviceSignals, `${sortComment}  readonly sortedByPriority = computed(() => ${sortExpression});\n\n`);
+serviceSignals = cut(
+  serviceSignals,
+  '  /** Fügt ein Ticket am Ende hinzu. */',
+  `${sortComment}  sortedByPriority(): Ticket[] {\n    return ${sortExpression};\n  }\n\n  /** Fügt ein Ticket am Ende hinzu. */`,
+);
 
 const boardHtmlFinal = read('ab03', 'ticket-board/ticket-board.html');
 const countLine = /      <span class="count">\{\{ ticketsOf\('[^']+'\)\.length \}\}<\/span>\n/g;
@@ -145,7 +132,8 @@ const expectations = [
   ['src/app/ticket-board/ticket-board.ts', 1, boardPlainTimer, boardPlain, 'ticket-board.ts nach Aufgabe 3 (Experiment)'],
   ['src/app/ticket-board/ticket-board.ts', 2, boardSignals, boardPlainTimer, 'ticket-board.ts nach Aufgabe 4 (Signals)'],
   ['src/app/ticket-board/ticket-board.html', 1, boardHtmlSignals, null, 'ticket-board.html nach Aufgabe 4 (Lösung)'],
-  ['src/app/ticket-board/ticket-board.ts', 3, boardTsFinal, boardSignals, 'ticket-board.ts nach Aufgabe 5 (computed)'],
+  ['src/app/ticket.service.ts', 0, serviceSignals, read('ab02', 'ticket.service.ts'), 'ticket.service.ts nach Aufgabe 4 (Signals)'],
+  ['src/app/ticket.service.ts', 1, serviceFinal, serviceSignals, 'ticket.service.ts nach Aufgabe 5 (computed)'],
   ['src/app/ticket-card/ticket-card.ts', 1, cardTsFinal, null, 'ticket-card.ts nach Aufgabe 5 (Lösung)'],
 ];
 

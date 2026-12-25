@@ -43,10 +43,11 @@ Daraus hat dein Team im Sprint-Planning-Meeting 1 folgende Tasks abgeleitet:
 | T_2 | Ticket-Modell und Beispieldaten übernehmen | Voraussetzung für A_1–A_5 |
 | T_3 | Design einbauen | Voraussetzung für A_1–A_5 |
 | T_4 | Komponente „Ticketkarte“ anlegen | Voraussetzung für A_1–A_5 |
-| T_5 | Nummer, Titel und Priorität anzeigen | A_1, A_2 |
-| T_6 | Dringende Tickets hervorheben | A_3 |
-| T_7 | Bearbeiter anzeigen | A_4, A_5 |
-| T_8 | Testfälle ausführen | alle |
+| T_5 | Nummer und Titel anzeigen | A_1 |
+| T_6 | Priorität anzeigen | A_2 |
+| T_7 | Dringende Tickets hervorheben | A_3 |
+| T_8 | Bearbeiter anzeigen | A_4, A_5 |
+| T_9 | Testfälle ausführen | alle |
 
 </PlanningBox>
 
@@ -150,7 +151,7 @@ Das ist in diesem Projekt wichtig:
 
 <Task id="t2-ab01-a2-copy">**Kopiere** aus deinem Projekt der TypeScript-Werkstatt die Dateien `src/ticket.ts` und `src/sample-data.ts` in den Ordner `src/app` des neuen Projekts.</Task>
 
-Das ist dein Code aus der Werkstatt: die Typen `Status`, `Priority` und `Ticket`, die Funktionen `isUrgent` und `assigneeName` und acht Beispieltickets. Er ist reines TypeScript und braucht kein Angular. So übernimmt man in der Praxis vorhandenen Code in ein neues Projekt.
+Das ist dein Code aus der Werkstatt: die Typen `Status` und `Priority`, die Klasse `Ticket` mit ihren Methoden und acht Beispieltickets. Er ist reines TypeScript und braucht kein Angular. So übernimmt man in der Praxis vorhandenen Code in ein neues Projekt.
 
 <Solution daten={workshopModel} titel="Werkstatt nicht fertig? Die Musterlösung dieser beiden Dateien" />
 
@@ -273,28 +274,19 @@ Die Meldung nennt die Lösung gleich mit: Die Komponente muss in `imports` stehe
 
 </details>
 
-### Aufgabe 5 – Nummer, Titel und Priorität anzeigen
+### Aufgabe 5 – Nummer und Titel anzeigen
 
-*Etwa 30 Minuten.*
+*Etwa 20 Minuten.*
 
-<TaskBadge>T_5 · Nummer, Titel und Priorität anzeigen</TaskBadge>
+<TaskBadge>T_5 · Nummer und Titel anzeigen</TaskBadge>
 
-Die Karte soll ein Ticket zeigen. Dafür braucht sie von außen ein Ticket und einen Text für die Priorität.
-
-<Task id="t2-ab01-a5-create">**Lege an** in WebStorm die Datei `ticket-labels.ts` im Ordner `src/app`: Rechtsklick auf den Ordner `app`, dann **New → TypeScript File**.</Task>
-
-<Task id="t2-ab01-a5-labels">**Tippe** den folgenden Code in `ticket-labels.ts` **ab**:</Task>
-
-<CodeFile data={stage} file="src/app/ticket-labels.ts" />
-
-`Record<Priority, string>` kennst du aus der Werkstatt. Hier ordnet er jeder Priorität einen Text zu: Aus `1` wird „Hoch“.
+Die Karte soll ein Ticket zeigen. Dafür braucht sie von außen ein Ticket.
 
 <Task id="t2-ab01-a5-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen. Importiere, was fehlt: WebStorm schlägt dir den Import mit **Alt + Enter** vor, sobald du den Namen eintippst.</Task>
 
-```ts title="src/app/ticket-card/ticket-card.ts" {1-3,11-17}
+```ts title="src/app/ticket-card/ticket-card.ts" {1-2,10-12}
 import { Component, input } from '@angular/core';
 import type { Ticket } from '../ticket';
-import { PRIORITY_LABEL } from '../ticket-labels';
 
 @Component({
   imports: [],
@@ -304,18 +296,13 @@ import { PRIORITY_LABEL } from '../ticket-labels';
 })
 export class TicketCard {
   readonly ticket = input.required<Ticket>();
-
-  protected priorityText(): string {
-    return PRIORITY_LABEL[this.ticket().priority];
-  }
 }
 ```
 
 **Das ist neu:**
 
 - `input.required<Ticket>()` macht aus `ticket` einen **Eingang**: Die Komponente bekommt ihr Ticket von außen, von der Komponente, die sie einsetzt. `required` heißt, dass es nicht fehlen darf.
-- Den Wert liest du mit Klammern: `this.ticket()`, nicht `this.ticket`. Warum das so ist, erfährst du in AB 03.
-- `protected` heißt wie in Java: Das Template der Komponente darf die Methode benutzen, andere Klassen nicht.
+- `import type` holt nur den **Typ** aus der anderen Datei. Das genügt, denn die Karte erzeugt kein Ticket mit `new`, sie nennt `Ticket` nur als Typ.
 
 <Task id="t2-ab01-a5-html">**Tippe** den folgenden Code in `ticket-card.html` **ab** und ersetze dabei den gesamten Inhalt. Die Elemente erklärt die Box „HTML in Kürze“ in Aufgabe 4.</Task>
 
@@ -326,10 +313,6 @@ export class TicketCard {
   </header>
 
   <h3 class="card-title">{{ ticket().title }}</h3>
-
-  <div class="meta">
-    <span class="prio" [attr.data-priority]="ticket().priority">{{ priorityText() }}</span>
-  </div>
 </article>
 ```
 
@@ -337,7 +320,7 @@ export class TicketCard {
 
 - Die Karte ist ein `<article>`. Ihr Titel ist eine Überschrift der Ebene 3 (`<h3>`): Die Spalten des Boards bekommen später `<h2>`, die Karten stehen darunter.
 - `{{ … }}` setzt einen Wert in den Text ein. Zwischen den Klammern steht ein Ausdruck, hier der Zugriff auf ein Feld des Tickets. Das nennt man **Interpolation**.
-- `[attr.data-priority]="…"` setzt ein HTML-Attribut auf den Wert eines Ausdrucks. Die eckigen Klammern bedeuten: Der Wert wird **berechnet**, er ist kein fester Text. Das Attribut steuert die Farbe der Prioritätsmarke im CSS.
+- Den Wert eines Eingangs liest du mit Klammern: `ticket()`, nicht `ticket`. Warum das so ist, erfährst du in AB 03.
 
 <Task id="t2-ab01-a5-css">**Kopiere** den folgenden Code in `ticket-card.css` und ersetze dabei den gesamten Inhalt:</Task>
 
@@ -385,7 +368,7 @@ Jetzt steht die Karte **dreimal** im Browser, jedes Mal mit einem anderen Ticket
 <DataFlow variant="input" />
 
 1. Die App hält die Tickets im Feld `tickets`. Sie kommen aus deinen Beispieldaten.
-2. In `app.html` steht rechts vom Gleichheitszeichen ein Ausdruck, den die **App** auswertet: `tickets[3]` ist das vierte Ticket, Nummer 4, denn die Zählung beginnt bei 0. Links, in eckigen Klammern, steht der **Name des Eingangs**, in den der Wert soll. Die eckigen Klammern bedeuten wieder: Der Wert wird berechnet.
+2. In `app.html` steht rechts vom Gleichheitszeichen ein Ausdruck, den die **App** auswertet: `tickets[3]` ist das vierte Ticket, Nummer 4, denn die Zählung beginnt bei 0. Links, in eckigen Klammern, steht der **Name des Eingangs**, in den der Wert soll. Die eckigen Klammern bedeuten: Der Wert wird **berechnet**, er ist kein fester Text.
 3. Die Karte hat einen Eingang `ticket`. Nur ein Attribut mit genau diesem Namen passt, wie ein Stecker nur in die passende Steckdose. Weil der Eingang `required` ist, muss ihn jemand versorgen.
 4. Im Template der Karte liest `ticket()` den Wert, den die App übergeben hat.
 
@@ -405,24 +388,26 @@ Die erste Meldung sagt: Die Karte hat keinen Eingang `tikket`. Die zweite sagt: 
 
 Drei Zeilen für drei Karten sind nur vorläufig. In AB 02 baut `@for` das aus den Daten.
 
-### Aufgabe 6 – Dringende Tickets hervorheben
+### Aufgabe 6 – Priorität anzeigen
 
 *Etwa 15 Minuten.*
 
-<TaskBadge>T_6 · Dringende Tickets hervorheben</TaskBadge>
+<TaskBadge>T_6 · Priorität anzeigen</TaskBadge>
 
-Dringend ist, was du in der Werkstatt als `isUrgent` geschrieben hast: Priorität hoch und noch nicht erledigt.
+Im Ticket steht die Priorität als Zahl. Auf der Karte soll ein Wort stehen: „Hoch“, „Mittel“ oder „Niedrig“.
 
-<Task id="t2-ab01-a6-predict">Sage voraus: Welche der drei Karten (#4, #3, #6) fällt nach dieser Aufgabe auf? Schreibe es auf. Die Daten stehen in `sample-data.ts`.</Task>
+<Task id="t2-ab01-a5-create">**Lege an** in WebStorm die Datei `ticket-labels.ts` im Ordner `src/app`: Rechtsklick auf den Ordner `app`, dann **New → TypeScript File**.</Task>
 
-<Task id="t2-ab01-a6-class">**Schreibe** in `ticket-card.ts` die Methode `urgent()`. Sie gibt zurück, ob das Ticket der Karte dringend ist, und sieht aus wie `priorityText()`, nur mit deiner Funktion `isUrgent` aus der Werkstatt. Vergiss den Import von `isUrgent` nicht.</Task>
+<Task id="t2-ab01-a5-labels">**Tippe** den folgenden Code in `ticket-labels.ts` **ab**:</Task>
 
-<details>
-<summary>Lösung: ticket-card.ts</summary>
+<CodeFile data={stage} file="src/app/ticket-labels.ts" />
 
-```ts title="src/app/ticket-card/ticket-card.ts"
+`Record<Priority, string>` ist neu. Es ist der Typ für ein Objekt, das zu **jeder** Priorität einen Text enthält, ähnlich wie eine `Map<Integer, String>` in Java. Fehlt eine der drei Prioritäten, meldet es der Compiler. Den Text zu einer Priorität liest du mit eckigen Klammern: `PRIORITY_LABEL[1]` ist `'Hoch'`.
+
+<Task id="t2-ab01-a5-prio-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen, auch den Import.</Task>
+
+```ts title="src/app/ticket-card/ticket-card.ts" {3,14-16}
 import { Component, input } from '@angular/core';
-import { isUrgent } from '../ticket';
 import type { Ticket } from '../ticket';
 import { PRIORITY_LABEL } from '../ticket-labels';
 
@@ -435,27 +420,54 @@ import { PRIORITY_LABEL } from '../ticket-labels';
 export class TicketCard {
   readonly ticket = input.required<Ticket>();
 
-  protected urgent(): boolean {
-    return isUrgent(this.ticket());
-  }
-
   protected priorityText(): string {
     return PRIORITY_LABEL[this.ticket().priority];
   }
 }
 ```
 
-</details>
+`protected` heißt hier: Das Template der Komponente darf die Methode benutzen, andere Klassen nicht.
 
-Jetzt muss das Template die Methode benutzen. Das ist neu.
+<Task id="t2-ab01-a5-prio-html">**Ergänze** in `ticket-card.html` die hervorgehobenen Zeilen:</Task>
+
+```html title="src/app/ticket-card/ticket-card.html" {8-10}
+<article class="card">
+  <header class="card-head">
+    <span class="ticket-id">#{{ ticket().id }}</span>
+  </header>
+
+  <h3 class="card-title">{{ ticket().title }}</h3>
+
+  <div class="meta">
+    <span class="prio" [attr.data-priority]="ticket().priority">{{ priorityText() }}</span>
+  </div>
+</article>
+```
+
+**Das ist neu:**
+
+- `{{ priorityText() }}` ruft die Methode der Klasse auf und setzt ihr Ergebnis ein.
+- `[attr.data-priority]="…"` setzt ein HTML-Attribut auf den Wert eines Ausdrucks. Die eckigen Klammern bedeuten wie bei `[ticket]`: Der Wert wird **berechnet**, er ist kein fester Text. Das Attribut steuert die Farbe der Prioritätsmarke im CSS.
+
+<Task id="t2-ab01-a5-prio-check">Prüfe im Browser: Karte #4 zeigt „Hoch“, #3 zeigt „Mittel“ und #6 zeigt „Hoch“.</Task>
+
+### Aufgabe 7 – Dringende Tickets hervorheben
+
+*Etwa 10 Minuten.*
+
+<TaskBadge>T_7 · Dringende Tickets hervorheben</TaskBadge>
+
+Was dringend ist, weiß das Ticket selbst. In der Werkstatt hast du dafür die Methode `isUrgent()` geschrieben: Priorität hoch und noch nicht erledigt.
+
+<Task id="t2-ab01-a6-predict">Sage voraus: Welche der drei Karten (#4, #3, #6) fällt nach dieser Aufgabe auf? Schreibe es auf. Die Daten stehen in `sample-data.ts`.</Task>
 
 <Task id="t2-ab01-a6-html">**Ergänze** in `ticket-card.html` die hervorgehobenen Zeilen:</Task>
 
 ```html title="src/app/ticket-card/ticket-card.html" {1,4-6}
-<article class="card" [class.urgent]="urgent()">
+<article class="card" [class.urgent]="ticket().isUrgent()">
   <header class="card-head">
     <span class="ticket-id">#{{ ticket().id }}</span>
-    @if (urgent()) {
+    @if (ticket().isUrgent()) {
       <span class="tag-urgent">dringend</span>
     }
   </header>
@@ -470,7 +482,8 @@ Jetzt muss das Template die Methode benutzen. Das ist neu.
 
 **Das ist neu:**
 
-- `[class.urgent]="urgent()"` schaltet die CSS-Klasse `urgent` an, wenn der Ausdruck wahr ist. Das CSS macht daraus den roten Streifen links.
+- `ticket().isUrgent()` holt mit `ticket()` das Ticket der Karte und ruft seine Methode auf. Im Template kannst du also Methoden eines Objekts benutzen.
+- `[class.urgent]="…"` schaltet die CSS-Klasse `urgent` an, wenn der Ausdruck wahr ist. Das CSS macht daraus den roten Streifen links.
 - `@if (…) { … }` zeigt den Block nur, wenn die Bedingung wahr ist. Das nennt man **Control Flow** (Ablaufsteuerung im Template).
 
 Prüfe deine Vorhersage im Browser.
@@ -478,38 +491,34 @@ Prüfe deine Vorhersage im Browser.
 <details>
 <summary>Auflösung</summary>
 
-Nur Karte #4 fällt auf: Sie hat Priorität hoch und ist offen. Karte #3 hat Priorität mittel. Karte #6 hat zwar Priorität hoch, ist aber erledigt, und ein erledigtes Ticket ist nie dringend. Das hat `isUrgent` in der Werkstatt so festgelegt.
+Nur Karte #4 fällt auf: Sie hat Priorität hoch und ist offen. Karte #3 hat Priorität mittel. Karte #6 hat zwar Priorität hoch, ist aber erledigt, und ein erledigtes Ticket ist nie dringend. So hast du es in `isUrgent()` festgelegt.
 
 </details>
 
 <Task id="t2-ab01-a6-modify">Ändere in `sample-data.ts` bei Ticket 3 die Priorität auf `1` und speichere. Die Karte #3 fällt jetzt auf, ohne dass du am Template etwas getan hast. Setze die Priorität danach wieder auf `2`.</Task>
 
-### Aufgabe 7 – Bearbeiter anzeigen
+### Aufgabe 8 – Bearbeiter anzeigen
 
-*Etwa 10 Minuten.*
+*Etwa 5 Minuten.*
 
-<TaskBadge>T_7 · Bearbeiter anzeigen</TaskBadge>
+<TaskBadge>T_8 · Bearbeiter anzeigen</TaskBadge>
 
-<Task id="t2-ab01-a7-class">**Schreibe** in `ticket-card.ts` die Methode `assignee()`. Sie gibt den Namen des Bearbeiters zurück und benutzt deine Funktion `assigneeName` aus der Werkstatt, ganz wie `urgent()` die Funktion `isUrgent`.</Task>
+<Task id="t2-ab01-a7-html">**Schreibe** in `ticket-card.html` in das Element mit der Klasse `meta`, neben die Priorität, den Bearbeiter. Gib ihm die Klasse `assignee`. Den Namen liefert die Methode `assigneeName()` des Tickets.</Task>
 
-<Task id="t2-ab01-a7-html">**Schreibe** in `ticket-card.html` in das Element mit der Klasse `meta`, neben die Priorität, den Bearbeiter. Gib ihm die Klasse `assignee`.</Task>
-
-Deine Funktion `assigneeName` liefert „nicht zugewiesen“, wenn es keinen Bearbeiter gibt. Dafür musst du in der Karte nichts mehr tun.
+`assigneeName()` liefert „nicht zugewiesen“, wenn es keinen Bearbeiter gibt. Dafür musst du in der Karte nichts mehr tun.
 
 <details>
-<summary>Lösung: ticket-card.ts und ticket-card.html</summary>
-
-<CodeFile data={stage} file="src/app/ticket-card/ticket-card.ts" />
+<summary>Lösung: ticket-card.html</summary>
 
 <CodeFile data={stage} file="src/app/ticket-card/ticket-card.html" />
 
 </details>
 
-### Aufgabe 8 – Testfälle
+### Aufgabe 9 – Testfälle
 
 *Etwa 10 Minuten.*
 
-<TaskBadge>T_8 · Testfälle ausführen</TaskBadge>
+<TaskBadge>T_9 · Testfälle ausführen</TaskBadge>
 
 <Task id="t2-ab01-a8">Führe die Testfälle aus. Jeder ist einem Akzeptanzkriterium der Story zugeordnet.</Task>
 

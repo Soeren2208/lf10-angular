@@ -1,8 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus, withStatus } from '../ticket-list';
+import { Component, signal } from '@angular/core';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -12,15 +10,13 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = signal(sampleTickets);
+  protected readonly service = new TicketService();
   protected readonly urgentOnly = signal(false);
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.tickets().filter(isUrgent) : this.tickets()));
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -28,6 +24,6 @@ export class TicketBoard {
   }
 
   protected changeStatus(id: number, status: Status): void {
-    this.tickets.update((tickets) => withStatus(tickets, id, status));
+    this.service.setStatus(id, status);
   }
 }

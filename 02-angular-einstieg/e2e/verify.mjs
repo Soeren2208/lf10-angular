@@ -11,7 +11,8 @@ const stageArg = process.argv.find((arg) => arg.startsWith('--stage='));
 const stage = stageArg ? stageArg.slice('--stage='.length) : 'final';
 const solution = join(here, '..', stage === 'final' ? 'solution' : `solution-${stage}`);
 const prefix = process.argv.includes('--node26') ? 'npx -y -p node@26 ' : '';
-const PORT = stage === 'final' ? 4311 : 4320;
+// Jeder Stand hat seinen eigenen Port, damit mehrere Prüfungen gleichzeitig laufen können.
+const PORT = { final: 4311, ab01: 4321, ab02: 4322, ab03: 4323, 'ab04-zusatz': 4324 }[stage];
 const BASE = `http://127.0.0.1:${PORT}`;
 // Windows: Edge ist vorhanden. Anderswo: BROWSER_CHANNEL=chrome setzen.
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chrome');
@@ -91,6 +92,7 @@ async function checksAb02() {
   console.log('\nAB 02: Das Board');
   await page.goto(BASE);
   await page.waitForSelector('.column');
+  check((await page.locator('h1').innerText()) === 'Support-Tickets', 'Das Board hat eine Hauptüberschrift');
   check((await page.locator('.column').count()) === 3, 'A_1: Drei Spalten');
   const titles = (await page.locator('.column-title').allInnerTexts()).map((text) => text.trim());
   check(titles.join('|') === 'Offen|In Arbeit|Erledigt', `A_1: Überschriften „Offen“, „In Arbeit“, „Erledigt“ (${titles.join('|')})`);
@@ -204,6 +206,7 @@ async function checksFinal() {
   await card(4).getByRole('link', { name: 'Öffnen' }).click();
   await page.waitForURL('**/tickets/4');
   check((await page.locator('h1').innerText()) === 'Ticket #4', 'Das Ticket hat eine eigene Adresse (/tickets/4)');
+  check((await page.title()) === 'Ticket', 'Die Detailansicht hat den Seitentitel „Ticket“');
   const facts = await page.locator('.facts').innerText();
   check(facts.includes('E-Mail-Postfach der Geschäftsführung läuft voll'), 'Titel steht da');
   check(facts.includes('Offen'), 'Stand steht da');
@@ -212,6 +215,7 @@ async function checksFinal() {
   check(facts.includes('04.11.2026'), 'Das Meldedatum steht als 04.11.2026 da');
   await page.getByRole('link', { name: '← Zurück zum Board' }).click();
   await page.waitForSelector('.column');
+  check((await page.title()) === 'Ticket-Board', 'Zurück auf dem Board heißt der Seitentitel wieder „Ticket-Board“');
   check((await idsIn('done')) === '2,6,1', 'Zurück auf dem Board ist der Stand erhalten (der Service hält die Tickets)');
 
   await page.goto(`${BASE}/tickets/3`);

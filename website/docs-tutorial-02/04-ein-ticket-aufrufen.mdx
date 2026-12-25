@@ -77,8 +77,8 @@ import { TicketBoard } from './ticket-board/ticket-board';
 import { TicketDetail } from './ticket-detail/ticket-detail';
 
 export const routes: Routes = [
-  { path: '', component: TicketBoard },
-  { path: 'tickets/:id', component: TicketDetail },
+  { path: '', component: TicketBoard, title: 'Ticket-Board' },
+  { path: 'tickets/:id', component: TicketDetail, title: 'Ticket' },
   { path: '**', redirectTo: '' },
 ];
 ```
@@ -87,6 +87,7 @@ export const routes: Routes = [
 
 - `routes` ist eine Liste von Adressen. Jeder Eintrag sagt: Bei dieser Adresse zeige diese Komponente.
 - `path: ''` ist die Startadresse, bei ihr erscheint das Board.
+- `title` ist der Text, der bei dieser Adresse im Reiter des Browsers steht.
 - `tickets/:id` hat einen Platzhalter: `:id` steht für die Nummer. Die Adresse `/tickets/4` und `/tickets/17` passen beide, die Nummer landet jeweils im Platzhalter.
 - `**` passt auf jede andere Adresse. Der Router geht die Liste von oben nach unten durch, deshalb steht dieser Eintrag zuletzt. `redirectTo: ''` schickt unbekannte Adressen zum Board.
 
@@ -167,12 +168,10 @@ Die Detailansicht schreibt auch den Stand des Tickets aus, so wie die Karte die 
 
 <Task id="t2-ab04-a2-class">**Ergänze** in `ticket-detail.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-detail/ticket-detail.ts" {1-6,9,14-33}
+```ts title="src/app/ticket-detail/ticket-detail.ts" {1-4,7,12-31}
 import { DatePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import { assigneeName, isUrgent } from '../ticket';
-import { findTicket } from '../ticket-list';
+import { TicketService } from '../ticket.service';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../ticket-labels';
 
 @Component({
@@ -182,13 +181,15 @@ import { PRIORITY_LABEL, STATUS_LABEL } from '../ticket-labels';
   templateUrl: './ticket-detail.html',
 })
 export class TicketDetail {
+  private readonly service = new TicketService();
+
   /** Die Nummer aus der Adresse (`/tickets/:id`). Der Router liefert sie als Text. */
   readonly id = input.required<string>();
 
   /** Alles, was die Detailansicht zeigt. `undefined`, wenn es das Ticket nicht gibt. */
   protected readonly view = computed(() => {
     const number = Number(this.id());
-    const ticket = Number.isInteger(number) ? findTicket(sampleTickets, number) : undefined;
+    const ticket = Number.isInteger(number) ? this.service.find(number) : undefined;
     if (!ticket) {
       return undefined;
     }
@@ -196,8 +197,6 @@ export class TicketDetail {
       ticket,
       statusText: STATUS_LABEL[ticket.status],
       priorityText: PRIORITY_LABEL[ticket.priority],
-      urgent: isUrgent(ticket),
-      assignee: assigneeName(ticket),
     };
   });
 }
@@ -208,7 +207,9 @@ export class TicketDetail {
 - `id = input.required<string>()` ist der Eingang für die Nummer aus der Adresse. Eine Adresse besteht aus Text, deshalb ist es ein `string`, auch wenn eine Zahl darin steht.
 - `view` ist ein `computed`, denn es hängt vom Signal `id()` ab. Es bereitet alles vor, was die Detailansicht zeigt, und ist `undefined`, wenn es das Ticket nicht gibt.
 - `Number(this.id())` macht aus dem Text eine Zahl. Aus `"abc"` wird `NaN`, und `Number.isInteger` ist dafür `false`. Dann ist `ticket` `undefined`, ohne dass etwas abstürzt.
-- `findTicket` ist deine Funktion aus der Werkstatt. Sie sucht hier noch direkt in den Beispieldaten.
+- `if (!ticket)` ist wahr, wenn es kein Ticket gibt, denn `undefined` zählt in einer Bedingung als falsch.
+- `ticket,` in den geschweiften Klammern ist die Kurzform für `ticket: ticket`: Das Feld heißt wie die Variable und bekommt ihren Wert.
+- `new TicketService()` erzeugt einen Service, wie im Board, und `find` sucht darin das Ticket.
 - `DatePipe` steht in `imports`, weil das Template gleich eine Pipe benutzt.
 
 :::info In älteren Anleitungen steht etwas anderes
@@ -230,12 +231,12 @@ Im Netz und in älteren Büchern findest du oft `inject(ActivatedRoute)` und `th
       <dt>Priorität</dt>
       <dd>
         {{ v.priorityText }}
-        @if (v.urgent) {
+        @if (v.ticket.isUrgent()) {
           <span class="tag-urgent">dringend</span>
         }
       </dd>
       <dt>Bearbeiter</dt>
-      <dd>{{ v.assignee }}</dd>
+      <dd>{{ v.ticket.assigneeName() }}</dd>
       <dt>Gemeldet am</dt>
       <dd>{{ v.ticket.createdAt | date: 'dd.MM.yyyy' }}</dd>
     </dl>
@@ -248,7 +249,7 @@ Im Netz und in älteren Büchern findest du oft `inject(ActivatedRoute)` und `th
 - `@if (view(); as v) { … }` ist ein `@if` mit einem Namen für den Wert: Ist `view()` nicht `undefined`, steht es im Block als `v` zur Verfügung. So rufst du `view()` nur einmal auf.
 - `{{ … | date: 'dd.MM.yyyy' }}` ist eine **Pipe**. Das Zeichen `|` schickt den Wert durch eine Umwandlung, bevor er angezeigt wird. `date` macht aus dem Text `2026-11-04` die Anzeige `04.11.2026`. `dd` ist der Tag, `MM` der Monat, `yyyy` das Jahr.
 - `<dl>` ist die HTML-Liste für Bezeichnung und Wert, `<dt>` die Bezeichnung, `<dd>` der Wert.
-- `<h1>` ist die wichtigste Überschrift einer Ansicht. In der Detailansicht gibt es nur sie, darum steht sie eine Ebene über den Überschriften des Boards.
+- `<h1>` ist die wichtigste Überschrift einer Ansicht. Das Board hat auch eine, „Support-Tickets“.
 
 <Task id="t2-ab04-a2-css">**Kopiere** den folgenden Code in `ticket-detail.css` und ersetze dabei den gesamten Inhalt:</Task>
 
@@ -266,10 +267,9 @@ Auf jeder Karte soll ein Link „Öffnen“ zur Detailansicht des Tickets führe
 
 <Task id="t2-ab04-a3-class">**Ergänze** in `ticket-card.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-card/ticket-card.ts" {2,8}
+```ts title="src/app/ticket-card/ticket-card.ts" {2,7}
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { assigneeName, isUrgent } from '../ticket';
 import type { Status, Ticket } from '../ticket';
 import { PRIORITY_LABEL } from '../ticket-labels';
 
@@ -283,19 +283,17 @@ export class TicketCard {
   readonly ticket = input.required<Ticket>();
   readonly statusChange = output<Status>();
 
-  protected readonly urgent = computed(() => isUrgent(this.ticket()));
   protected readonly priorityText = computed(() => PRIORITY_LABEL[this.ticket().priority]);
-  protected readonly assignee = computed(() => assigneeName(this.ticket()));
 }
 ```
 
 <Task id="t2-ab04-a3-html">**Ergänze** in `ticket-card.html` die hervorgehobenen Zeilen:</Task>
 
 ```html title="src/app/ticket-card/ticket-card.html" {17}
-<article class="card" [class.urgent]="urgent()">
+<article class="card" [class.urgent]="ticket().isUrgent()">
   <header class="card-head">
     <span class="ticket-id">#{{ ticket().id }}</span>
-    @if (urgent()) {
+    @if (ticket().isUrgent()) {
       <span class="tag-urgent">dringend</span>
     }
   </header>
@@ -304,7 +302,7 @@ export class TicketCard {
 
   <div class="meta">
     <span class="prio" [attr.data-priority]="ticket().priority">{{ priorityText() }}</span>
-    <span class="assignee">{{ assignee() }}</span>
+    <span class="assignee">{{ ticket().assigneeName() }}</span>
   </div>
 
   <footer class="actions">
@@ -332,78 +330,49 @@ export class TicketCard {
 <details>
 <summary>Auflösung</summary>
 
-Die Detailansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in „Offen“. Der Grund ist derselbe: Jede Ansicht hält ihre eigenen Tickets. Das Board hat seine Liste im Signal `tickets`, und mit dem Board verschwindet sie, sobald du die Ansicht wechselst. Beim Zurückkommen legt Angular ein neues Board an, das wieder bei den Beispieldaten beginnt. Die Detailansicht liest die Beispieldaten selbst und kennt deine Änderung nie.
+Die Detailansicht zeigt „Offen“, und auf dem Board steht #3 danach wieder in „Offen“. Der Grund ist derselbe: Jede Ansicht erzeugt mit `new TicketService()` ihren **eigenen** Service mit eigenen Tickets. Der Service des Boards verschwindet mit dem Board, sobald du die Ansicht wechselst. Beim Zurückkommen legt Angular ein neues Board an, und das erzeugt wieder einen neuen Service, der bei den Beispieldaten beginnt. Der Service der Detailansicht kennt deine Änderung nie.
 
 </details>
 
 ### Aufgabe 4 – Ein Service für alle Ansichten
 
-*Etwa 25 Minuten.*
+*Etwa 20 Minuten.*
 
 <TaskBadge>T_4 · Tickets in einem Service für alle Ansichten halten</TaskBadge>
 
-Zwei Ansichten brauchen dieselben Tickets, also dürfen die Tickets keiner der beiden Ansichten gehören. In Aufgabe 3 hast du gesehen, was sonst passiert: Das Board hat seine Liste, die Detailansicht liest ihre eigene, und beide kennen verschiedene Stände. Es gibt zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**. Diese Stelle ist eine eigene Klasse, die beide Ansichten benutzen: ein **Service**.
+Zwei Ansichten brauchen dieselben Tickets. In Aufgabe 3 hast du gesehen, was passiert, wenn jede sich ihren `TicketService` selbst erzeugt: Es gibt zwei Listen und damit zwei „Wahrheiten“. Ziel ist **eine einzige Stelle**, an der die Tickets stehen. Alle anderen lesen von dort. Das heißt **Single Source of Truth**.
 
-- Ein Service ist eine Klasse mit `@Service()`. Angular legt von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
-- Eine Komponente holt sich diese Instanz mit `inject(TicketService)`.
-- Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es ebenfalls `@Service()`, und die Instanz holst du mit `inject()`. Gemeint ist dasselbe. In älteren Projekten und vielen Beispielen im Netz steht dafür `@Injectable({ providedIn: 'root' })`, das ist die frühere Schreibweise.
-- Hält der Service die Tickets in einem Signal, erneuern sich alle Ansichten, die es lesen, wenn sich etwas ändert.
-- Wer die Tickets **ändern** will, tut es nur über die Methoden des Service. Von außen kann man sie nur **lesen**. Sonst könnte jede Ansicht am Service vorbei die Liste ersetzen, und es gäbe wieder mehrere Wahrheiten.
+Die Klasse dafür hast du schon. Es muss nur **eine Instanz** von ihr geben, die sich beide Ansichten teilen. Darum kümmert sich Angular:
+
+- Schreibst du `@Service()` über die Klasse, legt Angular von ihr genau **eine** Instanz an, die die ganze Anwendung teilt.
+- Eine Komponente holt sich diese Instanz mit `inject(TicketService)`, statt mit `new` eine eigene zu erzeugen.
+- Das kennst du aus Spring: Dort ist es `@Service` und die Instanz kommt über den Konstruktor, das ist **Dependency Injection**. In Angular heißt es ebenfalls `@Service()`, und die Instanz holst du mit `inject()`. Gemeint ist dasselbe. In älteren Projekten und vielen Beispielen im Netz steht dafür `@Injectable({ providedIn: 'root' })`, das ist die längere Schreibweise und weiterhin gültig.
+- Der Service hält die Tickets in einem Signal. Ändert sich etwas, erneuern sich deshalb alle Ansichten, die es lesen.
+- Das Signal ist `private`. Wer die Tickets lesen oder ändern will, tut es über die Methoden des Service. So gibt es nur eine Stelle, an der sich die Tickets ändern.
 
 :::info Zum Überblick
 Das Zusammenspiel von Komponenten, Service und Daten zeigt die Präsentation <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/') + '#/12'} target="_blank" rel="noopener">Angular auf einen Blick, Teil 2</a>. Dort kannst du auch ausprobieren, was mit zwei Kopien statt einer Quelle passiert.
 :::
 
-<Task id="t2-ab04-a4-generate">**Lege an** mit der Angular-CLI einen Service mit dem Namen `ticket`:</Task>
+<Task id="t2-ab04-a4-service">**Ergänze** in `ticket.service.ts` die hervorgehobenen Zeilen:</Task>
 
-```bash
-npx ng generate service ticket --type=service --skip-tests
-```
-
-Die CLI hängt `Service` an den Namen: Die Datei heißt `ticket.service.ts`, die Klasse `TicketService`.
-
-<Task id="t2-ab04-a4-service">**Ergänze** in `ticket.service.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
-
-```ts title="src/app/ticket.service.ts" {1-6,8-22}
-import { Service, signal } from '@angular/core';
+```ts title="src/app/ticket.service.ts" {1,6}
+import { computed, Service, signal } from '@angular/core';
 import { sampleTickets } from './sample-data';
 import type { Status, Ticket } from './ticket';
-import { findTicket, withStatus } from './ticket-list';
 
-/** Hält die Tickets für alle Ansichten. Wer sie ändert, ändert sie überall. */
+/** Hält die Tickets, wertet sie aus und ändert sie. */
 @Service()
 export class TicketService {
-  private readonly writableTickets = signal<readonly Ticket[]>(sampleTickets);
-
-  /** Die Tickets zum Lesen. Ändern geht nur über die Methoden dieses Service. */
-  readonly tickets = this.writableTickets.asReadonly();
-
-  /** Das Ticket mit der Nummer `id`, oder `undefined`. Liest das Signal, ist also reaktiv. */
-  find(id: number): Ticket | undefined {
-    return findTicket(this.tickets(), id);
-  }
-
-  setStatus(id: number, status: Status): void {
-    this.writableTickets.update((tickets) => withStatus(tickets, id, status));
-  }
+  // … der Inhalt der Klasse bleibt, wie er ist
 }
 ```
 
-**So ist der Service aufgebaut:**
+<Task id="t2-ab04-a4-board">Das Board holt sich die geteilte Instanz. **Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen. Sie ersetzen die alten.</Task>
 
-- Das Signal mit den Tickets ist jetzt hier zu Hause. `signal<readonly Ticket[]>(…)` legt zusätzlich den Typ fest: eine Liste, die nicht verändert, sondern nur ersetzt wird.
-- `writableTickets` ist `private`, wie in Java: Nur der Service selbst darf es beschreiben.
-- `tickets` ist für alle anderen da. `asReadonly()` liefert dasselbe Signal **ohne `set` und `update`**. Wer es hat, kann den Wert lesen und bekommt jede Änderung mit, aber nicht selbst ändern.
-- `find(id)` sucht ein Ticket. Es liest das Signal, deshalb aktualisiert sich ein `computed`, das `find` benutzt, wenn sich die Tickets ändern.
-- `setStatus` ist das, was bisher `changeStatus` im Board getan hat. Sie ist der einzige Weg, die Tickets zu ändern.
-
-<Task id="t2-ab04-a4-board">Das Board holt sich die Tickets aus dem Service. **Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
-
-```ts title="src/app/ticket-board/ticket-board.ts" {1,4-5,15,20,32}
-import { Component, computed, inject, signal } from '@angular/core';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
+```ts title="src/app/ticket-board/ticket-board.ts" {1,13}
+import { Component, inject, signal } from '@angular/core';
+import type { Status, Ticket } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
@@ -415,15 +384,12 @@ import { TicketCard } from '../ticket-card/ticket-card';
 })
 export class TicketBoard {
   private readonly service = inject(TicketService);
-
   protected readonly urgentOnly = signal(false);
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.service.tickets().filter(isUrgent) : this.service.tickets()));
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -436,30 +402,25 @@ export class TicketBoard {
 }
 ```
 
-**Das ist neu:**
+An den Methoden des Boards ändert sich nichts. Der Service steht jetzt auf `private`, weil nur noch die Klasse ihn benutzt. Das Template ruft die Methoden des Boards auf. `urgentOnly` bleibt im Board, denn die Auswahl „Nur dringende“ gehört zu dieser Ansicht und nicht zu den Tickets.
 
-- `private readonly service = inject(TicketService);` holt die geteilte Instanz. `private` heißt wie in Java: Nur das Board selbst benutzt das Feld, nicht das Template.
-- Das Board besitzt keine eigene Liste mehr. Es liest `this.service.tickets()` und ändert sie über `this.service.setStatus(…)`.
-- `urgentOnly` bleibt im Board, denn die Auswahl „Nur dringende“ gehört zu dieser Ansicht und nicht zu den Tickets.
-
-<Task id="t2-ab04-a4-readonly">Probiere aus, dass man die Tickets von außen nicht ändern kann: Schreibe in `ticket-board.ts` in `changeStatus` die Zeile `this.service.tickets.set([]);` und lies die Meldung. Lösche die Zeile danach wieder.</Task>
+<Task id="t2-ab04-a4-readonly">Probiere aus, dass niemand am Service vorbei die Liste ersetzen kann: Schreibe in `ticket-board.ts` in `changeStatus` die Zeile `this.service.tickets.set([]);` und lies die Meldung. Lösche die Zeile danach wieder.</Task>
 
 <details>
 <summary>Was die Meldung sagt</summary>
 
-`TS2339: Property 'set' does not exist on type 'Signal<readonly Ticket[]>'`: Auf `tickets` gibt es kein `set`. Das Board kann die Tickets lesen, aber nicht ersetzen. Ändern geht nur über `setStatus`. Damit gibt es nur diese eine Stelle, an der sich die Tickets ändern.
+`TS2341: Property 'tickets' is private and only accessible within class 'TicketService'`: Das Board kommt an das Signal nicht heran. Ändern geht nur über die Methoden des Service.
 
 </details>
 
-<Task id="t2-ab04-a4-detail">Die Detailansicht soll dieselbe Quelle benutzen. **Schreibe** `ticket-detail.ts` um: Hole dir den Service, wie das Board es tut, und suche das Ticket mit `this.service.find(…)` statt direkt in den Beispieldaten.</Task>
+<Task id="t2-ab04-a4-detail">Die Detailansicht soll dieselbe Quelle benutzen. **Schreibe** `ticket-detail.ts` um: Hole dir den Service, wie das Board es tut.</Task>
 
 <details>
 <summary>Lösung: ticket-detail.ts</summary>
 
-```ts title="src/app/ticket-detail/ticket-detail.ts" {2,4,14,22}
+```ts title="src/app/ticket-detail/ticket-detail.ts" {2,13}
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { assigneeName, isUrgent } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../ticket-labels';
 
@@ -486,8 +447,6 @@ export class TicketDetail {
       ticket,
       statusText: STATUS_LABEL[ticket.status],
       priorityText: PRIORITY_LABEL[ticket.priority],
-      urgent: isUrgent(ticket),
-      assignee: assigneeName(ticket),
     };
   });
 }
@@ -507,11 +466,10 @@ Die Detailansicht braucht noch einen Link zurück zum Board. Und sie soll, wenn 
 
 <Task id="t2-ab04-a5-class">**Ergänze** in `ticket-detail.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-detail/ticket-detail.ts" {3,9}
+```ts title="src/app/ticket-detail/ticket-detail.ts" {3,8}
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { assigneeName, isUrgent } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { PRIORITY_LABEL, STATUS_LABEL } from '../ticket-labels';
 
@@ -538,8 +496,6 @@ export class TicketDetail {
       ticket,
       statusText: STATUS_LABEL[ticket.status],
       priorityText: PRIORITY_LABEL[ticket.priority],
-      urgent: isUrgent(ticket),
-      assignee: assigneeName(ticket),
     };
   });
 }
@@ -561,12 +517,12 @@ export class TicketDetail {
       <dt>Priorität</dt>
       <dd>
         {{ v.priorityText }}
-        @if (v.urgent) {
+        @if (v.ticket.isUrgent()) {
           <span class="tag-urgent">dringend</span>
         }
       </dd>
       <dt>Bearbeiter</dt>
-      <dd>{{ v.assignee }}</dd>
+      <dd>{{ v.ticket.assigneeName() }}</dd>
       <dt>Gemeldet am</dt>
       <dd>{{ v.ticket.createdAt | date: 'dd.MM.yyyy' }}</dd>
     </dl>
@@ -659,12 +615,10 @@ Jonas bekommt Rückfragen per Chat mit einer Ticketnummer. Er soll die Nummer di
 
 <Task id="t2-ab04-extra-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {2,17,37-42}
-import { Component, computed, inject, signal } from '@angular/core';
+```ts title="src/app/ticket-board/ticket-board.ts" {2,15,32-37}
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
 import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
@@ -677,15 +631,12 @@ import { TicketCard } from '../ticket-card/ticket-card';
 export class TicketBoard {
   private readonly service = inject(TicketService);
   private readonly router = inject(Router);
-
   protected readonly urgentOnly = signal(false);
 
-  /** Die Tickets, die das Board zeigt: alle oder nur die dringenden. Ändert sich ein Signal, rechnet es neu. */
-  private readonly visible = computed(() => (this.urgentOnly() ? this.service.tickets().filter(isUrgent) : this.service.tickets()));
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.visible(), status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly() ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -713,7 +664,9 @@ export class TicketBoard {
 
 <Task id="t2-ab04-extra-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen:</Task>
 
-```html title="src/app/ticket-board/ticket-board.html" {7-10}
+```html title="src/app/ticket-board/ticket-board.html" {9-12}
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly()" (change)="toggleUrgent()" />
@@ -783,13 +736,13 @@ export class TicketBoard {
 
 - Der **Router** zeigt je nach Adresse eine andere Komponente. Die Adressen stehen in `app.routes.ts`, `<router-outlet />` ist der Platz dafür, `routerLink` verlinkt.
 - Ein Platzhalter wie `:id` in der Adresse landet mit `withComponentInputBinding()` als Eingang in der Komponente, immer als Text.
-- Ein **Service** hält Daten, die mehrere Ansichten teilen. Angular legt eine Instanz an, jede Komponente holt sie mit `inject(…)`. Mit Signals darin erneuern sich alle Ansichten, die sie lesen. Er ist die **Single Source of Truth**: Es gibt nur eine Stelle, an der die Daten stehen, und von außen kann man sie nur lesen.
+- Ein **Service** hält Daten, die mehrere Ansichten teilen. Angular legt eine Instanz an, jede Komponente holt sie mit `inject(…)`. Mit Signals darin erneuern sich alle Ansichten, die sie lesen. Er ist die **Single Source of Truth**: Es gibt nur eine Stelle, an der die Daten stehen, und ändern lassen sie sich nur über seine Methoden.
 - Mit `@if (…; as v)` und `@else` zeigst du etwas oder sein Gegenteil, und Pipes wie `date` formatieren Werte für die Anzeige.
 
 ## Selbstkontrolle
 
 1. Welche Aufgabe haben `<router-outlet />` und `routerLink`?
-2. Warum zeigte die Detailansicht in Aufgabe 3 den alten Stand, und was hat der Service daran geändert?
+2. Warum zeigte die Detailansicht in Aufgabe 3 den alten Stand, und was haben `@Service()` und `inject()` daran geändert?
 3. Warum ist `id` in `TicketDetail` ein `string`, obwohl eine Zahl in der Adresse steht?
 4. Was zeigt die Detailansicht für `/tickets/abc`, und welche Zeilen im Code sorgen dafür?
 
@@ -797,7 +750,7 @@ export class TicketBoard {
 <summary>Antworten</summary>
 
 1. `<router-outlet />` ist der Platz, an dem der Router die Komponente zur aktuellen Adresse zeigt. `routerLink` macht ein Element zu einem Link auf eine Adresse, ohne dass die Seite neu geladen wird.
-2. Board und Detailansicht hielten je ihre eigenen Tickets. Der Service hält sie an einer Stelle, und beide lesen von dort. Änderungen sind überall sichtbar.
+2. Board und Detailansicht hatten sich je einen eigenen `TicketService` erzeugt. Mit `@Service()` und `inject()` teilen sie sich eine Instanz, und beide lesen dieselben Tickets. Änderungen sind überall sichtbar.
 3. Eine Adresse besteht aus Text. Der Router gibt den Wert, wie er dort steht. Die Umwandlung in eine Zahl machst du selbst mit `Number(…)`.
 4. „Ticket nicht gefunden“. `Number('abc')` ist `NaN`, `Number.isInteger` liefert `false`, `ticket` ist `undefined`, `view()` ebenfalls, und der `@else`-Zweig des Templates greift.
 

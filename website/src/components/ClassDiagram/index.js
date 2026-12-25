@@ -7,14 +7,13 @@ import styles from './styles.module.css';
  * Nutzung in MDX (ohne Import, siehe src/theme/MDXComponents.js):
  *
  *   <ClassDiagram
- *     name="TicketStore"
+ *     name="TicketService"
  *     attributes={[
  *       {text: '- tickets: readonly Ticket[]'},
- *       {text: '- listeners: Set<Listener>', later: 'Aufgabe 4'},
  *     ]}
  *     methods={[
  *       {text: '+ constructor(tickets?: readonly Ticket[])'},
- *       {text: '+ onChange(listener: Listener): () => void', later: 'Aufgabe 4'},
+ *       {text: '+ add(ticket: Ticket): void', later: 'AB 03'},
  *     ]}
  *   />
  *

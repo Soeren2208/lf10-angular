@@ -84,13 +84,6 @@ writeFileSync(
 // 3. Dateien aus der TypeScript-Werkstatt (Quelle: deren Lösung, damit sie nicht auseinanderlaufen)
 const app = join(solution, 'src', 'app');
 for (const file of ['ticket.ts', 'sample-data.ts']) cpSync(join(workshop, file), join(app, file));
-const append = join(overlay, 'src', 'app', 'ticket-list.append.ts');
-if (existsSync(append)) {
-  // ticket-list.ts gibt es erst ab AB 02; die Funktion ticketsWithStatus schreiben die Schüler selbst dazu.
-  const list = readFileSync(join(workshop, 'ticket-list.ts'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
-  writeFileSync(join(app, 'ticket-list.ts'), list + '\n' + readFileSync(append, 'utf8').replace(/\r\n/g, '\n'));
-}
-rmSync(join(app, 'ticket-list.append.ts'), { force: true });
 
 // 4. Bauen
 run(`${prefix}npm run build`, solution);

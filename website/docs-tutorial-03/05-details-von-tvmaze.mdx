@@ -572,7 +572,7 @@ export class MainView {
 **Das ist neu:**
 
 - `selectedId` ist ein Signal mit der **Nummer** der gewählten Serie. Die Hauptansicht merkt sich nur die Nummer, nicht die Serie selbst.
-- `selected` ist ein `computed`: Es sucht in der Liste des Services die Serie mit dieser Nummer. `find(…)` ist wie `filter`, aber es liefert nur die **erste** passende Serie, oder `undefined`, wenn keine passt.
+- `selected` ist ein `computed`: Es sucht in der Liste des Services die Serie mit dieser Nummer. `find(…)` kennst du aus der Werkstatt: Es liefert die **erste** passende Serie, oder `undefined`, wenn keine passt.
 - Das ist die **Single Source of Truth**, die du aus Tutorial 02 kennst: Die Serien stehen **nur** im Service. Würde die Hauptansicht die gewählte Serie selbst speichern, hätte sie nach einer Änderung eine **veraltete Kopie**. So findet `selected` nach einer Änderung der Nummer die **neue** Serie mit dem **neuen Titel**, von selbst. Das ist A_7. Und wird die Serie entfernt, findet `find` nichts, `selected` ist `undefined`, und die Ressource lädt nichts mehr: A_8.
 - `this.tvmaze.detailsOf(() => this.selected()?.title)` ist die Ressource. Die Funktion liest `selected()`, also lädt die Ressource neu, sobald sich die gewählte Serie **oder ihr Titel** ändert. `?.title` liefert den Titel, oder `undefined`, wenn nichts gewählt ist. Dann lädt die Ressource nichts.
 - Die Ressource steht in der Zeile eines **Feldes**, nicht in einer Methode. Dort darf `rxResource` aufgerufen werden.

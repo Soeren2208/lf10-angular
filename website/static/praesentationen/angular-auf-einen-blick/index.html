@@ -198,9 +198,10 @@ flowchart TD
   styleUrl: './ticket-card.css',
 })
 export class TicketCard {
-  // Logik: welches Ticket? Ist es dringend?
+  // Logik: welches Ticket? Wie heißt seine Priorität?
   readonly ticket = input.required&lt;Ticket&gt;();
-  protected readonly urgent = computed(() =&gt; isUrgent(this.ticket()));
+  protected readonly priorityText = computed(
+    () =&gt; PRIORITY_LABEL[this.ticket().priority]);
 }
                 </div>
               </div>
@@ -208,7 +209,7 @@ export class TicketCard {
                 <p class="datei-label">ticket-card.html</p>
                 <div class="codeblock" data-lang="html">
 &lt;!-- Template: wie die Karte aussieht --&gt;
-&lt;article class="card" [class.urgent]="urgent()"&gt;
+&lt;article class="card" [class.urgent]="ticket().isUrgent()"&gt;
   &lt;span class="ticket-id"&gt;#{{ ticket().id }}&lt;/span&gt;
   &lt;h3&gt;{{ ticket().title }}&lt;/h3&gt;
 &lt;/article&gt;
@@ -557,15 +558,16 @@ flowchart TD
         <div class="codeblock" data-lang="typescript">
 @Service()
 export class TicketService {
-  // schreibbar: nur in dieser Klasse sichtbar
-  private readonly writableTickets = signal&lt;readonly Ticket[]&gt;(sampleTickets);
+  // das Signal: nur in dieser Klasse sichtbar
+  private readonly tickets = signal&lt;readonly Ticket[]&gt;(sampleTickets);
 
-  // lesbar: alle anderen sehen nur diese Sicht
-  readonly tickets = this.writableTickets.asReadonly();
+  // lesen: so kommen alle anderen an die Tickets
+  all(): readonly Ticket[] { return this.tickets(); }
 
   // der einzige Weg, die Daten zu ändern (hier gehören die Regeln hin)
   setStatus(id: number, status: Status): void {
-    this.writableTickets.update((tickets) =&gt; withStatus(tickets, id, status));
+    this.tickets.update((tickets) =&gt;
+      tickets.map((ticket) =&gt; (ticket.id === id ? ticket.withStatus(status) : ticket)));
   }
 }
         </div>

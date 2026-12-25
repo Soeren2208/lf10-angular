@@ -1,5 +1,4 @@
 import { Component, input } from '@angular/core';
-import { assigneeName, isUrgent } from '../ticket';
 import type { Ticket } from '../ticket';
 import { PRIORITY_LABEL } from '../ticket-labels';
 
@@ -12,15 +11,7 @@ import { PRIORITY_LABEL } from '../ticket-labels';
 export class TicketCard {
   readonly ticket = input.required<Ticket>();
 
-  protected urgent(): boolean {
-    return isUrgent(this.ticket());
-  }
-
   protected priorityText(): string {
     return PRIORITY_LABEL[this.ticket().priority];
-  }
-
-  protected assignee(): string {
-    return assigneeName(this.ticket());
   }
 }

@@ -33,6 +33,8 @@ Wenn eine Funktion eine Liste verändert, die du ihr übergeben hast, verändert
 
 Besonders tückisch ist `sort`: Es sieht aus wie eine Abfrage („gib mir die sortierte Liste“), ordnet aber die vorhandene Liste um.
 
+`toSorted` und `toReversed` gibt es seit ES2023. Ein neues Angular-Projekt ist auf ES2022 eingestellt, der Compiler kennt sie dort nicht. Nimm eine Kopie und sortiere sie: `[...a].sort(…)`.
+
 ## 3. Eine Kopie mit dem Spread-Operator
 
 Die drei Punkte `...` („Spread“) verteilen den Inhalt einer Liste oder eines Objekts in eine neue:
@@ -57,12 +59,22 @@ const erledigt = { ...ticket, status: 'erledigt' };
 
 Wichtig ist die **Reihenfolge**: Was **später** steht, überschreibt, was früher kam. Deshalb steht `...ticket` zuerst und das geänderte Feld danach.
 
-Damit schreibst du Funktionen, die ihre Eingabe in Ruhe lassen:
+:::warning Nicht bei Objekten einer Klasse
+Der Objekt-Spread kopiert nur die Felder, **nicht die Methoden**. `{ ...ticket, status: 'erledigt' }` hätte bei einem `Ticket` der Klasse kein `isUrgent()` mehr. Objekte einer Klasse ersetzt du deshalb mit `new`.
+:::
+
+Die Klasse `Ticket` hat dafür eine eigene Methode:
 
 ```ts
-function withStatus(tickets: readonly Ticket[], id: number, status: Status): Ticket[] {
-  return tickets.map((ticket) => (ticket.id === id ? { ...ticket, status } : ticket));
+withStatus(status: Status): Ticket {
+  return new Ticket(this.id, this.title, status, this.priority, this.createdAt, this.assignee);
 }
+```
+
+So tauscht der `TicketService` ein Ticket in seiner Liste aus:
+
+```ts
+this.tickets = this.tickets.map((ticket) => (ticket.id === id ? ticket.withStatus(status) : ticket));
 ```
 
 `map` baut eine neue Liste. Das geänderte Ticket ist ein **neues Objekt**, alle anderen bleiben dieselben Objekte.
@@ -84,16 +96,16 @@ function titles(tickets: readonly Ticket[]): string[] {
 
 Das ist ein **Versprechen**: „Ich verändere deine Liste nicht.“ Der Compiler hält dich daran. Die Methoden, die die Liste verändern würden (`push`, `sort`, …), gibt es auf einem `readonly`-Array gar nicht, nur die lesenden (`map`, `filter`, `find` …).
 
-Das Wort bezieht sich nur auf die Liste selbst. Die einzelnen Tickets darin sind nicht automatisch geschützt, dafür gibt es `readonly` bei den Feldern des Interfaces.
+Das Wort bezieht sich nur auf die Liste selbst. Die einzelnen Tickets darin sind nicht automatisch geschützt, dafür gibt es `readonly` bei den Feldern der Klasse.
 
 ## 5. Wozu das alles?
 
 - **Keine Überraschungen:** Eine Funktion, die ihre Eingabe nicht ändert, ist leichter zu verstehen und zu testen.
 - **Änderungen erkennbar:** Ein neues Objekt hat eine neue Identität. Ob sich etwas geändert hat, siehst du am Vergleich `before === after`. Wenn sich nichts geändert hat, ist es dasselbe Objekt.
-- **Angular:** Signals und viele andere Mechanismen in Angular erkennen Änderungen daran, dass ein **neuer Wert** gesetzt wird. Wer eine Liste an Ort und Stelle verändert, setzt keinen neuen Wert, und die Oberfläche bleibt stehen. Dazu kommst du in AB 03.
+- **Angular:** Signals und viele andere Mechanismen in Angular erkennen Änderungen daran, dass ein **neuer Wert** gesetzt wird. Wer eine Liste an Ort und Stelle verändert, setzt keinen neuen Wert, und die Oberfläche bleibt stehen. Dazu kommst du im Ticket-Board, AB 03.
 
 | Java | TypeScript |
 |---|---|
 | `List.of(...)`, `Collections.unmodifiableList(...)` | `readonly Ticket[]` (nur im Typ, nicht zur Laufzeit) |
-| `record` mit `final`-Feldern | `readonly`-Felder im Interface |
+| `record` mit `final`-Feldern | Klasse mit `readonly`-Feldern |
 | neue Liste bauen mit `new ArrayList<>(original)` | `[...original]` |

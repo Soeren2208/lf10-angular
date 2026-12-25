@@ -16,7 +16,7 @@ Unterrichtsmaterial für Fachinformatiker/-innen Anwendungsentwicklung (Schulzen
 
 ## TypeScript-Werkstatt: Lösung und Starter pflegen
 
-Die **Lösung ist die Quelle**. Die Tests, die Beispieldaten und die Konfiguration stehen nur dort und werden in den Starter kopiert. Im Starter geändert werden nur `src/ticket.ts`, `src/ticket-list.ts`, `src/ticket-store.ts` und die `README.md`.
+Die **Lösung ist die Quelle**. Die Tests, die Beispieldaten und die Konfiguration stehen nur dort und werden in den Starter kopiert. Im Starter geändert werden nur `src/ticket.ts`, `src/ticket.service.ts` und die `README.md`.
 
 ```bash
 cd 01-typescript-werkstatt

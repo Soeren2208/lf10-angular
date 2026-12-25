@@ -1,5 +1,5 @@
 // Läuft über build-solution.mjs --stage=ab01 (und check-text.mjs ab01).
-// Prüft, ob die im Arbeitsblatt von Hand geschriebenen, vollständigen Dateien (Zustände nach den Aufgaben 4, 5 und 6) genau
+// Prüft, ob die im Arbeitsblatt von Hand geschriebenen, vollständigen Dateien (Zustände nach den Aufgaben 4 bis 7) genau
 // den Dateien entsprechen, die sich aus dem getesteten Endstand von AB 01 durch Weglassen der späteren Teile ergeben, und ob
 // die hervorgehobenen Zeilen (Aufträge „Ergänze“) genau die Zeilen sind, die sich gegenüber dem vorigen Stand ändern.
 // Mit --print werden die erwarteten Hervorhebungen ausgegeben (zum Eintragen ins Arbeitsblatt).
@@ -63,23 +63,21 @@ function toRanges(lines, text) {
 const finalTs = stageFile('ticket-card/ticket-card.ts');
 const finalHtml = stageFile('ticket-card/ticket-card.html');
 
-const withoutAssignee = {
-  ts: cut(
-    cut(finalTs, "import { assigneeName, isUrgent } from '../ticket';", "import { isUrgent } from '../ticket';"),
-    '\n  protected assignee(): string {\n    return assigneeName(this.ticket());\n  }\n',
-  ),
-  html: cut(finalHtml, '    <span class="assignee">{{ assignee() }}</span>\n'),
-};
-const withoutUrgent = {
-  ts: cut(
-    cut(withoutAssignee.ts, "import { isUrgent } from '../ticket';\n"),
-    '  protected urgent(): boolean {\n    return isUrgent(this.ticket());\n  }\n\n',
-  ),
-  html: cut(
-    cut(withoutAssignee.html, ' [class.urgent]="urgent()"'),
-    '    @if (urgent()) {\n      <span class="tag-urgent">dringend</span>\n    }\n',
-  ),
-};
+// Die Klasse der Karte ist nach Aufgabe 6 fertig, danach ändert sich nur noch das Template.
+const withoutAssignee = cut(finalHtml, '    <span class="assignee">{{ ticket().assigneeName() }}</span>\n');
+const withoutUrgent = cut(
+  cut(withoutAssignee, ' [class.urgent]="ticket().isUrgent()"'),
+  '    @if (ticket().isUrgent()) {\n      <span class="tag-urgent">dringend</span>\n    }\n',
+);
+// Aufgabe 5: Die Karte zeigt nur Nummer und Titel, die Priorität kommt in Aufgabe 6 dazu.
+const withoutPriority = cut(
+  withoutUrgent,
+  '\n  <div class="meta">\n    <span class="prio" [attr.data-priority]="ticket().priority">{{ priorityText() }}</span>\n  </div>\n',
+);
+const tsWithoutPriority = cut(
+  cut(finalTs, "import { PRIORITY_LABEL } from '../ticket-labels';\n"),
+  '\n  protected priorityText(): string {\n    return PRIORITY_LABEL[this.ticket().priority];\n  }\n',
+);
 // So legt die Angular-CLI die Komponente an (Aufgabe 4):
 const cliCardTs = [
   "import { Component } from '@angular/core';",
@@ -122,12 +120,13 @@ const expectations = [
   ['src/app/app.ts', 0, appTsBefore, null, 'app.ts nach Aufgabe 4'],
   ['src/app/app.html', 0, appHtmlBefore, null, 'app.html nach Aufgabe 4 (Tippe ab)'],
   ['src/app/ticket-card/ticket-card.ts', 0, cliCardTs, null, 'ticket-card.ts, von der CLI erzeugt'],
-  ['src/app/ticket-card/ticket-card.ts', 1, withoutUrgent.ts, cliCardTs, 'ticket-card.ts nach Aufgabe 5 (Ergänze)'],
-  ['src/app/ticket-card/ticket-card.html', 0, withoutUrgent.html, null, 'ticket-card.html nach Aufgabe 5 (Tippe ab)'],
+  ['src/app/ticket-card/ticket-card.ts', 1, tsWithoutPriority, cliCardTs, 'ticket-card.ts nach Aufgabe 5 (Ergänze)'],
+  ['src/app/ticket-card/ticket-card.ts', 2, finalTs, tsWithoutPriority, 'ticket-card.ts nach Aufgabe 6 (Ergänze)'],
+  ['src/app/ticket-card/ticket-card.html', 0, withoutPriority, null, 'ticket-card.html nach Aufgabe 5 (Tippe ab)'],
+  ['src/app/ticket-card/ticket-card.html', 1, withoutUrgent, withoutPriority, 'ticket-card.html nach Aufgabe 6 (Ergänze)'],
   ['src/app/app.ts', 1, finalAppTs, appTsBefore, 'app.ts nach Aufgabe 5 (Ergänze)'],
   ['src/app/app.html', 1, finalAppHtml, appHtmlBefore, 'app.html nach Aufgabe 5 (Ergänze)'],
-  ['src/app/ticket-card/ticket-card.ts', 2, withoutAssignee.ts, null, 'ticket-card.ts nach Aufgabe 6 (Lösung)'],
-  ['src/app/ticket-card/ticket-card.html', 1, withoutAssignee.html, withoutUrgent.html, 'ticket-card.html nach Aufgabe 6 (Ergänze)'],
+  ['src/app/ticket-card/ticket-card.html', 2, withoutAssignee, withoutUrgent, 'ticket-card.html nach Aufgabe 7 (Ergänze)'],
 ];
 
 for (const [title, index, expected, previous, description] of expectations) {

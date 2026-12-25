@@ -9,36 +9,36 @@ import solution from '@site/src/data/solution-ab02.json';
 
 # AB 02 – Mit Ticketlisten arbeiten
 
-*Dauer: etwa eine Doppelstunde.*
+*Dauer: etwa 60 Minuten.*
 
 ## Die Situation
 
 > Das Support-Ticket der HiTec GmbH hat jetzt eine feste Form. Die Support-Leitung will daraus **Auswertungen** sehen: Welche Tickets sind offen? Welche sind am dringendsten? Wie weit ist Ticket 4?
 >
-> Bisher hat sie das in der Excel-Tabelle von Hand gemacht: nach „offen“ **filtern**, nach Priorität **sortieren**, mit Strg + F ein Ticket **suchen**. Das soll die Weboberfläche künftig selbst können. Und wenn Jonas Beck ein Ticket erledigt, soll sich die Liste sofort ändern, ohne dass jemand die Tabelle neu öffnet.
+> Bisher hat sie das in der Excel-Tabelle von Hand gemacht: nach „offen“ **filtern**, nach Priorität **sortieren**, mit Strg + F ein Ticket **suchen**. Das soll die Weboberfläche künftig selbst können.
 >
-> Dein Auftrag: Schreibe die Funktionen, die Ticketlisten auswerten und ändern.
+> Dein Auftrag: Schreibe einen **Service**, der die Tickets hält und die Fragen der Support-Leitung beantwortet.
 
 ## Lernziele
 
 Nach Bearbeitung dieses Arbeitsblatts kannst du:
 
+- eine **Service-Klasse** schreiben, die Daten hält und Fragen dazu beantwortet
 - **Pfeilfunktionen** lesen und schreiben
 - mit `filter`, `map` und `find` Listen auswerten und für jede Frage die passende Methode wählen
 - mit einem Ergebnis `undefined` umgehen, wenn `find` nichts findet
 - erklären, warum `sort` eine Liste verändert, und eine **Kopie** davon sortieren
-- ein Objekt in einer Liste **ändern, ohne die Liste zu verändern**
 
 ## Vorbereitung
 
-Du brauchst das Projekt aus AB 01 mit den fertigen Typen in `src/ticket.ts`.
+Du brauchst das Projekt aus AB 01 mit der fertigen Klasse `Ticket` in `src/ticket.ts`.
 
 :::warning Wenn AB 01 nicht fertig ist
-Öffne die Musterlösung in AB 01 und übernimm sie in `src/ticket.ts`. Dann hast du dieselben Typen wie alle anderen und kannst hier weitermachen.
+Öffne die Musterlösung in AB 01 und übernimm sie in `src/ticket.ts`. Dann hast du dieselbe Klasse wie alle anderen und kannst hier weitermachen.
 :::
 
 :::info Zum Nachschlagen
-Die Array-Methoden erklärt das Infoblatt [Listen auswerten: Array-Methoden](/infoblaetter/array-methoden). Warum eine Funktion ihre Eingabe nicht verändern sollte, steht im Infoblatt [Unveränderlich arbeiten](/infoblaetter/unveraenderlich). Lies sie, wenn du nicht weiterkommst.
+Die Array-Methoden erklärt das Infoblatt [Listen auswerten: Array-Methoden](/infoblaetter/array-methoden). Warum man eine Liste besser nicht verändert, steht im Infoblatt [Unveränderlich arbeiten](/infoblaetter/unveraenderlich). Lies sie, wenn du nicht weiterkommst.
 :::
 
 ## Aufgaben
@@ -49,36 +49,85 @@ Die Array-Methoden erklärt das Infoblatt [Listen auswerten: Array-Methoden](/in
 
 <Task id="ts-ab02-a1-data">Öffne `src/sample-data.ts`. Dort stehen acht Beispieltickets, mit denen alle Tests arbeiten. Notiere, wie viele davon den Status `offen` haben.</Task>
 
-<Task id="ts-ab02-a1-test">Führe die Tests dieses Arbeitsblatts aus: `npm run test:ab02`. Alle 11 sind rot, es sind die mit **B**.</Task>
+<Task id="ts-ab02-a1-test">Führe die Tests dieses Arbeitsblatts aus: `npm run test:ab02`. Alle 9 sind rot, es sind die mit **B**.</Task>
 
-Alle Funktionen dieses Arbeitsblatts stehen in `src/ticket-list.ts`. Jede nimmt eine Liste `readonly Ticket[]` entgegen. `Ticket[]` ist eine Liste von Tickets, wie `List<Ticket>` in Java, und `readonly` davor heißt: Die Funktion **verspricht**, die Liste nicht zu verändern. Der Compiler wird sie daran hindern.
+Diesmal arbeitest du in der Datei `src/ticket.service.ts`.
 
-### Aufgabe 2 – Offene Tickets: erst mit Schleife, dann mit `filter`
+### Aufgabe 2 – Ein Service, der die Tickets hält
 
-*Etwa 15 Minuten.*
+*Etwa 10 Minuten.*
 
-**B1** `openTickets` liefert alle Tickets mit dem Status `offen`.
+Aus Spring kennst du diese Aufteilung: Die Klasse `Ticket` beschreibt **ein** Ticket und beantwortet Fragen über sich selbst. Fragen über **alle** Tickets beantwortet ein **Service**. Der `TicketService` hält die Liste der Tickets, und jede Frage der Support-Leitung wird eine Methode.
 
-<Task id="ts-ab02-a2-loop">Schreibe die Funktion zuerst so, wie du es aus Java kennst: mit einer Schleife und einer Ergebnisliste.</Task>
+So sieht die Klasse am Ende der Werkstatt aus. Die grauen Teile kommen erst in AB 03 dazu:
 
-```ts title="src/ticket-list.ts"
-export function openTickets(tickets: readonly Ticket[]): Ticket[] {
-  const result: Ticket[] = [];
-  for (const ticket of tickets) {
-    // Wenn das Ticket offen ist, hänge es mit result.push(ticket) an.
+<ClassDiagram
+  name="TicketService"
+  attributes={[
+    {text: '- tickets: readonly Ticket[]'},
+  ]}
+  methods={[
+    {text: '+ constructor(tickets?: readonly Ticket[])'},
+    {text: '+ all(): readonly Ticket[]'},
+    {text: '+ open(): Ticket[]'},
+    {text: '+ titles(): string[]'},
+    {text: '+ find(id: number): Ticket | undefined'},
+    {text: '+ sortedByPriority(): Ticket[]'},
+    {text: '+ add(ticket: Ticket): void', later: 'AB 03'},
+    {text: '+ setStatus(id: number, status: Status): void', later: 'AB 03'},
+  ]}
+/>
+
+`Ticket[]` ist eine Liste von Tickets, wie `List<Ticket>` in Java. `readonly` davor heißt: Diese Liste wird nur gelesen. Der Compiler verbietet alles, was sie verändern würde.
+
+<Task id="ts-ab02-a2-field">**B1:** Der Konstruktor bekommt die Tickets schon übergeben, legt sie aber noch nirgends ab. Mach aus dem Parameter ein **privates Attribut**, mit der Kurzform aus AB 01. Statt `readonly` schreibst du `private` davor: Nur der Service selbst greift auf die Liste zu. Ohne `readonly` darf das Attribut später eine andere Liste bekommen.</Task>
+
+<Task id="ts-ab02-a2-all">Schreibe `all()`: Die Methode gibt die Liste zurück. Starte `npm run test:ab02`. Die beiden Tests der Gruppe `B1` werden grün.</Task>
+
+<details>
+<summary>Lösung: Konstruktor und all()</summary>
+
+```ts title="src/ticket.service.ts"
+export class TicketService {
+  constructor(private tickets: readonly Ticket[] = []) {}
+
+  /** Alle Tickets. */
+  all(): readonly Ticket[] {
+    return this.tickets;
   }
-  return result;
+
+  // … die übrigen Methoden
 }
 ```
 
-<Task id="ts-ab02-a2-test1">Starte `npm run test:ab02`. Die beiden Tests `B1 openTickets` müssen grün werden.</Task>
+</details>
 
-Jetzt kommt der Umbau. Dasselbe lässt sich kürzer sagen:
+`= []` ist ein **Standardwert**: Erzeugst du den Service ohne Angabe, also mit `new TicketService()`, ist die Liste leer.
+
+### Aufgabe 3 – Offene Tickets mit `filter`
+
+*Etwa 10 Minuten.*
+
+**B2** `open` liefert alle Tickets mit dem Status `offen`. Mit einer Schleife und einer Ergebnisliste, wie du es aus Java kennst, sähe das so aus:
 
 ```ts
-export function openTickets(tickets: readonly Ticket[]): Ticket[] {
-  return tickets.filter((ticket) => ticket.status === 'offen');
-}
+  open(): Ticket[] {
+    const result: Ticket[] = [];
+    for (const ticket of this.tickets) {
+      if (ticket.status === 'offen') {
+        result.push(ticket);
+      }
+    }
+    return result;
+  }
+```
+
+`for (const ticket of this.tickets)` entspricht `for (Ticket ticket : tickets)`, und `push` hängt ein Element an. Dasselbe lässt sich kürzer sagen:
+
+```ts title="src/ticket.service.ts"
+  open(): Ticket[] {
+    return this.tickets.filter((ticket) => ticket.status === 'offen');
+  }
 ```
 
 Zwei Dinge sind neu: die Methode `filter` und die Schreibweise `(ticket) => …`.
@@ -93,9 +142,9 @@ Zwei Dinge sind neu: die Methode `filter` und die Schreibweise `(ticket) => …`
 | `=>` | Der Pfeil: „liefert“. |
 | `ticket.status === 'offen'` | Der **Rückgabewert**. Der Vergleich ist `true` oder `false`. |
 
-**Der Name des Parameters ist frei.** `(ticket) => …` und `(t) => …` tun dasselbe, nur muss rechts vom Pfeil derselbe Name stehen wie links. Üblich ist die Einzahl des Listennamens: Die Liste heißt `tickets`, ein Element heißt `ticket`. Das liest sich wie dein `for (const ticket of tickets)` von eben, und die Bedingung aus deinem `if` steht jetzt rechts vom Pfeil. Die Ergebnisliste, `push` und die Schleife übernimmt `filter`.
+**Der Name des Parameters ist frei.** `(ticket) => …` und `(t) => …` tun dasselbe, nur muss rechts vom Pfeil derselbe Name stehen wie links. Üblich ist die Einzahl des Listennamens: Die Liste heißt `tickets`, ein Element heißt `ticket`. Das liest sich wie `for (const ticket of this.tickets)` in der Schleife, und die Bedingung aus dem `if` steht jetzt rechts vom Pfeil. Die Ergebnisliste, `push` und die Schleife übernimmt `filter`.
 
-**Was beim Aufruf passiert.** Du rufst `openTickets` mit den ersten vier Beispieltickets auf:
+**Was beim Aufruf passiert.** Der Service hält die ersten vier Beispieltickets, und du rufst `open()` auf:
 
 | Durchlauf | `ticket` | `ticket.status === 'offen'` | Ergebnis |
 |---|---|---|---|
@@ -106,73 +155,67 @@ Zwei Dinge sind neu: die Methode `filter` und die Schreibweise `(ticket) => …`
 
 Ergebnis: eine Liste mit #3 und #4.
 
-<Task id="ts-ab02-a2-filter">Ersetze deine Schleife durch `filter`. Starte `npm run test:ab02`. Dieselben Tests sind noch grün.</Task>
+<Task id="ts-ab02-a2-filter">Schreibe `open` mit `filter`. Starte `npm run test:ab02`. Die beiden Tests `B2 open` werden grün.</Task>
 
-:::tip Dafür sind Tests da
-Du hast gerade Code umgebaut und weißt in einer Sekunde, dass er noch dasselbe tut. Ohne Tests müsstest du das von Hand prüfen. Diese Technik heißt **Refactoring**, und sie ist ohne Tests riskant.
-:::
-
-### Aufgabe 3 – Titel auflisten und ein Ticket finden
+### Aufgabe 4 – Titel auflisten und ein Ticket finden
 
 *Etwa 15 Minuten.*
 
-**B2** `titles` liefert nur die Titel, in derselben Reihenfolge. Das ist ein Fall für `map`: Es macht aus **jedem** Element etwas anderes und liefert eine Liste **gleicher Länge**. Ein Beispiel mit den Nummern:
+**B3** `titles` liefert nur die Titel, in derselben Reihenfolge. Das ist ein Fall für `map`: Es macht aus **jedem** Element etwas anderes und liefert eine Liste **gleicher Länge**. Ein Beispiel mit den Nummern:
 
 ```ts
 tickets.map((ticket) => ticket.id);   // eine Nummer pro Ticket, zum Beispiel [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
-<Task id="ts-ab02-a3-titles">Schreibe `titles` mit `map`. Der Test `B2 titles` wird grün.</Task>
+<Task id="ts-ab02-a3-titles">Schreibe `titles` mit `map`. Der Test `B3 titles` wird grün.</Task>
 
 <details>
 <summary>Lösung: titles</summary>
 
-```ts title="src/ticket-list.ts"
-export function titles(tickets: readonly Ticket[]): string[] {
-  return tickets.map((ticket) => ticket.title);
-}
+```ts title="src/ticket.service.ts"
+  titles(): string[] {
+    return this.tickets.map((ticket) => ticket.title);
+  }
 ```
 
 </details>
 
-**B3** `findTicket` liefert das Ticket mit der Nummer `id`. Gibt es keins, ist das Ergebnis `undefined`. Dafür nimmst du `find`: Es liefert das **erste** Element, für das die Funktion `true` liefert, oder `undefined`, wenn keins passt. Ein Beispiel:
+**B4** `find` liefert das Ticket mit der Nummer `id`. Gibt es keins, ist das Ergebnis `undefined`. Listen haben dafür selbst eine Methode `find`: Sie liefert das **erste** Element, für das die Funktion `true` liefert, oder `undefined`, wenn keins passt. Ein Beispiel:
 
 ```ts
 tickets.find((ticket) => ticket.priority === 1);   // das erste Ticket mit Priorität 1, oder undefined
 ```
 
-<Task id="ts-ab02-a3-find">Schreibe `findTicket` mit `find`. Die beiden Tests `B3 findTicket` werden grün.</Task>
+<Task id="ts-ab02-a3-find">Schreibe `find(id)` im Service und benutze darin das `find` der Liste. Die beiden Tests `B4 find` werden grün.</Task>
 
 <details>
-<summary>Lösung: findTicket</summary>
+<summary>Lösung: find</summary>
 
-```ts title="src/ticket-list.ts"
-export function findTicket(tickets: readonly Ticket[], id: number): Ticket | undefined {
-  return tickets.find((ticket) => ticket.id === id);
-}
+```ts title="src/ticket.service.ts"
+  find(id: number): Ticket | undefined {
+    return this.tickets.find((ticket) => ticket.id === id);
+  }
 ```
 
 </details>
 
-<Task id="ts-ab02-a3-type">Fahre in WebStorm mit der Maus über `findTicket`. Der Rückgabetyp ist `Ticket | undefined`, also „ein Ticket oder nichts“.</Task>
+Der Rückgabetyp ist `Ticket | undefined`, also „ein Ticket oder nichts“. Deshalb lässt sich das Ergebnis nicht einfach weiterverwenden:
 
-Probiere aus, was das bedeutet. Das Ergebnis von `findTicket` lässt sich nicht einfach weiterverwenden:
-
-<Task id="ts-ab02-a3-error">Schreibe ganz unten in `src/ticket-list.ts` die Zeile `findTicket([], 1).title;`. WebStorm unterkringelt sie rot. Fahre mit der Maus darüber und lies die Meldung. Starte dann `npm run check`: Er meldet dasselbe. Lösche die Zeile wieder.</Task>
+<Task id="ts-ab02-a3-error">Schreibe ganz unten in `src/ticket.service.ts`, hinter der Klasse, die Zeile `new TicketService().find(1).title;`. WebStorm unterkringelt sie rot. Lies die Meldung und lösche die Zeile wieder.</Task>
 
 <details>
 <summary>Auflösung</summary>
 
 Der Compiler meldet `Object is possibly 'undefined'`. Das Ticket könnte ja fehlen.
 
-Dafür gibt es den **optionalen Zugriff** `?.`: Er greift nur zu, wenn davor etwas da ist, sonst ist das Ergebnis `undefined`. Mit `??` aus AB 01 kannst du einen Ersatzwert angeben:
+</details>
+
+Für solche Fälle gibt es den **optionalen Zugriff** `?.`: Er greift nur zu, wenn davor etwas da ist, sonst ist das Ergebnis `undefined`. Mit `??` aus AB 01 kannst du einen Ersatzwert angeben:
 
 ```ts
-findTicket(sampleTickets, 1)?.title;          // Typ: string | undefined
-findTicket(sampleTickets, 1)?.title ?? '–';   // Typ: string
+service.find(1)?.title;          // Typ: string | undefined
+service.find(1)?.title ?? '–';   // Typ: string
 ```
-
-</details>
 
 Eine Ja-Nein-Frage zu einer Liste beantwortet `some`:
 
@@ -195,11 +238,11 @@ tickets.some((ticket) => ticket.status === 'erledigt');   // true, wenn mindeste
   ]}
 />
 
-### Aufgabe 4 – Sortieren und das Versprechen der Funktion
+### Aufgabe 5 – Sortieren, ohne die Liste umzuordnen
 
 *Etwa 15 Minuten.*
 
-**B4** `sortedByPriority` liefert die Tickets mit der höchsten Dringlichkeit zuerst: erst Priorität 1, dann 2, dann 3. Bei gleicher Priorität kommt das Ticket mit der kleineren Nummer zuerst. Die Eingabeliste darf sich **nicht** ändern.
+**B5** `sortedByPriority` liefert die Tickets mit der höchsten Dringlichkeit zuerst: erst Priorität 1, dann 2, dann 3. Bei gleicher Priorität kommt das Ticket mit der kleineren Nummer zuerst. Die Liste, die der Service hält, darf sich dabei **nicht** ändern.
 
 **So arbeitet `sort`.** `sort` bekommt eine Vergleichsfunktion `(a, b) => …` und ruft sie mit Paaren von Elementen auf. Die Funktion antwortet mit einer **Zahl**, nicht mit wahr oder falsch:
 
@@ -225,113 +268,31 @@ Die Vergleichsfunktion für `sortedByPriority` steht schon da:
 (a, b) => a.priority - b.priority || a.id - b.id
 ```
 
-Der erste Teil sortiert nach Priorität. Bei gleicher Priorität ist sein Ergebnis 0, und `0` zählt in JavaScript als „nicht vorhanden“. Dann gilt der Teil hinter `||`: Die kleinere Nummer kommt zuerst. Ein Beispiel: #3 und #8 haben beide Priorität 2. Die Rechnung `2 - 2` ergibt 0, also entscheidet `3 - 8`, das ist −5, und #3 kommt vor #8. Warum `||` bei 0 den rechten Teil nimmt, erklärt das Kästchen „Warum nicht `||`?“ in AB 01.
+Der erste Teil sortiert nach Priorität. Zwischen zwei Zahlen heißt `||`: Nimm den linken Wert, aber wenn er 0 ist, nimm den rechten. Bei gleicher Priorität ist der linke Wert 0, dann entscheidet der Teil hinter `||`: Die kleinere Nummer kommt zuerst. Ein Beispiel: #3 und #8 haben beide Priorität 2. Die Rechnung `2 - 2` ergibt 0, also entscheidet `3 - 8`, das ist −5, und #3 kommt vor #8.
 
-<Task id="ts-ab02-a5-predict">Vorhersage: Du schreibst die Funktion so. Was meldet der Compiler?</Task>
+**Die Falle bei `sort`:** Es baut keine neue Liste wie `filter` und `map`, sondern ordnet die **vorhandene** um. `this.tickets.sort(…)` würde also die Liste des Service durcheinanderbringen, nur weil jemand eine Frage gestellt hat. Das Wort `readonly` am Attribut verhindert das. Der Compiler meldet: `Property 'sort' does not exist on type 'readonly Ticket[]'`.
 
-```ts
-export function sortedByPriority(tickets: readonly Ticket[]): Ticket[] {
-  return tickets.sort((a, b) => a.priority - b.priority || a.id - b.id);
-}
+Die Lösung ist, eine **Kopie** zu sortieren:
+
+<Task id="ts-ab02-a5-fix">Schreibe `sortedByPriority()`:</Task>
+
+```ts title="src/ticket.service.ts"
+  sortedByPriority(): Ticket[] {
+    return [...this.tickets].sort((a, b) => a.priority - b.priority || a.id - b.id);
+  }
 ```
 
-<Task id="ts-ab02-a5-error">Probiere es aus und lies die Meldungen mit `npm run check`. Welche **neuen** Meldungen kommen in `ticket-list.ts` dazu, und welche ist die **wichtigste**?</Task>
+Die drei Punkte `...` heißen **Spread-Operator**. `[...this.tickets]` verteilt die Elemente in eine **neue** Liste mit denselben Elementen: eine Kopie. `sort` ordnet diese Kopie um und gibt sie zurück. Die Liste des Service bleibt unberührt.
 
-<details>
-<summary>Auflösung</summary>
-
-Die erste Meldung ist die wichtige: `Property 'sort' does not exist on type 'readonly Ticket[]'`. Die zwei folgenden (`Parameter 'a' implicitly has an 'any' type` und dasselbe für `b`) sind **Folgefehler**: Weil der Compiler `sort` nicht kennt, weiß er auch nichts über `a` und `b`. Das ist der Grund, warum du immer die **erste** Meldung zuerst liest.
-
-Der Compiler hält das Versprechen der Funktion: `readonly` heißt, dass die Liste nicht verändert wird. Und `sort` würde sie verändern, es ordnet die vorhandene Liste um.
-
-</details>
-
-Wie ernst das gemeint ist, siehst du, wenn du das Versprechen brichst:
-
-<Task id="ts-ab02-a5-break">Ändere den Parameter in `tickets: Ticket[]` (ohne `readonly`). Der Compiler ist zufrieden. Starte `npm run test:ab02`. Welcher Test der Gruppe `B4` wird rot, und was steht in der Fehlermeldung? Die Tests der Gruppe `B5` sind noch rot, weil du `withStatus` noch nicht geschrieben hast.</Task>
-
-<details>
-<summary>Auflösung</summary>
-
-Der Test `B4 sortedByPriority › lässt die Eingabeliste unverändert` schlägt fehl, mit `TypeError: Cannot assign to read only property '0' of object '[object Array]'`. Der Test übergibt eine **eingefrorene** Liste: Jeder Versuch, sie zu ändern, löst einen Fehler aus. Genau das ist der Fall, in dem `sort` an der Eingabe scheitert. Hättest du keine eingefrorene Liste gehabt, wäre die Eingabe still durcheinandergeraten.
-
-</details>
-
-<Task id="ts-ab02-a5-fix">Setze `readonly` wieder ein und sortiere eine **Kopie** der Liste statt der Liste selbst. So sieht die ganze Funktion aus:</Task>
-
-```ts title="src/ticket-list.ts"
-/** Die dringendsten zuerst (Priorität 1 vor 2 vor 3), bei Gleichstand das kleinere `id` zuerst. */
-export function sortedByPriority(tickets: readonly Ticket[]): Ticket[] {
-  return [...tickets].sort((a, b) => a.priority - b.priority || a.id - b.id);
-}
-```
-
-Die drei Punkte `...` heißen **Spread-Operator**. `[...tickets]` verteilt die Elemente von `tickets` in eine **neue** Liste mit denselben Elementen: eine Kopie. `sort` ordnet diese Kopie um und gibt sie zurück. Die Liste `tickets`, die die Funktion bekommen hat, bleibt unberührt, und genau das verspricht `readonly`. Der Compiler erlaubt den Aufruf, weil die Kopie eine gewöhnliche, nicht schreibgeschützte Liste ist.
-
-<Task id="ts-ab02-a5-test">Starte `npm run test:ab02`. Die Tests `B4 sortedByPriority` werden grün.</Task>
+<Task id="ts-ab02-a5-test">Starte `npm run test:ab02`. Die Tests `B5 sortedByPriority` werden grün. Einer davon übergibt eine **eingefrorene** Liste: Jeder Versuch, sie umzuordnen, löst einen Fehler aus.</Task>
 
 :::tip Merke
-`sort`, `reverse` und `push` verändern die Liste selbst. `filter`, `map` und `slice` bauen eine neue. Will eine Funktion ihre Eingabe in Ruhe lassen, kopiert sie vor dem Sortieren. Eine Alternative ist `toSorted`, das gleich eine sortierte Kopie liefert.
+`sort`, `reverse` und `push` verändern die Liste selbst. `filter`, `map` und `slice` bauen eine neue. Soll die Liste bleiben, wie sie ist, kopierst du sie vor dem Sortieren.
 :::
 
-### Aufgabe 5 – Den Status ändern, ohne die Liste zu verändern
+<Solution daten={solution} titel="Musterlösung für src/ticket.service.ts nach diesem Arbeitsblatt" />
 
-*Etwa 15 Minuten.*
-
-**B5** `withStatus` liefert dieselbe Liste, nur mit anderem Status bei dem Ticket mit der Nummer `id`. Die Eingabe bleibt unverändert, und die anderen Tickets sind dieselben Objekte wie vorher.
-
-<Task id="ts-ab02-a6-java">Schreibe die Funktion zuerst „wie in Java“: Ticket in der Liste suchen, den Status setzen und die Liste zurückgeben.</Task>
-
-```ts
-export function withStatus(tickets: readonly Ticket[], id: number, status: Status): Ticket[] {
-  for (const ticket of tickets) {
-    if (ticket.id === id) {
-      ticket.status = status;
-    }
-  }
-  return [...tickets];
-}
-```
-
-<Task id="ts-ab02-a6-test1">Starte `npm run check`: Der Compiler ist zufrieden. Starte dann `npm run test:ab02`. Welche Tests werden rot?</Task>
-
-<details>
-<summary>Auflösung</summary>
-
-Zwei Tests schlagen fehl: `lässt die Eingabeliste und ihre Tickets unverändert` und `liefert eine neue Liste und ein neues Ticket, die anderen Tickets bleiben dieselben Objekte`. Du hast zwar eine neue **Liste** gebaut, aber das **Ticket** darin hast du verändert. Es ist dasselbe Objekt wie in der Eingabe, und die Tests frieren es ein.
-
-Der Compiler hat das nicht bemerkt: `readonly Ticket[]` schützt nur die **Liste**, nicht die Tickets darin.
-
-</details>
-
-Die Lösung: Das geänderte Ticket muss ein **neues Objekt** sein. Mit dem Spread-Operator baust du eine Kopie mit einem überschriebenen Feld:
-
-```ts title="src/ticket-list.ts"
-/** Dieselbe Liste, nur mit anderem Status bei Ticket `id`. Die Eingabe bleibt unverändert. */
-export function withStatus(tickets: readonly Ticket[], id: number, status: Status): Ticket[] {
-  return tickets.map((ticket) => (ticket.id === id ? { ...ticket, status } : ticket));
-}
-```
-
-<Task id="ts-ab02-a6-fix">Ersetze deine Funktion durch diese Version. Starte `npm run test:ab02`: Die Tests `B5 withStatus` werden grün.</Task>
-
-**Was hier passiert.** `map` geht die Liste durch und ruft die Funktion für jedes Ticket einmal auf, wie bei `titles`. Die Funktion liefert für jedes Ticket genau ein Ticket, und `map` baut daraus die neue Liste. Sie ist so lang wie die alte.
-
-- **Der Bedingungsoperator** `ticket.id === id ? { ...ticket, status } : ticket` hat die Form `Bedingung ? wenn wahr : wenn falsch`. Ist es das gesuchte Ticket, liefert die Funktion die Kopie mit dem neuen Status. Bei allen anderen liefert sie das Ticket selbst, unverändert und dasselbe Objekt wie vorher.
-- **Das neue Ticket** `{ ...ticket, status }` ist eine Kopie: `...ticket` kopiert alle Felder, und `status` dahinter überschreibt das Feld `status`. `status` ist die Kurzform für `status: status`. Heißen Feldname und Variable gleich, reicht der Name. Ein Beispiel mit einem anderen Objekt:
-
-  ```ts
-  const a = { x: 1, y: 2 };
-  const b = { ...a, y: 5 };   // b ist { x: 1, y: 5 }, a bleibt { x: 1, y: 2 }
-  ```
-
-Damit bleibt die Eingabeliste unverändert. Nur das eine Ticket ist ein neues Objekt, alle anderen sind dieselben wie vorher. Genau das prüfen die Tests.
-
-<Solution daten={solution} titel="Musterlösung für src/ticket-list.ts" />
-
-:::info Warum der ganze Aufwand?
-Funktionen, die ihre Eingabe nicht verändern, sind leichter zu verstehen und zu testen: Du weißt, dass die Liste nach dem Aufruf noch dieselbe ist. Außerdem erkennst du Änderungen an einem einfachen Vergleich: Ein neues Objekt ist ein anderes Objekt (`before !== after`). In AB 03 und später in Angular ist genau das wichtig: Dort wird eine Änderung bei Signals dadurch sichtbar, dass sich der **Verweis** ändert.
-:::
+Die Methoden `add` und `setStatus` stehen noch mit `TODO C2` da. Sie gehören zu AB 03.
 
 ### Aufgabe 6 – Prüfen
 
@@ -347,7 +308,7 @@ Funktionen, die ihre Eingabe nicht verändern, sind leichter zu verstehen und zu
       beschreibung: 'Die Tests zu AB 02 sind grün',
       vorbedingung: 'Aufgaben 2 bis 5 sind erledigt',
       schritte: ['npm run test:ab02 ausführen'],
-      erwartet: <>Alle 11 Tests der Gruppen <code>B1</code> bis <code>B5</code> sind grün.</>
+      erwartet: <>Alle 9 Tests der Gruppen <code>B1</code> bis <code>B5</code> sind grün.</>
     },
     {
       id: 'TF-02',
@@ -355,20 +316,6 @@ Funktionen, die ihre Eingabe nicht verändern, sind leichter zu verstehen und zu
       vorbedingung: 'TF-01 ist erfüllt',
       schritte: ['npm run check ausführen'],
       erwartet: <>Der Compiler meldet nichts.</>
-    },
-    {
-      id: 'TF-03',
-      beschreibung: 'Der Compiler schützt eine readonly-Liste',
-      vorbedingung: 'TF-01 ist erfüllt',
-      schritte: ['In sortedByPriority [...tickets].sort durch tickets.sort ersetzen', 'npm run check ausführen', 'Änderung rückgängig machen'],
-      erwartet: <>Der Compiler meldet <code>Property 'sort' does not exist on type 'readonly Ticket[]'</code> (und zwei Folgefehler).</>
-    },
-    {
-      id: 'TF-04',
-      beschreibung: 'Ein veränderndes withStatus fällt auf',
-      vorbedingung: 'TF-01 ist erfüllt',
-      schritte: ['withStatus kurz so umschreiben, dass ticket.status = status gesetzt wird', 'npm run test:ab02 ausführen', 'Änderung rückgängig machen'],
-      erwartet: <>Mindestens ein Test der Gruppe <code>B5</code> ist rot, mit einer Meldung zu <code>read only property</code>. Der Compiler sagt dazu nichts.</>
     }
   ]}
 />
@@ -376,12 +323,12 @@ Funktionen, die ihre Eingabe nicht verändern, sind leichter zu verstehen und zu
 ## Zusammenfassung
 
 :::tip Das hast du gelernt
+- Ein **Service** hält Daten und beantwortet Fragen dazu. Fragen über ein einzelnes Ticket beantwortet das Ticket selbst.
 - Eine **Pfeilfunktion** `(x) => x.field` ist eine kurze Funktion, die du an Array-Methoden übergibst.
 - **`filter`** behält manche Elemente, **`map`** macht aus jedem etwas anderes, **`find`** liefert das erste passende (oder `undefined`), **`some`** beantwortet, ob mindestens ein Element passt.
 - Das Ergebnis von `find` hat den Typ `Ticket | undefined`. Der Compiler zwingt dich, den Fall „nicht gefunden“ zu behandeln, zum Beispiel mit `?.`.
-- **`sort`** (wie `push` und `reverse`) verändert die Liste selbst. Wer eine Liste nicht verändern will, sortiert eine Kopie: `[...tickets].sort(…)`.
-- **`readonly Ticket[]`** ist das Versprechen, die Liste nicht zu verändern, und der Compiler überwacht es. Die Tickets in der Liste schützt es nicht.
-- Mit **`{ ...ticket, status }`** baust du ein neues Objekt mit einem geänderten Feld. So änderst du Daten, ohne das Original anzufassen.
+- **`sort`** (wie `push` und `reverse`) verändert die Liste selbst. Wer die Liste behalten will, sortiert eine Kopie: `[...this.tickets].sort(…)`.
+- **`readonly Ticket[]`** ist eine Liste, die nur gelesen wird, und der Compiler überwacht das.
 :::
 
 ## Selbstkontrolle
@@ -389,16 +336,16 @@ Funktionen, die ihre Eingabe nicht verändern, sind leichter zu verstehen und zu
 1. Was ist der Unterschied zwischen `filter` und `map`? Wie viele Elemente liefern sie jeweils?
 2. Du willst wissen, wie viele Tickets dringend sind. Welche Methoden brauchst du?
 3. Warum hat das Ergebnis von `find` den Typ `Ticket | undefined`, und wie gehst du damit um?
-4. Warum schreibt man `[...tickets].sort(…)` und nicht `tickets.sort(…)`?
-5. Was bewirkt `{ ...ticket, status }`? Warum ist das besser als `ticket.status = status`?
+4. Warum schreibt man `[...this.tickets].sort(…)` und nicht `this.tickets.sort(…)`?
+5. Warum steht `isUrgent()` in der Klasse `Ticket`, `open()` aber im `TicketService`?
 
 <details>
 <summary>Antworten</summary>
 
 1. `filter` behält nur die Elemente, die eine Bedingung erfüllen, und liefert gleich viele oder weniger Elemente, unverändert. `map` macht aus jedem Element etwas anderes und liefert genau so viele Elemente wie die Eingabe.
-2. Erst `filter`, um die dringenden Tickets zu behalten, dann `length` für die Anzahl: `tickets.filter((ticket) => isUrgent(ticket)).length`.
+2. Erst `filter`, um die dringenden Tickets zu behalten, dann `length` für die Anzahl: `tickets.filter((ticket) => ticket.isUrgent()).length`.
 3. Weil es sein kann, dass kein Ticket die gesuchte Nummer hat. Du behandelst es mit `?.` und gegebenenfalls einem Ersatzwert (`?? …`), oder du prüfst mit `if`, ob das Ergebnis da ist.
-4. `sort` verändert die Liste, auf der es aufgerufen wird. Mit der Kopie `[...tickets]` bleibt die Eingabe unverändert, und die Funktion hält ihr `readonly`-Versprechen.
-5. Es baut ein **neues** Objekt mit allen Feldern von `ticket`, nur `status` ist anders. Das Original bleibt unverändert. Mit `ticket.status = status` würdest du das Objekt ändern, das auch an anderer Stelle benutzt wird, und könntest Änderungen nicht mehr erkennen.
+4. `sort` ordnet die Liste um, auf der es aufgerufen wird. Mit der Kopie `[...this.tickets]` bleibt die Liste des Service, wie sie ist.
+5. Ob ein Ticket dringend ist, weiß das Ticket allein aus seinen eigenen Feldern. Welche Tickets offen sind, lässt sich nur beantworten, wenn man alle kennt, und die hält der Service.
 
 </details>

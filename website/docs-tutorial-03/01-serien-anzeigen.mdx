@@ -149,7 +149,7 @@ npm start
 
 ### Aufgabe 3 – Das Datenformat und die Serie
 
-*Etwa 15 Minuten.*
+*Etwa 20 Minuten.*
 
 <TaskBadge>T_2 · Datenformat und Serie festlegen</TaskBadge>
 
@@ -161,12 +161,12 @@ Was der Server schickt, sieht so aus:
 
 Dein Programm bekommt dieses JSON als einfaches Objekt, **ohne Typ und ohne Methoden**. Du beschreibst es in zwei Schritten: Zuerst das **Datenformat des Servers**, dann die **Serie** deiner Anwendung.
 
-- Das **DTO** (*Data Transfer Object*) beschreibt, wie die Daten über die Leitung kommen. Es ist ein `interface` und gehört dem Server: Ändert er sein Format, ändert sich nur das DTO.
-- `Show` ist die Serie, wie deine Anwendung sie kennt. Sie ist eine **Klasse**. Das ist dir aus der Werkstatt vertraut. In den nächsten Arbeitsblättern bekommt sie Verhalten, zum Beispiel den Vergleich zweier Titel.
+- Das **DTO** (*Data Transfer Object*) beschreibt, wie die Daten über die Leitung kommen. Es gehört dem Server: Ändert er sein Format, ändert sich nur das DTO. Geschrieben wird es als `interface`, das lernst du gleich kennen.
+- `Show` ist die Serie, wie deine Anwendung sie kennt. Sie ist eine **Klasse**, wie `Ticket` in der Werkstatt. In den nächsten Arbeitsblättern bekommt sie Verhalten, zum Beispiel den Vergleich zweier Titel.
 
 Zwischen beiden steht ein Umwandler: `Show.fromDto(dto)` macht aus dem Format des Servers eine Serie. Warum es zwei Typen gibt und wann das lohnt, erklärt das Infoblatt [DTO und Modell](/infoblaetter/dto-und-modell).
 
-**Wohin mit den Dateien?** Die Anwendung bekommt jetzt viele Dateien. Damit du sie wiederfindest, ordnest du sie **nach ihrer Rolle**: In `components` liegen die Komponenten (die gibt es schon), in `models` die Typen, die Daten beschreiben (DTOs und `Show`), und in `services` die Services. Die Ordner musst du nicht von Hand anlegen: Die CLI erzeugt sie, wenn du die erste Datei darin anlegst. Bei sehr großen Anwendungen ordnet man oft stattdessen **nach Fachbereich** (alles zu Serien in einem Ordner `shows`). Für diese kleine Anwendung genügt die Ordnung nach Rolle.
+**Wohin mit den Dateien?** Die Anwendung bekommt jetzt viele Dateien. Damit du sie wiederfindest, ordnest du sie **nach ihrer Rolle**: In `components` liegen die Komponenten (die gibt es schon), in `models` die Typen, die Daten beschreiben (DTOs und `Show`), und in `services` die Services. Die Ordner musst du nicht von Hand anlegen: Die CLI erzeugt sie, wenn du die erste Datei darin anlegst. Angular selbst empfiehlt, **nach Fachbereich** zu ordnen, also alles zu Serien in einem Ordner `shows`. Diese Anwendung ist klein und hat nur einen Fachbereich, deshalb ordnest du hier nach Rolle.
 
 <Task id="t3-ab01-a3-generate">**Lege an** mit der Angular-CLI die beiden Dateien für das Datenformat und die Serie:</Task>
 
@@ -186,6 +186,20 @@ export interface ShowDto {
   title: string;
 }
 ```
+
+**Das ist neu: `interface`.** Ein Interface beschreibt in TypeScript die **Form von Daten**: welche Felder ein Objekt hat und welchen Typ sie haben. Das ist etwas anderes als ein Interface in Java. Dort ist es ein Vertrag mit Methoden, den eine Klasse mit `implements` erfüllt. Hier genügt es, dass ein Objekt die passenden Felder hat.
+
+| | Klasse, zum Beispiel `Ticket` | Interface, zum Beispiel `ShowDto` |
+|---|---|---|
+| Enthält | Felder, Konstruktor, Methoden | nur die Beschreibung der Felder |
+| Ein Objekt entsteht mit | `new Ticket(7, …)` | geschweiften Klammern: `{ id: 1, title: 'Vikings' }` |
+| Wenn das Programm läuft | gibt es die Klasse | gibt es das Interface nicht mehr, es hilft nur beim Schreiben |
+
+Die Daten des Servers sind Objekte **ohne** Methoden, niemand hat sie mit `new` erzeugt. Deshalb passt für sie ein Interface. Als Regel für diesen Kurs:
+
+> **Fachobjekte mit Verhalten sind Klassen. Daten von außen und Formulardaten sind einfache Objekte.**
+
+Die Form der einfachen Objekte beschreibst du mit einem `interface`, wenn sie von außen kommen. Bei einem Formular leitet TypeScript sie aus den Startwerten ab, das siehst du in AB 03.
 
 <Task id="t3-ab01-a3-show">**Tippe** den folgenden Code in `show.ts` **ab** und ersetze dabei den gesamten Inhalt:</Task>
 
@@ -208,9 +222,9 @@ export class Show {
 
 **Das ist neu:**
 
-- `static` hinter dem Methodennamen bedeutet: Die Methode gehört zur **Klasse**, nicht zu einem einzelnen Objekt. Du rufst sie so auf: `Show.fromDto(dto)`. Ein Objekt braucht man dafür nicht, im Gegenteil: Sie **erzeugt** das Objekt.
+- `static` vor dem Methodennamen bedeutet, wie in Java: Die Methode gehört zur **Klasse**, nicht zu einem einzelnen Objekt. Du rufst sie so auf: `Show.fromDto(dto)`. Ein Objekt braucht man dafür nicht, im Gegenteil: Sie **erzeugt** das Objekt.
 - Der Konstruktor mit `readonly id` und `readonly title` legt, wie in der Werkstatt, die beiden Felder an. `readonly` heißt: Eine Serie ändert man nicht, man ersetzt sie durch eine neue. Das passt zu Signals.
-- Vor den beiden Feldern steht **kein** `private`. In der Werkstatt war `private tickets` Zustand, den nur der Speicher selbst anfasst. Eine Serie dagegen ist ein **Datensatz**, den andere lesen sollen: Die Liste zeigt `show.id` und `show.title`, und `Show` selbst kennt die Liste nicht. Ohne eine Angabe ist ein Feld in TypeScript `public`, also von außen lesbar. `private` würde das Lesen verbieten, `protected` nur Unterklassen erlauben. Ändern kann man die Felder trotzdem nicht, dafür sorgt `readonly`.
+- Vor den beiden Feldern steht **kein** `private`. In der Werkstatt war `private tickets` Zustand, den nur der Service selbst anfasst. Eine Serie dagegen ist ein **Datensatz**, den andere lesen sollen: Die Liste zeigt `show.id` und `show.title`, und `Show` selbst kennt die Liste nicht. Ohne eine Angabe ist ein Feld in TypeScript `public`, also von außen lesbar. `private` würde das Lesen verbieten, `protected` nur Unterklassen erlauben. Ändern kann man die Felder trotzdem nicht, dafür sorgt `readonly`.
 
 ### Aufgabe 4 – Serien vom Server holen
 
@@ -227,7 +241,7 @@ Eine Anfrage an einen Server dauert. Die Antwort ist nicht sofort da, vielleicht
 - Ein Datenstrom meldet sich auf drei Wegen: `next` (ein Wert ist da), `error` (es ist etwas schiefgegangen, danach kommt nichts mehr) und `complete` (es kommt nichts mehr, und es war kein Fehler).
 - Es passiert **nichts**, bis jemand den Datenstrom mit `subscribe` **abonniert**. Vorher ist der Datenstrom nur beschrieben, wie ein Rohr, das verlegt ist, aber durch das noch kein Wasser fließt.
 
-Das kennst du: In der Werkstatt hast du dem Speicher mit `onChange` eine Funktion gegeben, die er bei jeder Änderung aufruft. `subscribe` tut etwas Ähnliches, nur mit drei Wegen statt einem und mit einem Ende. Mehr dazu, auch die häufigsten Fehler, steht im Infoblatt [Von onChange zu Observable](/infoblaetter/observables).
+Etwas Ähnliches kennst du aus dem Ticket-Board: Die Karte meldet mit `emit`, dass sich der Stand ändern soll, und das Board gibt mit `(statusChange)="…"` an, was dann geschieht. Bei einem Observable gibst du das mit `subscribe` an, nur mit drei Wegen statt einem und mit einem Ende. Mehr dazu, auch die häufigsten Fehler, steht im Infoblatt [Observables](/infoblaetter/observables).
 
 Der `HttpClient` von Angular schickt Anfragen und liefert Observables. Damit er zur Verfügung steht, meldest du ihn einmal in der Konfiguration der Anwendung an.
 
@@ -254,7 +268,7 @@ export const appConfig: ApplicationConfig = {
 npx ng generate service services/show-api --type=service --skip-tests
 ```
 
-Die CLI hängt `Service` an den Namen: Die Datei heißt `show-api.service.ts`, die Klasse `ShowApiService`.
+`generate service` legt eine leere Klasse an, über der `@Service()` schon steht. Mit `--type=service` hängt die CLI `Service` an den Namen: Die Datei heißt `show-api.service.ts`, die Klasse `ShowApiService`. Ohne diese Angabe hießen sie `show-api.ts` und `ShowApi`.
 
 <Task id="t3-ab01-a4-api">**Ergänze** in `show-api.service.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
@@ -282,7 +296,7 @@ Das Bild zeigt, was die Methode `getShows()` beschreibt. Sie baut einen Strom un
 
 **So ist die Klasse aufgebaut:**
 
-- `@Service()` und `inject(HttpClient)` kennst du vom Service aus Tutorial 02.
+- `@Service()` und `inject()` kennst du aus Tutorial 02. Auch ein Service kann sich mit `inject()` einen anderen holen, hier den `HttpClient`.
 - `this.http.get<ShowDto[]>(…)` bereitet eine Anfrage an die Adresse vor und liefert ein `Observable<ShowDto[]>`. **Noch ist nichts abgeschickt.** Die Angabe `<ShowDto[]>` ist nur eine **Behauptung**: Du sagst TypeScript, wie die Antwort aussehen wird. Geprüft wird nichts. Kommt etwas anderes an, merkt es der Compiler nicht.
 - `.pipe(…)` greift in den Strom ein, indem es **Stationen** an das Observable hängt, durch die jeder ankommende Wert läuft, bevor er beim Abonnenten ankommt. Der Strom selbst bleibt, wie er ist, `pipe` liefert einen neuen, verlängerten.
 - `map((dtos) => …)` ist so eine Station. Sie wandelt den Wert um, hier von `ShowDto[]` in `Show[]`. Innen macht `dtos.map(…)` das Gleiche für die Liste, das kennst du aus der Werkstatt. Es sind also **zwei verschiedene `map`**: das des Observables und das der Liste.
@@ -334,7 +348,8 @@ export class ShowService {
 
 **So ist der Service aufgebaut:**
 
-- `writableShows` und `shows` sind das Muster aus Tutorial 02: Das Signal ist `private`, nach außen gibt es mit `asReadonly()` nur eine Lese-Sicht. Der Anfangswert ist eine leere Liste.
+- `writableShows` ist das Signal mit den Serien. Es ist `private`, wie `tickets` im `TicketService`. Der Anfangswert ist eine leere Liste.
+- **Neu ist `asReadonly()`:** Es liefert eine Sicht auf dasselbe Signal, die man nur lesen kann. Sie hat kein `set` und kein `update`. Die Komponenten lesen `shows`, ändern kann die Liste nur der Service. Im `TicketService` hat die Methode `all()` diese Aufgabe erfüllt.
 - `isLoading` sagt, ob gerade geladen wird. Daran hängt die Ladeanzeige.
 - `load()` setzt `isLoading` auf `true`, ruft `getShows()` und **abonniert** mit `subscribe`. Erst jetzt geht die Anfrage los.
 - `next: (shows) => { … }` ist die Funktion für den ersten Weg: Sie läuft, sobald die Serien angekommen sind. Sie legt die Liste ins Signal und schaltet die Ladeanzeige aus.

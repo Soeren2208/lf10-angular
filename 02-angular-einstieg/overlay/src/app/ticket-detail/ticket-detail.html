@@ -11,12 +11,12 @@
       <dt>Priorität</dt>
       <dd>
         {{ v.priorityText }}
-        @if (v.urgent) {
+        @if (v.ticket.isUrgent()) {
           <span class="tag-urgent">dringend</span>
         }
       </dd>
       <dt>Bearbeiter</dt>
-      <dd>{{ v.assignee }}</dd>
+      <dd>{{ v.ticket.assigneeName() }}</dd>
       <dt>Gemeldet am</dt>
       <dd>{{ v.ticket.createdAt | date: 'dd.MM.yyyy' }}</dd>
     </dl>

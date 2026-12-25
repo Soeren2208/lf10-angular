@@ -6,8 +6,7 @@ sidebar_position: 2
 ---
 
 import stage from '@site/src/data/t2-stage-ab02.json';
-import workshopList from '@site/src/data/t2-workshop-liste.json';
-import ticketList from '@site/src/data/t2-ab02-ticket-list.json';
+import workshopService from '@site/src/data/t2-workshop-service.json';
 
 # AB 02 – Das Board
 
@@ -40,7 +39,7 @@ Daraus hat dein Team im Sprint-Planning-Meeting 2 folgende Tasks abgeleitet:
 | # | Task | Erfüllt |
 |---|---|---|
 | T_1 | Komponente „Board“ anlegen und einsetzen | Voraussetzung für A_1–A_6 |
-| T_2 | Tickets eines Standes aus der Liste holen | Voraussetzung für A_2 |
+| T_2 | `TicketService` übernehmen, Tickets eines Standes liefern | Voraussetzung für A_2 |
 | T_3 | Alle Tickets aus den Daten anzeigen | Voraussetzung für A_1–A_6 |
 | T_4 | Drei Spalten mit Überschrift bauen | A_1, A_2 |
 | T_5 | Die dringendsten Tickets nach oben sortieren | A_3 |
@@ -89,24 +88,31 @@ npx ng generate component ticket-board --skip-tests
 
 </details>
 
-### Aufgabe 2 – Tickets eines Standes aus der Liste holen
+### Aufgabe 2 – Den TicketService übernehmen
 
 *Etwa 10 Minuten.*
 
-<TaskBadge>T_2 · Tickets eines Standes aus der Liste holen</TaskBadge>
+<TaskBadge>T_2 · `TicketService` übernehmen, Tickets eines Standes liefern</TaskBadge>
 
-Jede Spalte zeigt die Tickets mit einem Stand. In der Werkstatt hast du dafür `openTickets` geschrieben, das nur die offenen Tickets liefert. Das Board braucht diese Auswahl für alle drei Stände.
+Das Board braucht die Tickets und Antworten auf Fragen dazu. Beides hat dein `TicketService` aus der Werkstatt.
 
-<Task id="t2-ab02-a2-copy">**Kopiere** aus deinem Projekt der TypeScript-Werkstatt die Datei `src/ticket-list.ts` in den Ordner `src/app` des Projekts.</Task>
+<Task id="t2-ab02-a2-copy">**Kopiere** aus deinem Projekt der TypeScript-Werkstatt die Datei `src/ticket.service.ts` in den Ordner `src/app` des Projekts.</Task>
 
-<Solution daten={workshopList} titel="Werkstatt nicht fertig? Die Musterlösung dieser Datei" />
+<Solution daten={workshopService} titel="Werkstatt nicht fertig? Die Musterlösung dieser Datei" />
 
-<Task id="t2-ab02-a2-write">**Schreibe** in `ticket-list.ts` die Funktion `ticketsWithStatus(tickets, status)`. Sie gibt alle Tickets zurück, deren Stand `status` ist, und lässt die übergebene Liste unverändert. Sie ist wie `openTickets`, nur dass der Stand ein Parameter ist. Der Typ `Status` ist in der Datei schon importiert.</Task>
+Jede Spalte zeigt die Tickets mit einem Stand. `open()` liefert nur die offenen, das Board braucht diese Auswahl für alle drei Stände.
+
+<Task id="t2-ab02-a2-write">**Schreibe** in `ticket.service.ts` die Methode `open()` zu `ticketsWithStatus(status)` um. Sie gibt alle Tickets zurück, deren Stand `status` ist. Die Methode `titles()` braucht das Board nicht, lösche sie.</Task>
 
 <details>
-<summary>Lösung: ticket-list.ts</summary>
+<summary>Lösung: ticketsWithStatus</summary>
 
-<CodeFile data={ticketList} file="src/app/ticket-list.ts" />
+```ts title="src/app/ticket.service.ts"
+  /** Alle Tickets mit dem Stand `status`. */
+  ticketsWithStatus(status: Status): Ticket[] {
+    return this.tickets.filter((ticket) => ticket.status === status);
+  }
+```
 
 </details>
 
@@ -128,9 +134,10 @@ Einige Teile davon brauchst du erst in den nächsten Aufgaben.
 
 <Task id="t2-ab02-a3-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {2-3,6,11-13}
+```ts title="src/app/ticket-board/ticket-board.ts" {2-4,7,12-14}
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -140,17 +147,21 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
 }
 ```
 
-Das kennst du aus AB 01: Das Board benutzt die Karte, deshalb steht sie in `imports`. Die Beispieldaten liegen jetzt im Board statt in der App.
+- Das Board benutzt die Karte, deshalb steht sie in `imports`, wie in AB 01.
+- `new TicketService(sampleTickets)` erzeugt den Service mit den Beispieldaten, wie in den Tests der Werkstatt. Das Board holt sich die Tickets nur noch von ihm.
+- `protected` erlaubt dem Template, das Feld zu benutzen.
 
 <Task id="t2-ab02-a3-html">**Tippe** den folgenden Code in `ticket-board.html` **ab** und ersetze dabei den gesamten Inhalt:</Task>
 
 ```html title="src/app/ticket-board/ticket-board.html"
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="column">
-  @for (ticket of tickets; track ticket.id) {
+  @for (ticket of service.all(); track ticket.id) {
     <app-ticket-card [ticket]="ticket" />
   }
 </div>
@@ -158,9 +169,11 @@ Das kennst du aus AB 01: Das Board benutzt die Karte, deshalb steht sie in `impo
 
 Im Browser stehen jetzt alle **acht** Karten untereinander. Sie sind aus einer einzigen Zeile Template entstanden.
 
+Das `<h1>` ist die Hauptüberschrift dieser Ansicht. Die Überschriften der Spalten kommen als `<h2>` darunter.
+
 **So funktioniert `@for`:**
 
-- `@for (ticket of tickets; … ) { … }` wiederholt den Block für jedes Element der Liste. `ticket` ist die Schleifenvariable, in jedem Durchlauf ein anderes Ticket. Das entspricht `for (Ticket ticket : tickets)` in Java.
+- `@for (ticket of service.all(); … ) { … }` wiederholt den Block für jedes Element der Liste, die `all()` liefert. `ticket` ist die Schleifenvariable, in jedem Durchlauf ein anderes Ticket. Das entspricht `for (Ticket ticket : tickets)` in Java.
 - `track ticket.id` ist Pflicht. Es sagt Angular, woran es ein Element wiedererkennt. Ändert sich die Liste später, baut Angular nur die Karten neu, die sich geändert haben, und nicht alle. Als Merkmal nimmst du etwas, das jedes Element nur einmal hat, hier die Nummer des Tickets.
 - Innerhalb des Blocks gibst du mit `[ticket]="ticket"` das aktuelle Ticket an die Karte weiter, wie in AB 01.
 
@@ -176,11 +189,11 @@ Jetzt verteilst du die Tickets auf drei Spalten, jede mit ihrer Überschrift. Da
 
 <Task id="t2-ab02-a4-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {3-4,16-19}
+```ts title="src/app/ticket-board/ticket-board.ts" {3,16-19}
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
-import type { Status } from '../ticket';
-import { ticketsWithStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -190,24 +203,26 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
 
-  /** Die Tickets mit dem passenden Stand. */
-  protected ticketsOf(status: Status) {
-    return ticketsWithStatus(this.tickets, status);
+  /** Die Tickets eines Standes. */
+  protected ticketsOf(status: Status): Ticket[] {
+    return this.service.ticketsWithStatus(status);
   }
 }
 ```
 
 **Das ist neu:**
 
-- `ticketsOf(status: Status)` ist eine Methode mit einem **Parameter**. Der Typ `Status` kennst du aus der Werkstatt: Nur `'offen'`, `'in Arbeit'` und `'erledigt'` sind erlaubt.
-- Die Methode ruft deine Funktion `ticketsWithStatus` aus Aufgabe 2 auf, mit der Liste `this.tickets`. Einen Rückgabetyp musst du nicht hinschreiben, TypeScript leitet ihn aus `ticketsWithStatus` ab.
+- `ticketsOf(status: Status)` ist eine Methode mit einem **Parameter**. Den Typ `Status` kennst du aus der Werkstatt: Nur `'offen'`, `'in Arbeit'` und `'erledigt'` sind erlaubt.
+- Die Methode reicht die Frage an den Service weiter, an `ticketsWithStatus` aus Aufgabe 2.
 - Wie `priorityText()` in AB 01 steht sie auf `protected`, damit das Template sie aufrufen kann.
 
 <Task id="t2-ab02-a4-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen. Es entsteht zuerst die Spalte „Offen“:</Task>
 
-```html title="src/app/ticket-board/ticket-board.html" {1-11}
+```html title="src/app/ticket-board/ticket-board.html" {3-13}
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="columns">
   <section class="column open">
     <h2 class="column-title">
@@ -242,6 +257,8 @@ Im Browser steht jetzt nur noch die Spalte „Offen“ mit vier Karten.
 <summary>Lösung: ticket-board.html</summary>
 
 ```html title="src/app/ticket-board/ticket-board.html"
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="columns">
   <section class="column open">
     <h2 class="column-title">
@@ -292,32 +309,18 @@ Der Abschnitt steht jetzt dreimal da, jedes Mal fast gleich. Bei drei festen Spa
 
 <Task id="t2-ab02-a5-predict">Sage voraus: In welcher Reihenfolge (nach Nummer) sollen die Tickets in der Spalte „Offen“ stehen, wenn die dringendsten oben stehen sollen? Schreibe es auf. Bei gleicher Priorität zählt die kleinere Nummer zuerst. Die Daten stehen in `sample-data.ts`.</Task>
 
-<Task id="t2-ab02-a5-sort">**Schreibe** `ticketsOf` so um, dass die Methode die Tickets mit `sortedByPriority` sortiert zurückgibt, deiner Funktion aus der Werkstatt. Prüfe im Browser deine Vorhersage.</Task>
+Sortieren kann dein Service schon: `sortedByPriority()` liefert alle Tickets, die dringendsten zuerst. `filter` behält die Reihenfolge bei.
+
+<Task id="t2-ab02-a5-sort">**Schreibe** im `TicketService` die Methode `ticketsWithStatus` so um, dass sie die sortierte Liste filtert. Am Board änderst du nichts. Prüfe im Browser deine Vorhersage.</Task>
 
 <details>
-<summary>Lösung: ticket-board.ts</summary>
+<summary>Lösung: ticketsWithStatus</summary>
 
-```ts title="src/app/ticket-board/ticket-board.ts"
-import { Component } from '@angular/core';
-import { sampleTickets } from '../sample-data';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
-import { TicketCard } from '../ticket-card/ticket-card';
-
-@Component({
-  imports: [TicketCard],
-  selector: 'app-ticket-board',
-  styleUrl: './ticket-board.css',
-  templateUrl: './ticket-board.html',
-})
-export class TicketBoard {
-  protected readonly tickets = sampleTickets;
-
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    return sortedByPriority(ticketsWithStatus(this.tickets, status));
+```ts title="src/app/ticket.service.ts"
+  /** Alle Tickets mit dem Stand `status`, die dringendsten zuerst. */
+  ticketsWithStatus(status: Status): Ticket[] {
+    return this.sortedByPriority().filter((ticket) => ticket.status === status);
   }
-}
 ```
 
 Die Reihenfolge in „Offen“ ist #4 (Priorität hoch), #3 und #8 (beide mittel, die kleinere Nummer zuerst), dann #5 (niedrig).
@@ -332,16 +335,15 @@ Die Reihenfolge in „Offen“ ist #4 (Priorität hoch), #3 und #8 (beide mittel
 
 Bisher zeigt das Board nur an. Jetzt reagiert es auf den Benutzer: Ein Haken schaltet um, ob alle Tickets oder nur die dringenden zu sehen sind.
 
-Was „dringend“ heißt, sagt deine Funktion `isUrgent` aus der Werkstatt: Priorität Hoch **und noch nicht erledigt**. Ein Ticket in „In Arbeit“ mit Priorität Hoch ist also dringend, ein erledigtes mit Priorität Hoch nicht, denn um das kümmert sich niemand mehr.
+Was „dringend“ heißt, sagt das Ticket mit `isUrgent()`: Priorität Hoch **und noch nicht erledigt**. Ein Ticket in „In Arbeit“ mit Priorität Hoch ist also dringend, ein erledigtes mit Priorität Hoch nicht, denn um das kümmert sich niemand mehr.
 
-<Task id="t2-ab02-a6-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen, auch die Importe.</Task>
+<Task id="t2-ab02-a6-class">**Ergänze** in `ticket-board.ts` die hervorgehobenen Zeilen. Die Zeile mit `return` in `ticketsOf` ersetzt die alte.</Task>
 
-```ts title="src/app/ticket-board/ticket-board.ts" {3,16,20-21,24-26}
+```ts title="src/app/ticket-board/ticket-board.ts" {15-17,19-20,23-25}
 import { Component } from '@angular/core';
 import { sampleTickets } from '../sample-data';
-import { isUrgent } from '../ticket';
-import type { Status } from '../ticket';
-import { sortedByPriority, ticketsWithStatus } from '../ticket-list';
+import type { Status, Ticket } from '../ticket';
+import { TicketService } from '../ticket.service';
 import { TicketCard } from '../ticket-card/ticket-card';
 
 @Component({
@@ -351,13 +353,13 @@ import { TicketCard } from '../ticket-card/ticket-card';
   templateUrl: './ticket-board.html',
 })
 export class TicketBoard {
-  protected readonly tickets = sampleTickets;
+  protected readonly service = new TicketService(sampleTickets);
   protected urgentOnly = false;
 
-  /** Die Tickets eines Standes, die dringendsten zuerst. */
-  protected ticketsOf(status: Status) {
-    const tickets = this.urgentOnly ? this.tickets.filter(isUrgent) : this.tickets;
-    return sortedByPriority(ticketsWithStatus(tickets, status));
+  /** Die Tickets eines Standes: alle oder nur die dringenden. */
+  protected ticketsOf(status: Status): Ticket[] {
+    const tickets = this.service.ticketsWithStatus(status);
+    return this.urgentOnly ? tickets.filter((ticket) => ticket.isUrgent()) : tickets;
   }
 
   protected toggleUrgent(): void {
@@ -370,11 +372,13 @@ export class TicketBoard {
 
 - `protected urgentOnly = false;` ist der Zustand des Schalters: Steht er auf `true`, sollen nur dringende Tickets erscheinen.
 - `toggleUrgent()` kehrt den Zustand um. Das Template ruft die Methode auf, wenn der Haken sich ändert.
-- `ticketsOf` nimmt jetzt erst die dringenden Tickets heraus, wenn der Schalter an ist. `this.tickets.filter(isUrgent)` ist die Kurzform von `this.tickets.filter((ticket) => isUrgent(ticket))`: Statt eines Pfeils steht der Name der Funktion.
+- `ticketsOf` holt die Tickets der Spalte vom Service und behält nur die dringenden, wenn der Schalter an ist. Der Schalter gehört zur Ansicht, deshalb kennt der Service ihn nicht.
 
 <Task id="t2-ab02-a6-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen:</Task>
 
-```html title="src/app/ticket-board/ticket-board.html" {1-6}
+```html title="src/app/ticket-board/ticket-board.html" {3-8}
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly" (change)="toggleUrgent()" />
@@ -444,7 +448,9 @@ Mit gesetztem Haken ist die Spalte „Erledigt“ leer, und das Board sagt dazu 
 
 <Task id="t2-ab02-a7-html">**Ergänze** in `ticket-board.html` die hervorgehobenen Zeilen. Der Block steht hinter dem `@for` **jeder** der drei Spalten:</Task>
 
-```html title="src/app/ticket-board/ticket-board.html" {17-18,30-31,43-44}
+```html title="src/app/ticket-board/ticket-board.html" {19-20,32-33,45-46}
+<h1 class="board-title">Support-Tickets</h1>
+
 <div class="toolbar">
   <label class="switch">
     <input type="checkbox" [checked]="urgentOnly" (change)="toggleUrgent()" />
@@ -559,9 +565,9 @@ Mit gesetztem Haken ist die Spalte „Erledigt“ leer, und das Board sagt dazu 
 - Mit **`@for (… of …; track …)`** zeigst du eine Liste an, eine Karte je Ticket. Das Merkmal hinter `track` muss für jedes Element eindeutig sein, meist die Nummer.
 - **`@empty`** hinter einem `@for` zeigt etwas, wenn die Liste leer ist.
 - Eine **Methode mit Parameter** wie `ticketsOf('offen')` kannst du im Template aufrufen. So holt jede Spalte ihre Tickets aus derselben Methode.
-- Mit **`(change)="…"`** reagiert das Template auf eine Eingabe des Benutzers (Event-Binding). `[class]="…"` und `[checked]="…"` rechnen einen Wert aus.
+- Mit **`(change)="…"`** reagiert das Template auf eine Eingabe des Benutzers (Event-Binding). `[checked]="…"` setzt eine Eigenschaft auf einen berechneten Wert.
 - Ein einfaches Feld der Klasse genügt als Zustand, wenn nur ein Klick ihn ändert. Angular zeichnet nach dem Klick neu.
-- Funktionen aus der Werkstatt (`ticketsWithStatus`, `sortedByPriority`, `isUrgent`) arbeiten unverändert im Board, weil sie reines TypeScript sind.
+- Das Board fragt den **`TicketService`** nach Tickets und das **`Ticket`** nach seinen Eigenschaften. Beide Klassen sind reines TypeScript und kommen aus der Werkstatt.
 
 ## Selbstkontrolle
 

@@ -24,7 +24,7 @@ flowchart LR
 Im fertigen JavaScript sind alle Typen verschwunden. Ein Typfehler bricht das Programm deshalb nicht ab, der Compiler **warnt** nur. In Java ist das anders: Dort prüft der Compiler Typen, und die Klassen gibt es zur Laufzeit noch.
 :::
 
-Warum es TypeScript überhaupt gibt, erklärt das Infoblatt [Was ist TypeScript – und warum gibt es das?](/infoblaetter/warum-typescript). Die Prüfung ist so streng, wie du sie einstellst. In diesem Kurs gilt immer `"strict": true` (Voreinstellung in jedem Angular-Projekt). Wenn von „dem Compiler“ die Rede ist, ist diese strenge Einstellung gemeint.
+Warum es TypeScript überhaupt gibt, erklärt das Infoblatt [Was ist TypeScript – und warum gibt es das?](/infoblaetter/warum-typescript). Die Prüfung ist so streng, wie du sie einstellst. In diesem Kurs gilt immer die strenge Prüfung (`strict`). In TypeScript 6 ist sie die Voreinstellung, deshalb steht sie in einem neuen Angular-Projekt nicht ausdrücklich in `tsconfig.json`. Wenn von „dem Compiler“ die Rede ist, ist diese strenge Einstellung gemeint.
 
 ## 2. Typen für einfache Werte
 
@@ -72,22 +72,37 @@ ticket.title = 'Monitor defekt';  // erlaubt: das Objekt selbst wird geändert
 ticket = { id: 8, title: 'WLAN' }; // Fehler: der Variablen wird ein neues Objekt zugewiesen
 ```
 
-Wie du einzelne Felder vor Änderungen schützt, steht im nächsten Abschnitt (`readonly`). Wie du mit Listen arbeitest, ohne sie zu verändern, lernst du in AB 02.
+Wie du einzelne Felder vor Änderungen schützt, steht im nächsten Abschnitt (`readonly`). Wie du mit Listen arbeitest, ohne sie zu verändern, steht im Infoblatt [Unveränderlich arbeiten](/infoblaetter/unveraenderlich).
 :::
 
-## 3. Daten beschreiben: `interface`
+## 3. Felder beschreiben: Klasse und `interface`
 
-Ein **Interface** beschreibt die Form eines Objekts: welche Felder es gibt und welchen Typ sie haben.
+In einer **Klasse** stehen die Typen an den Feldern oder, in der Kurzform, an den Parametern des Konstruktors:
 
 ```ts
-interface Ticket {
-  readonly id: number;   // nur lesbar
-  title: string;
-  assignee?: string;     // optional: darf fehlen
+class Ticket {
+  constructor(
+    readonly id: number,         // nur lesbar
+    readonly title: string,
+    readonly assignee?: string,  // optional: darf fehlen
+  ) {}
 }
 
-const ticket: Ticket = { id: 7, title: 'Drucker defekt' };
+const ticket = new Ticket(7, 'Drucker defekt');
 ```
+
+Ein **Interface** beschreibt nur die Form eines Objekts: welche Felder es gibt und welchen Typ sie haben. Du brauchst es ab dem Tutorial zu den TV-Serien, für die Daten eines Servers:
+
+```ts
+interface ShowDto {
+  id: number;
+  title: string;
+}
+
+const dto: ShowDto = { id: 1, title: 'Vikings' };
+```
+
+Die Schreibweisen gelten in beiden:
 
 | Schreibweise | Bedeutung |
 |---|---|
@@ -95,13 +110,13 @@ const ticket: Ticket = { id: 7, title: 'Drucker defekt' };
 | `assignee?: string` | Das Feld darf fehlen. Fehlt es, ist sein Wert `undefined`. |
 | `readonly id: number` | Das Feld darf nach dem Anlegen nicht mehr geändert werden. |
 
-**Passt es, dann passt es.** TypeScript prüft die **Form** eines Objekts, nicht den Namen seines Typs. Ein Objekt gilt als `Ticket`, wenn es alle Pflichtfelder mit den richtigen Typen hat. Du musst nirgends `implements Ticket` schreiben. Das nennt man **strukturelle Typisierung**.
+**Passt es, dann passt es.** TypeScript prüft die **Form** eines Objekts, nicht den Namen seines Typs. Ein Objekt gilt als `ShowDto`, wenn es alle Pflichtfelder mit den richtigen Typen hat. Du musst nirgends `implements ShowDto` schreiben. Das nennt man **strukturelle Typisierung**.
 
-Zwei Dinge fängt der Compiler dabei ab: ein fehlendes Pflichtfeld und ein unbekanntes Feld, zum Beispiel ein Tippfehler im Namen (`prio` statt `priority`).
+Zwei Dinge fängt der Compiler dabei ab: ein fehlendes Pflichtfeld und ein unbekanntes Feld, zum Beispiel ein Tippfehler im Namen (`titel` statt `title`).
 
 ### `interface` oder Klasse?
 
-Ein `interface` beschreibt nur Daten, es **erzeugt nichts**. Im JavaScript ist es nach dem Kompilieren weg. Eine Klasse (`class`) dagegen gibt es auch zur Laufzeit. Für Daten, die aus einer Schnittstelle kommen (JSON), nimmst du ein Interface. Klassen brauchst du, wenn Objekte eigenes Verhalten oder einen eigenen Zustand haben (mehr dazu in AB 03).
+Ein `interface` beschreibt nur Daten, es **erzeugt nichts**. Im JavaScript ist es nach dem Kompilieren weg. Eine Klasse (`class`) dagegen gibt es auch zur Laufzeit, und sie kann Methoden haben. Die Regel im Kurs: **Fachobjekte mit Verhalten sind Klassen. Daten von außen und Formulardaten sind einfache Objekte.** Mehr dazu steht in den Infoblättern [Klassen](/infoblaetter/klassen) und [DTO und Modell](/infoblaetter/dto-und-modell).
 
 ## 4. Erlaubte Werte festlegen: Union-Typen
 
@@ -117,7 +132,7 @@ status = 'wartet';   // Fehler: "wartet" ist kein Status
 
 Das ist die Antwort von TypeScript auf die Java-`enum`: Du nennst die Werte direkt, ohne eine eigene Klasse. Der Editor kann dir die gültigen Werte vorschlagen, und ein Tippfehler wird sofort rot.
 
-Mit `type` gibst du einem Typ einen Namen. Das geht auch für Union-Typen, die du nicht in ein Interface schreiben kannst.
+Mit `type` gibst du einem Typ einen Namen. So kannst du ihn an mehreren Stellen benutzen.
 
 ## 5. Wenn etwas fehlen kann: `undefined`, `?.` und `??`
 
@@ -166,7 +181,8 @@ Das ersetzt das Zusammenkleben mit `+`. Template-Strings kannst du über mehrere
 | Java | TypeScript |
 |---|---|
 | `String`, `int`, `double`, `boolean` | `string`, `number`, `boolean` |
-| Klasse nur für Daten, mit Gettern und Settern | `interface` (oft ohne Methoden) |
+| Klasse mit Feldern, Konstruktor und Gettern | `class` mit `readonly`-Feldern im Konstruktor |
+| DTO-Klasse oder `record` für JSON | `interface` |
 | `Optional<String>` oder `null` | `assignee?: string` (Wert dann `undefined`) |
 | `enum Status { ... }` | `type Status = 'offen' \| 'erledigt'` |
 | `List<String>` | `string[]` oder `Array<string>` |
@@ -187,11 +203,12 @@ Wichtig ist der **Text**. Die Tabelle übersetzt die häufigsten:
 
 | Meldung (Auszug) | Bedeutung | Typische Ursache |
 |---|---|---|
-| `Type 'string' is not assignable to type 'number'` | Ein Text steht, wo eine Zahl erwartet wird (oder umgekehrt) | falscher Wert oder falscher Typ im Interface |
+| `Type 'string' is not assignable to type 'number'` | Ein Text steht, wo eine Zahl erwartet wird (oder umgekehrt) | falscher Wert oder falscher Typ am Feld |
 | `Type '"wartet"' is not assignable to type 'Status'` | Der Wert gehört nicht zu den erlaubten Werten | Tippfehler oder neuer Wert fehlt im Union-Typ |
 | `Property 'tilte' does not exist on type …` | Das Feld gibt es nicht | Tippfehler im Feldnamen (oft mit „Did you mean …?“) |
 | `Argument of type 'string' is not assignable to parameter of type 'number'` | Beim Aufruf einer Funktion wurde der falsche Typ übergeben | falscher Parameter |
-| `Property 'title' is missing in type … but required in type 'Ticket'` | Ein Pflichtfeld fehlt | Feld vergessen |
+| `Expected 5-6 arguments, but got 4` | Beim Aufruf fehlt ein Wert | Parameter des Konstruktors vergessen |
+| `Property 'title' is missing in type … but required in type 'ShowDto'` | Ein Pflichtfeld fehlt | Feld vergessen |
 | `Object literal may only specify known properties` | Das Objekt hat ein Feld, das es im Typ nicht gibt | Tippfehler im Feldnamen |
 | `Cannot assign to 'id' because it is a read-only property` | Ein `readonly`-Feld wurde geändert | Zuweisung an ein geschütztes Feld |
 | `Cannot assign to 'city' because it is a constant` | Einer `const`-Variablen wurde ein neuer Wert zugewiesen | `const` statt `let` benutzt, obwohl die Variable neu belegt wird |

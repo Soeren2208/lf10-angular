@@ -83,7 +83,7 @@ flowchart LR
   S -->|"ich habe mich geändert"| T["Template<br/>hat gelesen"]
   S -->|"ich habe mich geändert"| C["computed<br/>hat gelesen"]
         </div>
-        <div class="callout">Beim <strong>Lesen</strong> merkt sich Angular, wer gelesen hat. Beim <strong>Ändern</strong> werden genau diese Stellen erneuert.</div>
+        <div class="callout">Beim <strong>Lesen</strong> merkt sich Angular, wer gelesen hat. Beim <strong>Ändern</strong> werden die Komponenten erneuert, die gelesen haben.</div>
         <p class="fragment">Wie in einer Tabellenkalkulation: Ändert sich eine Zelle, rechnen die Formeln neu, die auf sie zeigen.</p>
       </section>
 
@@ -148,14 +148,14 @@ flowchart LR
 urgentOnly = signal(false);</span>
 
 <span class="highlight-step" data-step-index="2">visible = computed(() =&gt; this.urgentOnly()
-  ? this.tickets().filter(isUrgent)
+  ? this.tickets().filter((t) =&gt; t.isUrgent())
   : this.tickets());</span>
 
 <span class="highlight-step" data-step-index="3">count = computed(() =&gt;
   this.visible().length);</span>
 
 <span class="highlight-step" data-step-index="4">urgentCount = computed(() =&gt;
-  this.tickets().filter(isUrgent).length);</span></pre>
+  this.tickets().filter((t) =&gt; t.isUrgent()).length);</span></pre>
           </div>
           <div>
             <ol class="trace-steps">
@@ -265,18 +265,19 @@ count = computed(() =&gt; this.items().length);</pre>
           <div>
 <pre class="code-plain"><span class="com">// Karte: der Eingang ist ein Signal</span>
 ticket = input.required&lt;Ticket&gt;();
-urgent = computed(() =&gt;
-  isUrgent(this.ticket()));
+priorityText = computed(() =&gt;
+  PRIORITY_LABEL[this.ticket().priority]);
 
 <span class="com">// Service: schreiben nur hier</span>
-private writableTickets =
+private tickets =
   signal&lt;readonly Ticket[]&gt;([]);
-tickets =
-  this.writableTickets.asReadonly();</pre>
+all() {
+  return this.tickets();
+}</pre>
           </div>
           <div class="mermaid">
 flowchart TD
-  S["Service<br/>schreibt"] -->|"asReadonly: lesen"| B["Board"]
+  S["Service<br/>schreibt"] -->|"all(): lesen"| B["Board"]
   B -->|"input: lesen"| K["Karte"]
   K -.->|"output: bitte ändern"| B
   B -.->|"Methode aufrufen"| S
@@ -290,8 +291,8 @@ flowchart TD
         <div class="grid-2">
           <div class="trace-code">
 <pre class="code-plain">urgentCount = computed(() =&gt;
-  this.service.tickets()
-    .filter(isUrgent).length);
+  this.service.all()
+    .filter((t) =&gt; t.isUrgent()).length);
 
 constructor() {
   <span class="highlight-step" data-step-index="1">effect(() =&gt; {</span>

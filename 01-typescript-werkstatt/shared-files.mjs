@@ -13,11 +13,10 @@ export const sharedFiles = [
   'src/test-helpers.ts',
   'src/types.check.ts',
   'src/ticket.test.ts',
-  'src/ticket-list.test.ts',
-  'src/ticket-store.test.ts',
+  'src/ticket.service.read.test.ts',
+  'src/ticket.service.change.test.ts',
   'explore/type-errors.ts',
-  'explore/display.ts',
 ];
 
 // Nur im Starter (Platzhalter statt Lösung) bzw. nur in der Lösung:
-export const differingFiles = ['src/ticket.ts', 'src/ticket-list.ts', 'src/ticket-store.ts'];
+export const differingFiles = ['src/ticket.ts', 'src/ticket.service.ts'];

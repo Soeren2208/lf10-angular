@@ -1,6 +1,6 @@
 ---
-title: "AB 03 – Ein Speicher, der Änderungen meldet"
-sidebar_label: "03 – Ein Speicher, der Änderungen meldet"
+title: "AB 03 – Ersetzen statt verändern"
+sidebar_label: "03 – Ersetzen statt verändern"
 slug: 03-speicher-und-daten-laden
 sidebar_position: 3
 ---
@@ -8,34 +8,34 @@ sidebar_position: 3
 import solution from '@site/src/data/solution-ab03.json';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-# AB 03 – Ein Speicher, der Änderungen meldet
+# AB 03 – Ersetzen statt verändern
 
-*Dauer: etwa eine Doppelstunde.*
+*Dauer: etwa 40 Minuten.*
 
 ## Die Situation
 
-> Die Auswertungen der Support-Tickets funktionieren. Bisher lagen die Tickets in einer Excel-Datei auf dem Netzlaufwerk: Wer eine Änderung sehen wollte, musste die Datei neu öffnen. Künftig ändern mehrere Kollegen gleichzeitig Tickets, und die Oberfläche soll **sofort** aktuell sein, wenn sich ein Ticket ändert: in der Liste, im Zähler, überall.
+> Die Auswertungen der Support-Tickets funktionieren. Bisher kann der Service aber nur lesen. Künftig kommen neue Tickets dazu, und Jonas Beck setzt ein Ticket auf „erledigt“, wenn er es gelöst hat. Mehrere Anzeigen arbeiten mit denselben Tickets, zum Beispiel eine Liste und ein Zähler. Sie sollen erkennen können, dass sich etwas geändert hat.
 >
-> Dein Auftrag: Baue einen **Speicher**, der die Tickets hält und jede Änderung meldet.
+> Dein Auftrag: Erweitere den `TicketService` so, dass er Tickets **hinzufügt** und **ändert**.
 
 ## Lernziele
 
 Nach Bearbeitung dieses Arbeitsblatts kannst du:
 
-- eine **Klasse** mit Konstruktor-Attributen und privatem Zustand schreiben
-- erklären, warum ein Speicher **neue Listen** statt Änderungen an der alten braucht
-- **Änderungen melden**, indem du Funktionen anmeldest und wieder abmeldest (Beobachter-Muster)
+- ein Objekt „ändern“, dessen Felder sich nicht ändern lassen, indem du ein **neues** baust
+- einer Liste ein Element hinzufügen und eines darin austauschen, ohne die alte Liste zu verändern
+- erklären, warum ein Service **neue Listen** braucht, statt die alte zu verändern
 
 ## Vorbereitung
 
-Du brauchst das Projekt aus AB 01 und AB 02 mit den fertigen Funktionen in `src/ticket.ts` und `src/ticket-list.ts`.
+Du brauchst das Projekt aus AB 01 und AB 02 mit den fertigen Klassen in `src/ticket.ts` und `src/ticket.service.ts`.
 
 :::warning Wenn AB 01 oder AB 02 nicht fertig ist
 Übernimm die Musterlösungen aus den Arbeitsblättern in die Dateien, dann hast du dieselbe Grundlage wie alle anderen.
 :::
 
 :::info Zum Nachschlagen
-Klassen erklärt das Infoblatt [Klassen in TypeScript](/infoblaetter/klassen). Lies es, wenn du nicht weiterkommst.
+Warum man Daten ersetzt, statt sie zu verändern, erklärt das Infoblatt [Unveränderlich arbeiten](/infoblaetter/unveraenderlich). Lies es, wenn du nicht weiterkommst.
 :::
 
 ## Aufgaben
@@ -44,97 +44,49 @@ Klassen erklärt das Infoblatt [Klassen in TypeScript](/infoblaetter/klassen). L
 
 *Etwa 5 Minuten.*
 
-<Task id="ts-ab03-a1-test">Führe die Tests dieses Arbeitsblatts aus: `npm run test:ab03`. Alle 10 sind rot, es sind die mit **C**. Wie viele davon gehören zu `C1` und `C2`? Notiere sie.</Task>
+<Task id="ts-ab03-a1-test">Führe die Tests dieses Arbeitsblatts aus: `npm run test:ab03`. Alle 6 sind rot, es sind die mit **C**.</Task>
 
-Diesmal arbeitest du in der Datei `src/ticket-store.ts`.
+### Aufgabe 2 – Ein Ticket mit neuem Stand
 
-### Aufgabe 2 – Der Speicher
+*Etwa 10 Minuten.*
 
-*Etwa 30 Minuten.*
+Jonas Beck hat Ticket 4 erledigt. `ticket.status = 'erledigt'` geht nicht: Alle Felder eines Tickets sind `readonly`, der Compiler meldet `Cannot assign to 'status' because it is a read-only property`.
 
-Bisher hast du Funktionen auf Daten geschrieben. Der Speicher ist etwas anderes: Er **hält** Tickets und behält sie über die Zeit. Zugriff und Änderung laufen nur über seine Methoden, deshalb schreibst du ihn als **Klasse**.
+Das kennst du aus Java von `LocalDate`: `date.plusDays(1)` ändert das Datum nicht, sondern liefert ein **neues** Datum. Genauso macht es das Ticket: `ticket.withStatus('erledigt')` liefert ein neues Ticket mit denselben Angaben und dem neuen Stand. Das alte bleibt, wie es war.
 
-Der **Speicher** (`TicketStore`) hält eine Liste von Tickets und bietet vier Methoden an:
+<Task id="ts-ab03-a2-with">**C1:** Schreibe in `src/ticket.ts` die Methode `withStatus(status)`. Sie erzeugt mit `new Ticket(…)` ein neues Ticket und gibt es zurück. Starte `npm run test:ab03`: Die beiden Tests `C1` werden grün.</Task>
+
+<details>
+<summary>Lösung: withStatus</summary>
+
+```ts title="src/ticket.ts"
+  withStatus(status: Status): Ticket {
+    return new Ticket(this.id, this.title, status, this.priority, this.createdAt, this.assignee);
+  }
+```
+
+`status` ohne `this.` ist der Parameter, also der neue Stand. Alle anderen Werte kommen mit `this.` aus dem alten Ticket.
+
+</details>
+
+### Aufgabe 3 – Tickets hinzufügen und ändern
+
+*Etwa 20 Minuten.*
+
+Jetzt bekommt der `TicketService` in `src/ticket.service.ts` zwei Methoden, die seine Liste ändern:
 
 | Methode | Tut |
 |---|---|
-| `all()` | liefert die aktuelle Liste |
-| `add(ticket)` | fügt ein Ticket hinzu |
-| `setStatus(id, status)` | ändert den Status eines Tickets. Gibt es die Nummer nicht, geschieht nichts. |
-| `replaceAll(tickets)` | ersetzt alle Tickets |
+| `add(ticket)` | fügt ein Ticket am Ende hinzu |
+| `setStatus(id, status)` | ändert den Stand eines Tickets. Gibt es die Nummer nicht, geschieht nichts. |
 
-So sieht die Klasse am Ende des Arbeitsblatts aus. Die grauen Teile kommen erst in Aufgabe 4 dazu:
-
-<ClassDiagram
-  name="TicketStore"
-  attributes={[
-    {text: '- tickets: readonly Ticket[]'},
-    {text: '- listeners: Set<Listener>', later: 'Aufgabe 4'},
-  ]}
-  methods={[
-    {text: '+ constructor(tickets?: readonly Ticket[])'},
-    {text: '+ all(): readonly Ticket[]'},
-    {text: '+ add(ticket: Ticket): void'},
-    {text: '+ setStatus(id: number, status: Status): void'},
-    {text: '+ replaceAll(tickets: readonly Ticket[]): void'},
-    {text: '+ onChange(listener: Listener): () => void', later: 'Aufgabe 4'},
-    {text: '- notify(): void', later: 'Aufgabe 4'},
-  ]}
-/>
-
-<Task id="ts-ab03-a2-field">Der Starter hat schon einen Konstruktor, aber er speichert die übergebene Liste noch nirgends. Gib dem Speicher ein **Attribut** `tickets` (privat, Typ `readonly Ticket[]`) und setze es im Konstruktor. Der Parameter hat einen **Standardwert** (`= []`): Wird der Speicher ohne Argument erzeugt, ist er leer.</Task>
-
-<details>
-<summary>Lösung: Attribut und Konstruktor</summary>
+In Java hättest du `tickets.add(ticket)` geschrieben. In TypeScript heißt das `this.tickets.push(ticket)`, und der Compiler verbietet es hier: `Property 'push' does not exist on type 'readonly Ticket[]'`. Das ist richtig so: **Eine Liste, die der Service einmal herausgegeben hat, ändert er nie mehr.** Warum, zeigt ein Beispiel ohne Service. Zwei Namen können, wie in Java, auf **dieselbe** Liste zeigen:
 
 ```ts
-export class TicketStore {
-  private tickets: readonly Ticket[];
-
-  constructor(tickets: readonly Ticket[] = []) {
-    this.tickets = tickets;
-  }
-
-  // …die vier Methoden
-}
-```
-
-</details>
-
-<Task id="ts-ab03-a2-all">Schreibe `all()`: Die Methode gibt die Liste zurück. Auf das Attribut greifst du in einer Klasse immer mit `this.` zu.</Task>
-
-<Task id="ts-ab03-a2-test0">Starte `npm run test:ab03`. Zwei Tests der Gruppe `C1` werden jetzt grün: „ist ohne Angabe leer“ und „enthält die Tickets, mit denen er erzeugt wurde“.</Task>
-
-Der Konstruktor lässt sich kürzer schreiben. In TypeScript wird ein Parameter zum Attribut, wenn du `private` davor setzt. Das Attribut und die Zuweisung entfallen dann. Das gibt es nur in TypeScript, in Java geht es nicht:
-
-```ts title="src/ticket-store.ts"
-export class TicketStore {
-  constructor(private tickets: readonly Ticket[] = []) {}
-
-  // …die vier Methoden
-}
-```
-
-Aus fünf Zeilen ist eine geworden.
-
-<Task id="ts-ab03-a2-shorten">Schreibe deinen Konstruktor so um. Die beiden Tests bleiben grün.</Task>
-
-<Task id="ts-ab03-a2-push">Schreibe jetzt `add(ticket)`, und zwar zuerst so, wie man es bei einer Liste gewohnt ist: Hänge das Ticket mit `this.tickets.push(ticket);` an. Starte `npm run check` und lies die Meldung.</Task>
-
-<details>
-<summary>Auflösung</summary>
-
-Der Compiler meldet `Property 'push' does not exist on type 'readonly Ticket[]'`. Er verbietet `push` mit Absicht. Warum, erklärt der nächste Absatz.
-
-</details>
-
-Der Compiler hat `push` verboten, und das ist richtig so: **Eine Liste, die der Speicher einmal herausgegeben hat, ändert er nie mehr.** Warum, zeigt ein Beispiel ohne Speicher. Es geht um dasselbe wie in Java: Zwei Namen können auf **dieselbe** Liste zeigen.
-
-```ts
-const list = [ticketA, ticketB];   // der Speicher hält diese Liste
+const list = [ticketA, ticketB];   // der Service hält diese Liste
 const onScreen = list;             // all() gibt sie heraus, die Anzeige hält jetzt dieselbe Liste
 
-list.push(ticketC);                // der Speicher hängt ein Ticket an: er verändert die Liste
+list.push(ticketC);                // der Service hängt ein Ticket an: er verändert die Liste
 
 onScreen.length;                   // 3: die Anzeige hat jetzt drei Tickets, ohne dass ihr jemand etwas gesagt hat
 onScreen === list;                 // true: es gibt keinen Unterschied zwischen vorher und nachher
@@ -142,10 +94,10 @@ onScreen === list;                 // true: es gibt keinen Unterschied zwischen 
 
 Daraus folgen zwei Probleme:
 
-1. **Heimliche Änderung.** Jeder, der die Liste bekommen hat (die Ticketliste, der Zähler, die Statistik der Teamleiterin), sieht sie sich unter den Händen ändern. Der Zähler hat vielleicht schon „2 Tickets“ ausgerechnet, die Liste zeigt jetzt drei. Das ist ein Fehler, den niemand meldet.
-2. **Keine Änderung erkennbar.** Eine Anzeige kann nur fragen: „Ist das noch dieselbe Liste wie vorhin?“ Wurde die Liste selbst verändert, lautet die Antwort immer „ja“, und die Anzeige bemerkt nichts. Genau das brauchst du in Aufgabe 4: Der Speicher meldet jede Änderung, und die Anzeige erkennt an der **neuen** Liste, dass sie neu zeichnen muss. Das gilt später auch in Angular, wenn du dort mit Signals arbeitest.
+1. **Heimliche Änderung.** Jeder, der die Liste bekommen hat, sieht sie sich unter den Händen ändern. Der Zähler hat vielleicht schon „2 Tickets“ ausgerechnet, die Liste zeigt jetzt drei.
+2. **Keine Änderung erkennbar.** Eine Anzeige kann nur fragen: „Ist das noch dieselbe Liste wie vorhin?“ Wurde die Liste selbst verändert, lautet die Antwort immer „ja“, und die Anzeige bemerkt nichts. In Angular ist genau dieser Vergleich wichtig.
 
-Baut der Speicher stattdessen eine **neue** Liste, bleiben beide Probleme aus:
+Baut der Service stattdessen eine **neue** Liste, bleiben beide Probleme aus:
 
 ```ts
 const next = [...list, ticketC];   // neue Liste mit drei Tickets
@@ -154,258 +106,43 @@ onScreen.length;                   // 2: die Liste auf dem Bildschirm ist unver�
 onScreen === next;                 // false: die Anzeige kann den Unterschied erkennen
 ```
 
-Deshalb entsteht bei jeder Änderung eine **neue** Liste, und das Attribut des Speichers verweist danach auf sie. Das ist dasselbe Prinzip wie bei `withStatus` in AB 02.
+`[...list, ticketC]` kennst du vom Sortieren: eine Kopie, hier mit einem Element mehr am Ende.
 
-<Task id="ts-ab03-a2-add">Schreibe `add(ticket)` richtig: Du brauchst eine **neue** Liste mit dem Ticket am Ende. Weise sie dem Attribut zu: `this.tickets = …`.</Task>
+<Task id="ts-ab03-a2-add">**C2:** Schreibe `add(ticket)`: Baue eine **neue** Liste mit dem Ticket am Ende und weise sie dem Attribut zu, `this.tickets = …`.</Task>
 
-<details>
-<summary>Tipp</summary>
+`setStatus` braucht auch eine neue Liste, und zwar eine, in der **ein** Ticket ausgetauscht ist. Das ist ein Fall für `map`: Es liefert für jedes Ticket genau eines, und bei dem gesuchten liefert es das neue.
 
-Mit dem Spread-Operator: `[...this.tickets, ticket]` baut eine neue Liste mit allen bisherigen Tickets und dem neuen am Ende.
-
-</details>
-
-<Task id="ts-ab03-a2-status">Schreibe `setStatus(id, status)`. Prüfe zuerst, ob es ein Ticket mit dieser Nummer gibt (`some`), sonst tust du nichts (`return`). Sonst benutzt du die Funktion `withStatus` aus AB 02. Dafür brauchst du oben in der Datei einen Import:</Task>
-
-```ts
-import { withStatus } from './ticket-list';
+```ts title="src/ticket.service.ts"
+  setStatus(id: number, status: Status): void {
+    this.tickets = this.tickets.map((ticket) => (ticket.id === id ? ticket.withStatus(status) : ticket));
+  }
 ```
 
-<Task id="ts-ab03-a2-replace">Schreibe `replaceAll(tickets)`. Speichere eine **Kopie** der übergebenen Liste, damit der Speicher nicht von außen verändert werden kann.</Task>
+- `Bedingung ? wenn wahr : wenn falsch` ist der Bedingungsoperator, wie in Java. Das gesuchte Ticket wird durch `ticket.withStatus(status)` ersetzt, alle anderen bleiben dieselben Objekte.
+- Gibt es die Nummer nicht, trifft die Bedingung nie zu. Dann stehen in der neuen Liste dieselben Tickets wie vorher.
 
-<Task id="ts-ab03-a2-test">Starte `npm run test:ab03`. Die fünf Tests `C1 TicketStore: Inhalt` werden grün.</Task>
+<Task id="ts-ab03-a2-status">Schreibe `setStatus` ab.</Task>
+
+<Task id="ts-ab03-a2-test">Starte `npm run test:ab03`. Die vier Tests der Gruppe `C2` werden grün.</Task>
 
 <details>
-<summary>Lösung: die vier Methoden</summary>
+<summary>Lösung: add</summary>
 
-```ts title="src/ticket-store.ts"
-import { withStatus } from './ticket-list';
-
-export class TicketStore {
-  constructor(private tickets: readonly Ticket[] = []) {}
-
-  all(): readonly Ticket[] {
-    return this.tickets;
-  }
-
+```ts title="src/ticket.service.ts"
   add(ticket: Ticket): void {
     this.tickets = [...this.tickets, ticket];
   }
-
-  setStatus(id: number, status: Status): void {
-    if (!this.tickets.some((ticket) => ticket.id === id)) {
-      return;
-    }
-    this.tickets = withStatus(this.tickets, id, status);
-  }
-
-  replaceAll(tickets: readonly Ticket[]): void {
-    this.tickets = [...tickets];
-  }
-
-  // …onChange folgt in Aufgabe 4
-}
 ```
 
 </details>
 
-### Aufgabe 3 – Das Experiment: Wer erfährt von der Änderung?
+<Solution daten={solution} titel="Musterlösung für src/ticket.ts und src/ticket.service.ts" />
 
-*Etwa 15 Minuten.*
-
-Jetzt hast du einen Speicher. Wie sieht die Anzeige aus, wenn sich etwas ändert? Öffne `explore/display.ts`:
-
-```ts title="explore/display.ts"
-function showTickets(tickets: readonly Ticket[]): void {
-  console.log('--- Tickets ---');
-  for (const ticket of tickets) {
-    console.log(describeTicket(ticket));
-  }
-}
-
-const store = new TicketStore(sampleTickets);
-
-showTickets(store.all());
-
-store.add({ id: 9, title: 'Beamer startet nicht', status: 'offen', priority: 2, createdAt: '2026-11-10' });
-console.log('\nEin neues Ticket wurde gespeichert. Was zeigt die Anzeige jetzt?');
-```
-
-<Task id="ts-ab03-a3-predict">Vorhersage: Das Programm zeigt zuerst die Tickets an und speichert dann ein neues. Steht das neue Ticket `#9` in der Ausgabe? Schreibe deine Vermutung auf.</Task>
-
-<Task id="ts-ab03-a3-run">Starte das Programm und prüfe:</Task>
-
-```bash
-npm run display
-```
-
-Das neue Ticket fehlt. `showTickets` wurde nur **einmal** aufgerufen, und danach hat niemand der Anzeige gesagt, dass sich etwas geändert hat. Die Daten sind aktuell, die Anzeige ist alt.
-
-<Task id="ts-ab03-a3-manual">Repariere es von Hand: Rufe nach dem `store.add(...)` noch einmal `showTickets(store.all());` auf. Starte das Programm erneut.</Task>
-
-Es funktioniert, aber nur, weil **du** daran gedacht hast. Überlege:
-
-<Task id="ts-ab03-a3-think">Eine echte Anwendung hat viele Stellen, die Tickets ändern (ein Formular, ein Klick auf „erledigt“, ein Update vom Server), und mehrere Anzeigen (Liste, Zähler, Diagramm). Was geschieht, wenn eine dieser Stellen vergisst, die Anzeigen zu aktualisieren? Notiere zwei Probleme.</Task>
-
-<details>
-<summary>Auflösung</summary>
-
-Erstens zeigt irgendeine Anzeige dann veraltete Daten, und niemand merkt es, weil es keinen Fehler gibt. Zweitens müsste **jede** Stelle, die etwas ändert, **alle** Anzeigen kennen. Kommt eine neue Anzeige dazu, muss man alle Änderungsstellen anfassen.
-
-</details>
-
-Die Idee, die das Problem löst: Nicht der Änderer ruft die Anzeigen auf, sondern der **Speicher** meldet jede Änderung selbst. Wer informiert werden will, **meldet sich an**:
-
-```ts
-store.onChange(showTickets);   // „Ruf showTickets auf, wenn sich etwas ändert.“
-```
-
-<Task id="ts-ab03-a3-remove">Nimm den manuellen Aufruf wieder heraus. Du baust jetzt `onChange`.</Task>
-
-### Aufgabe 4 – Änderungen melden
-
-*Etwa 20 Minuten.*
-
-Der Speicher soll Änderungen melden. Dafür baust du ihn in vier kleinen Schritten um. Zu jedem Schritt gibt es Code zum Abtippen und darunter die Erklärung.
-
-#### Schritt 1: Die Menge der Zuhörer
-
-Der Speicher muss sich merken, **wer** informiert werden will. Das sind **Funktionen**, die er später aufruft.
-
-Neu ist dabei: In TypeScript ist eine Funktion ein Wert wie eine Zahl oder ein Text. Du kannst sie in einer Variablen ablegen oder in eine Liste legen, und wer sie hat, kann sie später aufrufen. Das kennst du schon von `filter`, dem du eine Funktion übergeben hast. Ein Beispiel mit etwas anderem:
-
-```ts
-const greetEnglish = () => console.log('Hello');
-const greetGerman = () => console.log('Hallo');
-
-const greetings = [greetEnglish, greetGerman];   // zwei Funktionen in einer Liste
-
-for (const greet of greetings) {
-  greet();   // ruft jede gespeicherte Funktion auf: erst Hello, dann Hallo
-}
-```
-
-Der Speicher legt seine Funktionen in einer **Menge** (`Set`) ab statt in einer Liste:
-
-```ts
-private readonly listeners = new Set<Listener>();
-```
-
-`Set<Listener>` ist eine Menge, in die nur Funktionen von **diesem** Typ passen. Wie diese Funktion aussieht, steht schon oben in deiner Datei `src/ticket-store.ts`:
-
-```ts
-/** Eine Funktion, die der Speicher aufruft, wenn sich die Tickets geändert haben. */
-export type Listener = (tickets: readonly Ticket[]) => void;
-```
-
-- `type Listener = …` gibt einem Typ einen Namen, so wie `type Status = …` in AB 01.
-- Rechts vom Gleichheitszeichen steht ein **Funktionstyp**. `(tickets: readonly Ticket[]) => void` beschreibt eine Funktion mit **einem Parameter** `tickets`, einer Liste von Tickets, die nur gelesen werden darf, und dem Ergebnis `void`, also **nichts**. Der Pfeil ist hier kein Code, der etwas tut. Er beschreibt nur, wie eine passende Funktion aussieht.
-- Die Funktion `showTickets` aus Aufgabe 3 passt dazu: Sie bekommt eine Liste von Tickets und gibt nichts zurück. Deshalb kannst du sie später mit `store.onChange(showTickets)` anmelden. Eine Funktion, die zum Beispiel einen Text als Parameter erwartet, würde der Compiler ablehnen.
-
-Zur Menge selbst:
-
-- Ein `Set` enthält jedes Element nur einmal. Mit `add` kommt etwas hinein, mit `delete` geht es wieder heraus, und mit `for (const x of set)` gehst du alle durch.
-- `readonly` steht hier, weil die Menge selbst nie ersetzt wird, nur ihr **Inhalt** ändert sich. Bei `tickets` war es anders: Dort wird die Liste bei jeder Änderung durch eine neue ersetzt.
-
-<Task id="ts-ab03-a4-field">Schreibe die Zeile ab und setze sie an den Anfang der Klasse. `npm run check` meldet nichts Neues.</Task>
-
-#### Schritt 2: Alle benachrichtigen
-
-```ts
-private notify(): void {
-  for (const listener of this.listeners) {
-    listener(this.tickets);
-  }
-}
-```
-
-- `for (const listener of this.listeners)` geht alle angemeldeten Funktionen durch.
-- `listener(this.tickets)` **ruft** die Funktion auf und gibt ihr die aktuelle Liste mit. So erfährt jeder Zuhörer, wie die Liste jetzt aussieht.
-- `private` heißt: Nur der Speicher selbst ruft `notify` auf. Von außen soll niemand eine Meldung auslösen.
-
-<Task id="ts-ab03-a4-notify">Schreibe die Methode `notify()` ab.</Task>
-
-#### Schritt 3: Anmelden und wieder abmelden
-
-`onChange` macht zwei Dinge: Es merkt sich die Funktion, und es liefert als Ergebnis **eine Funktion zum Abmelden**. Eine Funktion, die eine Funktion zurückgibt, ist neu. Hier ein Beispiel mit etwas anderem:
-
-```ts
-function makeGreeter(greeting: string): () => string {
-  return () => `${greeting}, Welt!`;
-}
-
-const hello = makeGreeter('Hallo');
-hello();   // 'Hallo, Welt!'
-```
-
-Der Rückgabetyp `() => string` heißt: eine Funktion ohne Parameter, die einen Text liefert. Die zurückgegebene Funktion „erinnert sich“ an `greeting`, auch nachdem `makeGreeter` längst beendet ist. Man nennt das eine **Closure**. Damit sieht `onChange` so aus:
-
-```ts
-onChange(listener: Listener): () => void {
-  this.listeners.add(listener);
-  return () => {
-    this.listeners.delete(listener);
-  };
-}
-```
-
-- `this.listeners.add(listener)` merkt sich die Funktion des Zuhörers.
-- `return () => { … }` gibt eine **neue Funktion** zurück. Sie erinnert sich an `listener`, genau wie `hello` an `greeting`.
-- Wer sich abmelden will, ruft diese Funktion auf: `const unsubscribe = store.onChange(…);` und später `unsubscribe();`. Sie entfernt den Zuhörer mit `delete` wieder aus der Menge.
-- `() => void` im Rückgabetyp heißt: eine Funktion ohne Parameter, die nichts zurückgibt.
-
-<Task id="ts-ab03-a4-onchange">Schreibe die Methode `onChange` ab.</Task>
-
-#### Schritt 4: Beim Ändern melden
-
-Bis jetzt meldet der Speicher noch nichts. Jede Methode, die die Liste ändert, ruft **danach** `notify()` auf:
-
-```ts
-add(ticket: Ticket): void {
-  this.tickets = [...this.tickets, ticket];
-  this.notify();
-}
-
-setStatus(id: number, status: Status): void {
-  if (!this.tickets.some((ticket) => ticket.id === id)) {
-    return;
-  }
-  this.tickets = withStatus(this.tickets, id, status);
-  this.notify();
-}
-
-replaceAll(tickets: readonly Ticket[]): void {
-  this.tickets = [...tickets];
-  this.notify();
-}
-```
-
-- `notify()` steht **nach** der Änderung. Die Zuhörer sollen die neue Liste sehen, nicht die alte.
-- In `setStatus` steht es hinter dem `return`: Gibt es die Nummer nicht, hat sich nichts geändert, also gibt es nichts zu melden.
-
-<Task id="ts-ab03-a4-call">Ergänze in `add`, `setStatus` und `replaceAll` die Zeile `this.notify();`.</Task>
-
-<Task id="ts-ab03-a4-test">Starte `npm run test:ab03`. Die fünf Tests `C2 TicketStore: Änderungen melden` werden grün.</Task>
-
-Jetzt der Gegentest. Er zeigt, ob das Experiment aus Aufgabe 3 gelöst ist:
-
-<Task id="ts-ab03-a4-display">Melde `showTickets` in `explore/display.ts` **direkt nach** dem ersten Aufruf an: `store.onChange(showTickets);`. Starte `npm run display`. Das neue Ticket erscheint jetzt von selbst.</Task>
-
-<Task id="ts-ab03-a4-unsubscribe">Speichere den Rückgabewert: `const unsubscribe = store.onChange(showTickets);`. Rufe `unsubscribe();` direkt vor dem `store.add(...)` auf. Was passiert jetzt?</Task>
-
-:::info Das Beobachter-Muster
-Du hast gerade ein Muster gebaut, das in der Programmierung überall vorkommt: Ein Objekt (hier der Speicher) **meldet Änderungen**, und andere Objekte **melden sich an**, um sie zu erfahren. Wer fertig ist, meldet sich wieder ab.
-
-In Angular löst das ein fertiger Baustein. Im nächsten Tutorial lernst du **Signals** kennen, mit denen die Oberfläche von selbst aktuell bleibt. `HttpClient` und viele andere Teile von Angular liefern **Observables**, die ähnlich funktionieren wie dein `onChange`: Man meldet sich an (`subscribe`) und bekommt einen Weg, sich abzumelden (`unsubscribe`). Ein Unterschied: Ein Observable startet seine Arbeit erst, wenn sich jemand anmeldet.
-:::
-
-<Solution daten={solution} titel="Musterlösung für src/ticket-store.ts" />
-
-### Aufgabe 5 – Prüfen
+### Aufgabe 4 – Prüfen
 
 *Etwa 5 Minuten.*
 
-<Task id="ts-ab03-a6-all">Führe die folgenden Testfälle aus und halte die Ergebnisse fest.</Task>
+<Task id="ts-ab03-a6-all">Führe den folgenden Testfall aus und halte das Ergebnis fest.</Task>
 
 <TestTable
   storageKey="ts-ab03-tests"
@@ -413,23 +150,9 @@ In Angular löst das ein fertiger Baustein. Im nächsten Tutorial lernst du **Si
     {
       id: 'TF-01',
       beschreibung: 'Alles ist grün',
-      vorbedingung: 'Aufgaben 2 bis 4 sind erledigt',
+      vorbedingung: 'Aufgaben 2 und 3 sind erledigt',
       schritte: ['npm run verify ausführen'],
-      erwartet: <>Am Ende steht <code>Typen: grün</code> und <code>Tests: grün</code>. Alle 30 Tests sind grün, der Compiler meldet nichts.</>
-    },
-    {
-      id: 'TF-02',
-      beschreibung: 'Die Anzeige aktualisiert sich selbst',
-      vorbedingung: 'store.onChange(showTickets) steht in explore/display.ts',
-      schritte: ['npm run display ausführen'],
-      erwartet: <>Die Ausgabe enthält <b>zwei</b> Ticketlisten. Die zweite hat neun Einträge, der letzte ist <code>#9 Beamer startet nicht [offen]</code>.</>
-    },
-    {
-      id: 'TF-03',
-      beschreibung: 'Abmelden wirkt',
-      vorbedingung: 'TF-02 ist erfüllt',
-      schritte: ['In display.ts unsubscribe() vor store.add(...) aufrufen', 'npm run display ausführen'],
-      erwartet: <>Es erscheint nur <b>eine</b> Ticketliste mit acht Einträgen.</>
+      erwartet: <>Am Ende steht <code>Typen: grün</code> und <code>Tests: grün</code>. Alle 25 Tests sind grün, der Compiler meldet nichts.</>
     }
   ]}
 />
@@ -437,17 +160,17 @@ In Angular löst das ein fertiger Baustein. Im nächsten Tutorial lernst du **Si
 ## Zusammenfassung
 
 :::tip Das hast du gelernt
-- Eine **Klasse** hält Zustand und Verhalten zusammen. Ein Konstruktor-Parameter mit `private` ist gleichzeitig ein Feld.
-- Ein Speicher gibt bei jeder Änderung eine **neue Liste** aus. Wer eine alte Liste hat, behält sie unverändert.
-- **Beobachter-Muster:** Der Speicher merkt sich angemeldete Funktionen und ruft sie bei jeder Änderung auf. `onChange` liefert eine Funktion zum Abmelden.
-- **Funktionen sind Werte.** Du kannst sie in einer Menge (`Set`) ablegen und später aufrufen. `onChange` liefert als Ergebnis selbst wieder eine Funktion, die sich an ihre Umgebung „erinnert“ (Closure).
+- Ein Ticket ändert sich nicht. `withStatus` liefert ein **neues Ticket** mit dem neuen Stand, wie `plusDays` bei `LocalDate`.
+- Ein Service baut bei jeder Änderung eine **neue Liste**. Wer eine alte Liste hat, behält sie unverändert.
+- `[...liste, element]` baut eine Kopie mit einem Element mehr. `map` baut eine Kopie, in der du einzelne Elemente austauschst.
+- An der **neuen Liste** lässt sich erkennen, dass sich etwas geändert hat.
 :::
 
 ## Was du jetzt kannst – und wie es weitergeht
 
-Mit diesem Arbeitsblatt ist die TypeScript-Werkstatt fertig. Du hast ein Datenmodell mit Typen beschrieben, Listen ausgewertet und geändert und einen Speicher gebaut, der jede Änderung meldet.
+Mit diesem Arbeitsblatt ist die TypeScript-Werkstatt fertig. Du hast eine Klasse für ein Ticket geschrieben und einen Service gebaut, der Tickets hält, auswertet und ändert.
 
-Im nächsten Tutorial baust du daraus eine **Angular-Oberfläche**. Das Ticket-Modell aus AB 01 und die Funktionen aus AB 02 nimmst du mit. Das Problem aus Aufgabe 3 („Wer erfährt von der Änderung?“) löst dort ein fertiger Baustein: das **Signal**. Wie Daten von einem Server kommen, lernst du im Tutorial zu den TV-Serien.
+Im nächsten Tutorial baust du daraus eine **Angular-Oberfläche**. Die Klassen `Ticket` und `TicketService` nimmst du mit. Dort lernst du auch, wie eine Anzeige von einer Änderung erfährt: mit einem **Signal**. Wie Daten von einem Server kommen, lernst du im Tutorial zu den TV-Serien.
 
 :::info Vorher: Angular auf einen Blick
 Angular hat viele neue Begriffe auf einmal. Ein kurzer Überblick zeigt, wie sie zusammenpassen: Eine Oberfläche besteht aus **Komponenten**, die ineinander stecken, und Eltern und Kinder tauschen Daten und Meldungen aus. <a href={useBaseUrl('/praesentationen/angular-auf-einen-blick/')} target="_blank" rel="noopener">Überblick, Teil 1: Komponenten</a> (Präsentation, etwa 25 Minuten, öffnet sich in einem neuen Tab).
@@ -455,17 +178,15 @@ Angular hat viele neue Begriffe auf einmal. Ein kurzer Überblick zeigt, wie sie
 
 ## Selbstkontrolle
 
-1. Was bewirkt das Wort `private` vor einem Konstruktor-Parameter?
+1. Was liefert `ticket.withStatus('erledigt')`, und was geschieht dabei mit `ticket`?
 2. Warum ersetzt `add` die Liste, statt mit `push` ein Element anzuhängen?
-3. Wozu liefert `onChange` eine Funktion zurück? Was passiert, wenn man sie aufruft?
-4. Der Speicher legt seine Zuhörer in einem `Set` ab. Was sind das für Dinge, und wie ruft `notify` sie auf?
+3. `setStatus(4, 'erledigt')` baut eine neue Liste. Welche Tickets darin sind neue Objekte, welche dieselben wie vorher?
 
 <details>
 <summary>Antworten</summary>
 
-1. Der Parameter wird gleichzeitig zu einem **privaten Feld** der Klasse, und der übergebene Wert wird ihm zugewiesen. Dafür braucht der Konstruktor keinen eigenen Inhalt.
-2. `push` würde die Liste verändern, die ein anderer schon in der Hand hält. Mit einer neuen Liste bleibt die alte unverändert, und jeder, der gemeldet bekommt, erhält die neue.
-3. Die zurückgegebene Funktion **meldet den Listener wieder ab**. Nach dem Aufruf bekommt er keine Änderungen mehr. So räumt man auf, wenn eine Anzeige nicht mehr gebraucht wird.
-4. Es sind **Funktionen**, die sich angemeldet haben. `notify` geht sie in einer Schleife durch und ruft jede mit der aktuellen Liste auf: `listener(this.tickets)`.
+1. Ein **neues** Ticket mit denselben Angaben und dem Stand `erledigt`. `ticket` selbst bleibt unverändert, seine Felder sind `readonly`.
+2. `push` würde die Liste verändern, die ein anderer schon in der Hand hält. Mit einer neuen Liste bleibt die alte unverändert, und am Unterschied zwischen alter und neuer Liste ist die Änderung erkennbar.
+3. Nur Ticket 4 ist ein neues Objekt, das `withStatus` erzeugt hat. Alle anderen übernimmt `map` unverändert.
 
 </details>

@@ -70,11 +70,9 @@ const detailTsFinal = final('ticket-detail/ticket-detail.ts');
 let detailTsService = cut(detailTsFinal, 'imports: [DatePipe, RouterLink],', 'imports: [DatePipe],');
 detailTsService = cut(detailTsService, "import { RouterLink } from '@angular/router';\n");
 
+// Aufgabe 2: Die Detailansicht erzeugt ihren eigenen Service.
 let detailTsOwn = cut(detailTsService, "import { Component, computed, inject, input } from '@angular/core';", "import { Component, computed, input } from '@angular/core';");
-detailTsOwn = cut(detailTsOwn, "import { assigneeName, isUrgent } from '../ticket';\n", "import { sampleTickets } from '../sample-data';\nimport { assigneeName, isUrgent } from '../ticket';\n");
-detailTsOwn = cut(detailTsOwn, "import { TicketService } from '../ticket.service';\n", "import { findTicket } from '../ticket-list';\n");
-detailTsOwn = cut(detailTsOwn, '  private readonly service = inject(TicketService);\n\n');
-detailTsOwn = cut(detailTsOwn, 'this.service.find(number)', 'findTicket(sampleTickets, number)');
+detailTsOwn = cut(detailTsOwn, 'inject(TicketService)', 'new TicketService()');
 
 const detailHtmlFinal = final('ticket-detail/ticket-detail.html');
 let detailHtmlFacts = cut(detailHtmlFinal, '    <a class="back" routerLink="/">← Zurück zum Board</a>\n');
@@ -82,8 +80,10 @@ const elseAt = detailHtmlFacts.indexOf('} @else {');
 if (elseAt < 0) problems.push('Ableitung nicht möglich: @else im Endstand der Ticket-Ansicht nicht gefunden.');
 detailHtmlFacts = detailHtmlFacts.slice(0, elseAt) + '}\n';
 
-// So legt die Angular-CLI einen Service an (Aufgabe 4):
-const cliTicketService = ["import { Service } from '@angular/core';", '', '@Service()', 'export class TicketService {}'].join('\n');
+// Aufgabe 4: Am Service ändern sich nur der Import und die Zeile @Service(). Das Arbeitsblatt zeigt den Kopf der Datei.
+const serviceHead = (text) => text.slice(0, text.indexOf('export class TicketService {')) + 'export class TicketService {\n  // … der Inhalt der Klasse bleibt, wie er ist\n}\n';
+const serviceBody = (text) => text.slice(text.indexOf('export class TicketService {'));
+if (serviceBody(final('ticket.service.ts')) !== serviceBody(stageAb03('ticket.service.ts'))) problems.push('Der Inhalt von TicketService unterscheidet sich zwischen AB 03 und AB 04.');
 
 // So legt die Angular-CLI die Komponente an (Aufgabe 1):
 const cliDetailTs = [
@@ -120,7 +120,7 @@ const expectations = [
   ['src/app/ticket-detail/ticket-detail.html', 0, detailHtmlFacts, null, 'ticket-detail.html nach Aufgabe 2'],
   ['src/app/ticket-card/ticket-card.ts', 0, final('ticket-card/ticket-card.ts'), stageAb03('ticket-card/ticket-card.ts'), 'ticket-card.ts (Aufgabe 3)'],
   ['src/app/ticket-card/ticket-card.html', 0, final('ticket-card/ticket-card.html'), stageAb03('ticket-card/ticket-card.html'), 'ticket-card.html (Aufgabe 3)'],
-  ['src/app/ticket.service.ts', 0, final('ticket.service.ts'), cliTicketService, 'ticket.service.ts (Aufgabe 4)'],
+  ['src/app/ticket.service.ts', 0, serviceHead(final('ticket.service.ts')), serviceHead(stageAb03('ticket.service.ts')), 'ticket.service.ts (Aufgabe 4)'],
   ['src/app/ticket-board/ticket-board.ts', 0, boardTsFinal, stageAb03('ticket-board/ticket-board.ts'), 'ticket-board.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 1, detailTsService, detailTsOwn, 'ticket-detail.ts nach Aufgabe 4'],
   ['src/app/ticket-detail/ticket-detail.ts', 2, detailTsFinal, detailTsService, 'ticket-detail.ts nach Aufgabe 5'],

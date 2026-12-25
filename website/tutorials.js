@@ -30,7 +30,7 @@ const tutorials = [
     id: 'tutorial-01',
     nummer: '01',
     titel: 'TypeScript-Werkstatt',
-    stichworte: 'Typen · Interfaces · Array-Methoden · Klassen · Beobachter-Muster',
+    stichworte: 'Typen · Klassen · Array-Methoden · Service',
     beschreibung:
       'TypeScript für Angular: Die Support-Tickets der HiTec GmbH bekommen ' +
       'ein Datenmodell, eine Logik und einen Speicher – geprüft von Tests, ' +

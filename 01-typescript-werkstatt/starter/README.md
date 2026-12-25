@@ -17,13 +17,12 @@ In WebStorm geht das Klonen auch über **Clone Repository** auf dem Startbildsch
 
 ## Arbeiten
 
-Du arbeitest in den drei Dateien im Ordner `src`:
+Du arbeitest in zwei Dateien im Ordner `src`:
 
 | Datei | Arbeitsblatt |
 |---|---|
-| `ticket.ts` | AB 01 – Ein Ticket beschreiben |
-| `ticket-list.ts` | AB 02 – Mit Ticketlisten arbeiten |
-| `ticket-store.ts` | AB 03 – Speicher und Daten laden |
+| `ticket.ts` | AB 01 – Ein Ticket beschreiben (und eine Methode in AB 03) |
+| `ticket.service.ts` | AB 02 – Mit Ticketlisten arbeiten und AB 03 – Ersetzen statt verändern |
 
 Überall, wo `TODO` steht, bist du dran. Die Dateien mit `.test.ts` im Namen, `types.check.ts` und `sample-data.ts` brauchst du **nicht zu ändern**.
 
@@ -40,7 +39,6 @@ Du arbeitest in den drei Dateien im Ordner `src`:
 | `npm run verify` | Beide Prüfungen nacheinander mit einer Zusammenfassung. |
 | `npm run errors` | Zeigt die Compiler-Fehler aus `explore/type-errors.ts` (AB 01). |
 | `npm run errors:run` | Startet `explore/type-errors.ts` trotz der Fehler (AB 01). |
-| `npm run display` | Startet das Experiment aus AB 03. |
 
 Am Anfang sind alle Tests rot, ein Arbeitsblatt macht jeweils seine eigenen grün. Das ist richtig so. Du bist fertig, wenn `npm run verify` am Ende „Typen: grün“ und „Tests: grün“ meldet.
 

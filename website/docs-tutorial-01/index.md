@@ -19,15 +19,17 @@ Du arbeitest mit einem Starter-Projekt, in dem fertige Tests auf dich warten. Am
 
 | | Arbeitsblatt | Darum geht es |
 |---|---|---|
-| **01** | [Ein Ticket beschreiben](01-ein-ticket-beschreiben) | Interface, Union-Typen, optionale Felder, `readonly`, Compilerfehler lesen |
-| **02** | [Mit Ticketlisten arbeiten](02-mit-ticketlisten-arbeiten) | Pfeilfunktionen, `filter`, `map`, `find`, Listen unveränderlich ändern |
-| **03** | [Ein Speicher, der Änderungen meldet](03-speicher-und-daten-laden) | Klasse mit Konstruktor-Attributen, Funktionen als Werte, Beobachter-Muster |
+| **01** | [Ein Ticket beschreiben](01-ein-ticket-beschreiben) | Klasse mit Methoden, Union-Typen, optionale Felder, `readonly`, Compilerfehler lesen |
+| **02** | [Mit Ticketlisten arbeiten](02-mit-ticketlisten-arbeiten) | ein Service, der die Tickets hält, Pfeilfunktionen, `filter`, `map`, `find`, `sort` |
+| **03** | [Ersetzen statt verändern](03-speicher-und-daten-laden) | Tickets hinzufügen und ändern, ohne alte Objekte und Listen anzufassen |
+
+Zusammen dauern sie etwa zwei Doppelstunden.
 
 ## Was du am Ende kannst
 
-- Daten mit Interfaces und Union-Typen beschreiben
-- Listen mit Array-Methoden auswerten und unveränderlich ändern
-- eine Klasse mit Zustand schreiben, die ihre Änderungen meldet
+- Klassen in TypeScript schreiben und ihre Felder mit Union-Typen absichern
+- Listen mit Array-Methoden auswerten und durch neue ersetzen
+- einen Service schreiben, der Daten hält, auswertet und ändert
 - Compilerfehler lesen und als Hilfe nutzen
 
 :::tip Vorbereitung

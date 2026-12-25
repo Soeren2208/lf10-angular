@@ -1,32 +1,32 @@
 ---
-title: "Von onChange zu Observable"
+title: "Observables: Datenströme"
 sidebar_label: "Observables"
 slug: observables
 sidebar_position: 9
 ---
 
-# Von onChange zu Observable
+# Observables: Datenströme
 
 Im TV-Serien-Tutorial holt die Anwendung Daten von einem Server, und die Antwort kommt erst **später**. Angular beschreibt so etwas mit einem **Observable**. Dieses Infoblatt zeigt, woher die Idee kommt, wie ein Observable funktioniert und wo die Stolperstellen liegen.
 
-## 1. Die Idee kennst du schon: `onChange`
+## 1. Die Idee kennst du schon: melden und zuhören
 
-In der Werkstatt hast du dem Speicher eine Funktion gegeben, die er bei jeder Änderung aufruft:
+Im Ticket-Board meldet die Karte mit `output()`, dass sich der Stand eines Tickets ändern soll. Das Board hört zu:
 
-```ts
-store.onChange((tickets) => render(tickets));
+```html
+<app-ticket-card [ticket]="ticket" (statusChange)="changeStatus(ticket.id, $event)" />
 ```
 
-Du hast dich **angemeldet**, und der Speicher meldet sich **bei dir**, sooft sich etwas ändert. Das ist das **Beobachter-Muster** (Observer-Pattern), das du aus Java kennst: Ein Objekt (der Sender) führt eine Liste von Beobachtern und ruft sie auf.
+Die Karte (der Sender) weiß nicht, was mit ihrer Meldung geschieht. Das Board (der Zuhörer) legt es fest. Aus Java kennst du diese Aufteilung als **Beobachter-Muster** (Observer-Pattern): Ein Sender ruft alle auf, die sich bei ihm angemeldet haben.
 
 Ein Observable ist dieselbe Idee in einer ausgebauten Form:
 
-| `onChange` aus der Werkstatt | Observable |
+| `output()` einer Komponente | Observable |
 |---|---|
-| Du gibst **eine** Funktion. | Du gibst bis zu **drei** Funktionen: `next`, `error`, `complete`. |
-| Es gibt nur den Fall „es hat sich etwas geändert“. | Es gibt auch den Fall „es ist etwas schiefgegangen“ (`error`) und „es kommt nichts mehr“ (`complete`). |
-| Der Speicher läuft immer, ob jemand zuhört oder nicht. | Das Observable tut **nichts**, bis sich jemand anmeldet (`subscribe`). |
-| Abmelden mit der Funktion, die `onChange` zurückgibt. | Abmelden mit `unsubscribe()` auf dem Ergebnis von `subscribe`. |
+| Du gibst an, was bei einer Meldung geschieht: `(statusChange)="…"`. | Du gibst bis zu **drei** Funktionen: `next`, `error`, `complete`. |
+| Es gibt nur den Fall „es wurde etwas gemeldet“. | Es gibt auch den Fall „es ist etwas schiefgegangen“ (`error`) und „es kommt nichts mehr“ (`complete`). |
+| Die Karte meldet, ob jemand zuhört oder nicht. | Eine Anfrage mit `HttpClient` startet erst, wenn sich jemand anmeldet (`subscribe`). |
+| Angular meldet das Board ab, wenn die Karte verschwindet. | Du meldest dich mit `unsubscribe()` ab, wenn der Strom nicht von selbst endet. |
 
 ## 2. Ein Datenstrom
 
