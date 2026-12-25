@@ -148,7 +148,7 @@ console.log('double("4"):', double('4')); // (3)
 
 **Das ist anders als in Java:**
 
-- `const` ist wie `final`: Der Name zeigt danach immer auf denselben Wert. Du schreibst fast immer `const`.
+- `const` ist wie `final` bei einer **Variablen**: Der Name zeigt danach immer auf denselben Wert. Du schreibst fast immer `const`.
 - Der Typ steht **hinter** dem Namen, mit einem Doppelpunkt: `count: number`. Für ganze Zahlen und Kommazahlen gibt es nur einen Typ, `number`.
 - `{ id: 1, title: 'Drucker defekt' }` ist ein **Objekt** mit zwei Feldern. Es entsteht direkt aus den geschweiften Klammern, ohne Klasse und ohne `new`.
 - `function double(…)` ist eine **Funktion**. Sie gehört zu keiner Klasse. `value` ist ihr Parameter, der Typ des Ergebnisses steht hinter den Klammern.
@@ -226,7 +226,7 @@ export class Ticket {
 ```
 
 - Der Konstruktor heißt immer `constructor`, nicht wie die Klasse.
-- `readonly` entspricht `final`: Das Feld bekommt seinen Wert im Konstruktor und ändert sich danach nie.
+- `readonly` ist wie `final` bei einem **Feld**: Es bekommt seinen Wert im Konstruktor und ändert sich danach nie. Java hat für beides dasselbe Wort, TypeScript hat zwei: `const` für Variablen, `readonly` für Felder.
 - Getter brauchst du nicht. Ohne `private` ist ein Feld von außen lesbar (`ticket.title`), und `readonly` verhindert, dass es jemand ändert.
 
 Jede Angabe steht hier dreimal: als Feld, als Parameter und in der Zuweisung. TypeScript hat dafür eine Kurzform, die es in Java nicht gibt: Schreibst du `readonly` vor einen **Konstruktorparameter**, wird der Parameter gleichzeitig zum Feld und bekommt den übergebenen Wert. Dieselbe Klasse in der Kurzform:
