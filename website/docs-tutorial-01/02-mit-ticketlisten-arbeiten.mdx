@@ -103,7 +103,7 @@ export class TicketService {
 ```
 
 - **`private`** bedeutet dasselbe wie in Java: Nur der Service selbst greift auf das Attribut `tickets` zu.
-- **`readonly Ticket[]`** ist eine Liste, die nur gelesen wird. Der Compiler verbietet, in ihr etwas hinzuzufügen, zu löschen oder umzusortieren. In AB 01 stand `readonly` vor dem Namen eines Feldes und schützte das Feld. Hier steht es vor dem Typ und schützt den Inhalt der Liste. Das Attribut `tickets` selbst darf später eine andere Liste bekommen.
+- **`readonly Ticket[]`** ist eine Liste, die nur gelesen wird. Der Compiler verbietet, in ihr etwas hinzuzufügen, zu löschen oder umzusortieren. In AB 01 stand `readonly` vor dem Namen eines Feldes und schützte das Feld: Nach dem Konstruktor durfte ihm kein neuer Wert zugewiesen werden. Hier steht `readonly` vor dem Typ und schützt den Inhalt der Liste. Dem Attribut `tickets` selbst darf später eine andere Liste zugewiesen werden.
 - **`= []`** hinter dem Parameter ist ein **Standardwert**. Er gilt, wenn beim Erzeugen nichts übergeben wird:
 
 ```ts
