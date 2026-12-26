@@ -4,8 +4,11 @@ import type { Status, Ticket } from './ticket';
 
 /** Hält die Tickets, wertet sie aus und ändert sie. */
 export class TicketService {
-  // TODO B1: Der Service soll die Tickets in einem Attribut halten.
-  constructor(tickets: readonly Ticket[] = []) {}
+  private tickets: readonly Ticket[];
+
+  constructor(tickets: readonly Ticket[] = []) {
+    this.tickets = tickets;
+  }
 
   /** Alle Tickets. */
   all(): readonly Ticket[] {

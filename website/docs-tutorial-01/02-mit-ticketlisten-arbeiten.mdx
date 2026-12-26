@@ -9,7 +9,7 @@ import solution from '@site/src/data/solution-ab02.json';
 
 # AB 02 – Mit Ticketlisten arbeiten
 
-*Dauer: etwa 60 Minuten.*
+*Dauer: etwa 65 Minuten.*
 
 ## Die Situation
 
@@ -55,7 +55,7 @@ Diesmal arbeitest du in der Datei `src/ticket.service.ts`.
 
 ### Aufgabe 2 – Ein Service, der die Tickets hält
 
-*Etwa 10 Minuten.*
+*Etwa 15 Minuten.*
 
 Aus Spring kennst du diese Aufteilung: Die Klasse `Ticket` beschreibt **ein** Ticket und beantwortet Fragen über sich selbst. Fragen über **alle** Tickets beantwortet ein **Service**. Der `TicketService` hält die Liste der Tickets, und jede Frage der Support-Leitung wird eine Methode.
 
@@ -78,11 +78,48 @@ So sieht die Klasse am Ende der Werkstatt aus. Die grauen Teile kommen erst in A
   ]}
 />
 
-`Ticket[]` ist eine Liste von Tickets, wie `List<Ticket>` in Java. `readonly` davor heißt: Diese Liste wird nur gelesen. Der Compiler verbietet alles, was sie verändern würde.
+**Listen in TypeScript.** Der Service braucht eine Liste von Tickets. Eine Liste schreibst du mit eckigen Klammern, hier am Beispiel von Zahlen:
 
-<Task id="ts-ab02-a2-field">**B1:** Der Konstruktor bekommt die Tickets schon übergeben, legt sie aber noch nirgends ab. Mach aus dem Parameter ein **privates Attribut**, mit der Kurzform aus AB 01. Statt `readonly` schreibst du `private` davor: Nur der Service selbst greift auf die Liste zu. Ohne `readonly` darf das Attribut später eine andere Liste bekommen.</Task>
+```ts
+const numbers: number[] = [3, 5, 8]; // eine Liste mit drei Zahlen
+const empty: number[] = [];          // eine leere Liste
 
-<Task id="ts-ab02-a2-all">Schreibe `all()`: Die Methode gibt die Liste zurück. Starte `npm run test:ab02`. Die beiden Tests der Gruppe `B1` werden grün.</Task>
+numbers[0];                          // 3, das erste Element
+numbers.length;                      // 3, die Anzahl der Elemente
+```
+
+`number[]` ist der Typ: eine Liste von Zahlen. Genauso ist `Ticket[]` eine Liste von Tickets, in Java wäre das `List<Ticket>`. Die leere Liste `[]` entspricht `new ArrayList<>()`.
+
+**So fängt der Service an.** Diesen Code findest du in `src/ticket.service.ts` schon vor. Er ist aufgebaut wie eine Klasse in Java, mit Attribut, Konstruktor und Zuweisung:
+
+```ts
+export class TicketService {
+  private tickets: readonly Ticket[];
+
+  constructor(tickets: readonly Ticket[] = []) {
+    this.tickets = tickets;
+  }
+}
+```
+
+- **`private`** bedeutet dasselbe wie in Java: Nur der Service selbst greift auf das Attribut `tickets` zu.
+- **`readonly Ticket[]`** ist eine Liste, die nur gelesen wird. Der Compiler verbietet, in ihr etwas hinzuzufügen, zu löschen oder umzusortieren. In AB 01 stand `readonly` vor dem Namen eines Feldes und schützte das Feld. Hier steht es vor dem Typ und schützt den Inhalt der Liste. Das Attribut `tickets` selbst darf später eine andere Liste bekommen.
+- **`= []`** hinter dem Parameter ist ein **Standardwert**. Er gilt, wenn beim Erzeugen nichts übergeben wird:
+
+```ts
+new TicketService(sampleTickets); // der Service hält die Beispieltickets
+new TicketService();              // der Service hält eine leere Liste
+```
+
+In Java bräuchtest du dafür einen zweiten Konstruktor.
+
+<Task id="ts-ab02-a2-all">**B1:** Schreibe `all()`: Die Methode gibt die Liste zurück. Starte `npm run test:ab02`. Die beiden Tests der Gruppe `B1` werden grün.</Task>
+
+Aus AB 01 kennst du die Kurzform für den Konstruktor: Ein Wort vor dem Parameter macht ihn gleichzeitig zum Attribut. Das geht mit `private` genauso wie mit `readonly`.
+
+<Task id="ts-ab02-a2-short">Stelle den Service auf die Kurzform um: Schreibe `private` vor den Parameter `tickets`. Lösche das Attribut über dem Konstruktor und die Zuweisung im Konstruktor. Der Typ `readonly Ticket[]` und der Standardwert `= []` bleiben am Parameter stehen.</Task>
+
+<Task id="ts-ab02-a2-short-test">Starte `npm run test:ab02` noch einmal. Die beiden Tests der Gruppe `B1` sind weiterhin grün: Der Service tut dasselbe wie vorher.</Task>
 
 <details>
 <summary>Lösung: Konstruktor und all()</summary>
@@ -101,8 +138,6 @@ export class TicketService {
 ```
 
 </details>
-
-`= []` ist ein **Standardwert**: Erzeugst du den Service ohne Angabe, also mit `new TicketService()`, ist die Liste leer.
 
 ### Aufgabe 3 – Offene Tickets mit `filter`
 
