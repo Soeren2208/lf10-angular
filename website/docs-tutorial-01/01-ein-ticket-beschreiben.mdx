@@ -267,7 +267,7 @@ export class Ticket {
 </details>
 
 :::info Warum ist `createdAt` ein Text und kein Datum?
-Ein reines Datum wie `LocalDate` in Java kennt JavaScript nicht. Es gibt nur `Date`, und das ist immer ein Zeitpunkt mit Uhrzeit. Auch ein Server schickt ein Datum als Text, denn JSON hat keinen Datentyp dafür. Das Format `'JJJJ-MM-TT'` (ISO 8601) sortiert sich als Text schon in Datumsreihenfolge.
+Einen Datentyp für ein reines Datum ohne Uhrzeit hat JavaScript nicht. Es gibt nur `Date`, und das ist immer ein Zeitpunkt mit Uhrzeit. Auch ein Server schickt ein Datum als Text, denn JSON hat keinen Datentyp dafür. Das Format `'JJJJ-MM-TT'` (ISO 8601) sortiert sich als Text schon in Datumsreihenfolge.
 :::
 
 <Task id="ts-ab01-a3-test">Starte `npm run test:ab01`. Der Test `A1 Konstruktor` ist jetzt grün. Die anderen neun Tests bleiben rot, bis du in Aufgabe 5 die Methoden schreibst.</Task>

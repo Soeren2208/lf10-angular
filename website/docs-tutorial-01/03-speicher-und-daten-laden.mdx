@@ -52,7 +52,7 @@ Warum man Daten ersetzt, statt sie zu verändern, erklärt das Infoblatt [Unver�
 
 Jonas Beck hat Ticket 4 erledigt. `ticket.status = 'erledigt'` geht nicht: Alle Felder eines Tickets sind `readonly`, der Compiler meldet `Cannot assign to 'status' because it is a read-only property`.
 
-Das kennst du aus Java von `LocalDate`: `date.plusDays(1)` ändert das Datum nicht, sondern liefert ein **neues** Datum. Genauso macht es das Ticket: `ticket.withStatus('erledigt')` liefert ein neues Ticket mit denselben Angaben und dem neuen Stand. Das alte bleibt, wie es war.
+Das kennst du aus Java von `String`: Die Klasse ist **unveränderlich** (*immutable*). `name.toUpperCase()` ändert den Text in `name` nicht, sondern liefert einen **neuen** `String` in Großbuchstaben. Genauso macht es das Ticket: `ticket.withStatus('erledigt')` liefert ein neues Ticket mit denselben Angaben und dem neuen Stand. Das alte bleibt, wie es war.
 
 <Task id="ts-ab03-a2-with">**C1:** Schreibe in `src/ticket.ts` die Methode `withStatus(status)`. Sie erzeugt mit `new Ticket(…)` ein neues Ticket und gibt es zurück. Starte `npm run test:ab03`: Die beiden Tests `C1` werden grün.</Task>
 
@@ -160,7 +160,7 @@ onScreen === next;                 // false: die Anzeige kann den Unterschied er
 ## Zusammenfassung
 
 :::tip Das hast du gelernt
-- Ein Ticket ändert sich nicht. `withStatus` liefert ein **neues Ticket** mit dem neuen Stand, wie `plusDays` bei `LocalDate`.
+- Ein Ticket ändert sich nicht. `withStatus` liefert ein **neues Ticket** mit dem neuen Stand, wie `toUpperCase` bei `String` in Java.
 - Ein Service baut bei jeder Änderung eine **neue Liste**. Wer eine alte Liste hat, behält sie unverändert.
 - `[...liste, element]` baut eine Kopie mit einem Element mehr. `map` baut eine Kopie, in der du einzelne Elemente austauschst.
 - An der **neuen Liste** lässt sich erkennen, dass sich etwas geändert hat.
