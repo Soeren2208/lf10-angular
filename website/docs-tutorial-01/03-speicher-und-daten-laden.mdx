@@ -54,6 +54,8 @@ Jonas Beck hat Ticket 4 erledigt. `ticket.status = 'erledigt'` geht nicht: Alle 
 
 Das kennst du aus Java von `String`: Die Klasse ist **unveränderlich** (*immutable*). `name.toUpperCase()` ändert den Text in `name` nicht, sondern liefert einen **neuen** `String` in Großbuchstaben. Genauso macht es das Ticket: `ticket.withStatus('erledigt')` liefert ein neues Ticket mit denselben Angaben und dem neuen Stand. Das alte bleibt, wie es war.
 
+Der Name sagt, was du bekommst: das Ticket **mit** dem neuen Status. `setStatus` würde nach einer Änderung am Ticket selbst klingen, und die gibt es hier nicht.
+
 <Task id="ts-ab03-a2-with">**C1:** Schreibe in `src/ticket.ts` die Methode `withStatus(status)`. Sie erzeugt mit `new Ticket(…)` ein neues Ticket und gibt es zurück. Starte `npm run test:ab03`: Die beiden Tests `C1` werden grün.</Task>
 
 <details>
