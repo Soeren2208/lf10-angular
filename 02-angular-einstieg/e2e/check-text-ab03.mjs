@@ -96,6 +96,11 @@ boardPlainTimer = cut(boardPlainTimer, 'protected readonly urgentOnly = signal(f
 boardPlainTimer = cut(boardPlainTimer, 'this.urgentOnly() ?', 'this.urgentOnly ?');
 boardPlainTimer = cut(boardPlainTimer, 'this.urgentOnly.update((value) => !value);', 'this.urgentOnly = !this.urgentOnly;');
 const boardPlain = cut(boardPlainTimer, timer + '\n', '');
+// In Aufgabe 2 kommt eine Ausgabe mit console.log dazu, nach Aufgabe 3 wird sie wieder gelöscht.
+const setStatusLine = '    this.service.setStatus(id, status);\n';
+const logLine = "    console.log('changeStatus:', id, this.service.find(id)?.status);\n";
+const boardLog = cut(boardPlain, setStatusLine, setStatusLine + logLine);
+const boardLogTimer = cut(boardPlainTimer, setStatusLine, setStatusLine + logLine);
 
 // --- Service --------------------------------------------------------------------------------------
 const serviceFinal = read('ab03', 'ticket.service.ts');
@@ -129,7 +134,7 @@ const expectations = [
   ['src/app/ticket-card/ticket-card.html', 0, read('ab03', 'ticket-card/ticket-card.html'), read('ab02', 'ticket-card/ticket-card.html'), 'ticket-card.html nach Aufgabe 1'],
   ['src/app/ticket-board/ticket-board.ts', 0, boardPlain, read('ab02', 'ticket-board/ticket-board.ts'), 'ticket-board.ts nach Aufgabe 2'],
   ['src/app/ticket-board/ticket-board.html', 0, boardHtmlPlain, read('ab02', 'ticket-board/ticket-board.html'), 'ticket-board.html nach Aufgabe 2'],
-  ['src/app/ticket-board/ticket-board.ts', 1, boardPlainTimer, boardPlain, 'ticket-board.ts nach Aufgabe 3 (Experiment)'],
+  ['src/app/ticket-board/ticket-board.ts', 1, boardLogTimer, boardLog, 'ticket-board.ts nach Aufgabe 3 (Experiment)'],
   ['src/app/ticket-board/ticket-board.ts', 2, boardSignals, boardPlainTimer, 'ticket-board.ts nach Aufgabe 4 (Signals)'],
   ['src/app/ticket-board/ticket-board.html', 1, boardHtmlSignals, null, 'ticket-board.html nach Aufgabe 4 (Lösung)'],
   ['src/app/ticket.service.ts', 0, serviceSignals, read('ab02', 'ticket.service.ts'), 'ticket.service.ts nach Aufgabe 4 (Signals)'],

@@ -39,6 +39,7 @@ Du arbeitest in zwei Dateien im Ordner `src`:
 | `npm run verify` | Beide Prüfungen nacheinander mit einer Zusammenfassung. |
 | `npm run errors` | Zeigt die Compiler-Fehler aus `explore/type-errors.ts` (AB 01). |
 | `npm run errors:run` | Startet `explore/type-errors.ts` trotz der Fehler (AB 01). |
+| `npm run play` | Startet `explore/playground.ts`. Die Datei legst du in AB 02 selbst an. |
 
 Am Anfang sind alle Tests rot, ein Arbeitsblatt macht jeweils seine eigenen grün. Das ist richtig so. Du bist fertig, wenn `npm run verify` am Ende „Typen: grün“ und „Tests: grün“ meldet.
 

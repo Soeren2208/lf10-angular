@@ -159,7 +159,7 @@ export class TicketCard {
 
 ### Aufgabe 2 – Das Board hört zu
 
-*Etwa 15 Minuten.*
+*Etwa 25 Minuten.*
 
 <TaskBadge>T_2 · Board: Stand eines Tickets ändern</TaskBadge>
 
@@ -278,6 +278,44 @@ export class TicketBoard {
 
 </details>
 
+#### In die Konsole des Browsers schauen
+
+Manchmal passiert nach einem Klick nichts, oder etwas Falsches. Dann hilft `console.log(…)`. Bei einer Angular-Anwendung erscheint die Ausgabe in der **Konsole des Browsers**, denn dort läuft dein Code.
+
+<Task id="t2-ab03-a2-log">**Ergänze** in `ticket-board.ts` die hervorgehobene Zeile. Sie gibt die Nummer des Tickets aus und den Stand, den es danach im Service hat:</Task>
+
+```ts {3}
+  protected changeStatus(id: number, status: Status): void {
+    this.service.setStatus(id, status);
+    console.log('changeStatus:', id, this.service.find(id)?.status);
+  }
+```
+
+<Task id="t2-ab03-a2-console">Öffne im Browser die Entwicklerwerkzeuge (**F12**) und darin den Reiter **Konsole**. Klicke bei #3 auf „In Arbeit →“. In der Konsole steht `changeStatus: 3 in Arbeit`, rechts daneben Datei und Zeile der Ausgabe.</Task>
+
+So grenzt du einen Fehler ein:
+
+| In der Konsole steht … | Das heißt | Hier suchst du |
+|---|---|---|
+| nichts | Die Methode wurde nicht aufgerufen. | im Template: `(click)` in der Karte, `(statusChange)` im Board |
+| die Ausgabe mit falschen Werten | Die Methode läuft, bekommt oder berechnet aber das Falsche. | bei den Werten im Aufruf und in der Methode |
+| die richtige Ausgabe | Die Methode hat richtig gearbeitet. | bei der Anzeige |
+
+In der Konsole stehen auch Fehler, die erst beim Laufen auftreten, in roter Schrift. Stünde in deiner Zeile `find(id).status` ohne Fragezeichen und gäbe es das Ticket nicht, sähe die Meldung so aus:
+
+```text
+ERROR TypeError: Cannot read properties of undefined (reading 'status')
+    at _TicketBoard.changeStatus (ticket-board.ts:29:60)
+    at …
+```
+
+So eine Meldung ist lang, du brauchst meist nur den Anfang:
+
+- Die **erste Zeile** sagt, was falsch ist: Der Code wollte `status` lesen, aber davor stand `undefined` statt eines Tickets.
+- Darunter steht, **wo** es passiert ist. Suche die oberste Zeile mit einer Datei, die du selbst geschrieben hast. Hier ist es `ticket-board.ts`, Zeile 29, in der Methode `changeStatus`.
+
+Die Zeile mit `console.log` lässt du für Aufgabe 3 noch stehen.
+
 ### Aufgabe 3 – Experiment: Ein Kollege übernimmt ein Ticket
 
 *Etwa 15 Minuten.*
@@ -324,6 +362,7 @@ export class TicketBoard {
 
   protected changeStatus(id: number, status: Status): void {
     this.service.setStatus(id, status);
+    console.log('changeStatus:', id, this.service.find(id)?.status);
   }
 }
 ```
@@ -331,14 +370,14 @@ export class TicketBoard {
 - `constructor()` ist der Konstruktor der Klasse. Er läuft einmal, wenn Angular das Board anlegt.
 - `setTimeout(funktion, 5000)` führt die Funktion nach 5000 Millisekunden aus.
 
-<Task id="t2-ab03-a3-run">Lade die Seite neu. Fasse nichts an und beobachte Ticket #3 sechs Sekunden lang. Notiere, was passiert.</Task>
+<Task id="t2-ab03-a3-run">Lade die Seite neu. Fasse nichts an und beobachte Ticket #3 und die Konsole sechs Sekunden lang. Notiere, was passiert.</Task>
 
 <Task id="t2-ab03-a3-click">Setze danach den Haken „Nur dringende Tickets zeigen“ und nimm ihn wieder heraus. Notiere, was jetzt mit #3 ist.</Task>
 
 <details>
 <summary>Auflösung</summary>
 
-Nach sechs Sekunden steht #3 noch in „Offen“. Erst nach dem Klick auf den Haken springt es nach „In Arbeit“. Der Service hatte die Liste die ganze Zeit schon geändert. Die **Anzeige** hat sich nicht erneuert, bis der Klick sie dazu gebracht hat.
+Nach sechs Sekunden steht #3 noch in „Offen“, in der Konsole steht aber schon `changeStatus: 3 in Arbeit`. Der Service hat die Liste also geändert. Erst nach dem Klick auf den Haken springt #3 auch im Board nach „In Arbeit“. Die **Anzeige** hat sich nicht erneuert, bis der Klick sie dazu gebracht hat.
 
 </details>
 
@@ -347,6 +386,8 @@ Nach sechs Sekunden steht #3 noch in „Offen“. Erst nach dem Klick auf den Ha
 Der Service hat die Liste also richtig ersetzt, wie in der Werkstatt. Es fehlt jemand, der Angular von der neuen Liste erzählt.
 
 Ein Kollege, der ein Ticket übernimmt, ist genau der Fall, in dem du das Board nicht anfassen willst, damit es stimmt. Dafür gibt es Signals.
+
+<Task id="t2-ab03-a3-log-remove">Lösche die Zeile mit `console.log` wieder aus `ticket-board.ts`. Solche Ausgaben sind nur für die Fehlersuche da.</Task>
 
 ### Aufgabe 4 – Der Zustand als Signal
 
@@ -789,6 +830,7 @@ Die Liste `columns` beschreibt die Spalten, das Template schreibt sie aus. Eine 
 ## Das hast du gelernt
 
 - Mit **`output()`** meldet eine Komponente etwas an die Komponente, die sie einsetzt (die Eltern), mit `.emit(…)`. Die Eltern hören mit `(name)="…"` zu und bekommen den Wert als `$event`.
+- **`console.log(…)`** und die Konsole des Browsers (**F12**) zeigen dir, ob eine Methode läuft und mit welchen Werten.
 - Eine Anzeige kann veralten, wenn sich Daten ändern, ohne dass Angular es erfährt, zum Beispiel in einem Timer.
 - **Signals** lösen das: `signal(…)` legt sie an, `x()` liest, `x.set(…)` und `x.update(…)` schreiben. Angular erneuert die Komponenten, die das Signal gelesen haben.
 - **`computed`** leitet einen Wert aus Signalen ab und rechnet nur neu, wenn sich eines davon ändert. Es liest sich wie ein Signal.

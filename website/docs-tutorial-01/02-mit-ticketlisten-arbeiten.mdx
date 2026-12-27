@@ -9,7 +9,7 @@ import solution from '@site/src/data/solution-ab02.json';
 
 # AB 02 – Mit Ticketlisten arbeiten
 
-*Dauer: etwa 65 Minuten.*
+*Dauer: etwa 70 Minuten.*
 
 ## Die Situation
 
@@ -329,7 +329,47 @@ Die drei Punkte `...` heißen **Spread-Operator**. `[...this.tickets]` verteilt 
 
 Die Methoden `add` und `setStatus` stehen noch mit `TODO C2` da. Sie gehören zu AB 03.
 
-### Aufgabe 6 – Prüfen
+### Aufgabe 6 – Den Service selbst ausprobieren
+
+*Etwa 5 Minuten.*
+
+Die Tests sagen dir, **ob** eine Methode richtig arbeitet. Was sie liefert, siehst du mit `console.log(…)`. Das entspricht `System.out.println(…)` in Java.
+
+<Task id="ts-ab02-a6-file">Lege im Ordner `explore` die Datei `playground.ts` an (Rechtsklick auf den Ordner, dann **New → TypeScript File**) und schreibe hinein:</Task>
+
+```ts title="explore/playground.ts"
+import { sampleTickets } from '../src/sample-data';
+import { TicketService } from '../src/ticket.service';
+
+const service = new TicketService(sampleTickets);
+
+console.log(service.titles());
+console.log('Ticket 4:', service.find(4));
+```
+
+- **`import { TicketService } from '…'`** holt die Klasse aus einer anderen Datei. Das geht mit allem, vor dem dort `export` steht. Anders als in Java nennst du den Weg zur Datei: `..` führt einen Ordner nach oben, die Endung `.ts` lässt du weg.
+- **`console.log`** nimmt auch mehrere Werte, getrennt durch Kommas. Bei einer Liste zeigt es alle Elemente, bei einem Objekt alle Felder.
+
+<Task id="ts-ab02-a6-run">Starte die Datei:</Task>
+
+```bash
+npm run play
+```
+
+<Task id="ts-ab02-a6-own">Lass dir zusätzlich die Titel aller **offenen** Tickets ausgeben. Benutze dafür `service.open()`.</Task>
+
+<details>
+<summary>Lösung: Titel der offenen Tickets</summary>
+
+```ts title="explore/playground.ts"
+console.log(service.open().map((ticket) => ticket.title));
+```
+
+</details>
+
+In dieser Datei kannst du auch später alles ausprobieren. Die Tests beachten sie nicht.
+
+### Aufgabe 7 – Prüfen
 
 *Etwa 5 Minuten.*
 
@@ -364,6 +404,7 @@ Die Methoden `add` und `setStatus` stehen noch mit `TODO C2` da. Sie gehören zu
 - Das Ergebnis von `find` hat den Typ `Ticket | undefined`. Der Compiler zwingt dich, den Fall „nicht gefunden“ zu behandeln, zum Beispiel mit `?.`.
 - **`sort`** (wie `push` und `reverse`) verändert die Liste selbst. Wer die Liste behalten will, sortiert eine Kopie: `[...this.tickets].sort(…)`.
 - **`readonly Ticket[]`** ist eine Liste, die nur gelesen wird, und der Compiler überwacht das.
+- **`console.log(…)`** zeigt dir, was eine Methode wirklich liefert.
 :::
 
 ## Selbstkontrolle

@@ -16,7 +16,8 @@
     "check": "tsc --noEmit",
     "verify": "node scripts/verify.mjs",
     "errors": "tsc --noEmit -p tsconfig.errors.json",
-    "errors:run": "tsx explore/type-errors.ts"
+    "errors:run": "tsx explore/type-errors.ts",
+    "play": "tsx explore/playground.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -19,4 +19,4 @@ export const sharedFiles = [
 ];
 
 // Nur im Starter (Platzhalter statt Lösung) bzw. nur in der Lösung:
-export const differingFiles = ['src/ticket.ts', 'src/ticket.service.ts'];
+export const differingFiles = ['src/ticket.ts', 'src/ticket.service.ts', 'explore/playground.ts'];
