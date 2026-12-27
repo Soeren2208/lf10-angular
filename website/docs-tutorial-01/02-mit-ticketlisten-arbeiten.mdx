@@ -196,7 +196,7 @@ Ergebnis: eine Liste mit #3 und #4.
 
 *Etwa 15 Minuten.*
 
-**B3** `titles` liefert nur die Titel, in derselben Reihenfolge. Das ist ein Fall für `map`: Es macht aus **jedem** Element etwas anderes und liefert eine Liste **gleicher Länge**. Ein Beispiel mit den Nummern:
+**B3** `titles()` liefert für alle Tickets aus der Liste `tickets` nur deren Titel in einer neuen Liste, in derselben Reihenfolge wie in `tickets`. Das ist ein Fall für `map`: Es macht aus **jedem** Element etwas anderes und liefert eine Liste **gleicher Länge**. Ein Beispiel mit den Nummern:
 
 ```ts
 tickets.map((ticket) => ticket.id);   // eine Nummer pro Ticket, zum Beispiel [1, 2, 3, 4, 5, 6, 7, 8]
