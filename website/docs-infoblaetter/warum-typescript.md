@@ -25,7 +25,7 @@ Dieselbe Schreibweise ergibt einmal einen Text und einmal eine Zahl. Für ein ku
 
 ## 2. Das Problem: Die Programme wurden groß
 
-Aus den kleinen Skripten wurden **komplette Anwendungen** im Browser (Webmail, Kartendienste, Verwaltungsprogramme wie dein EMS). Sie umfassen zehntausende Zeilen und werden von Teams über Jahre gepflegt. Dann zeigen sich die Schwächen der dynamischen Typen:
+Aus den kleinen Skripten wurden **komplette Anwendungen** im Browser (Webmail, Kartendienste, Verwaltungsprogramme). Sie umfassen zehntausende Zeilen und werden von Teams über Jahre gepflegt. Dann zeigen sich die Schwächen der dynamischen Typen:
 
 | Problem | Beispiel |
 |---|---|
@@ -43,6 +43,18 @@ Eine neue Sprache für den Browser war keine Lösung, denn die Browser sprechen 
 - **TypeScript** wurde bei **Microsoft** entwickelt, unter der Leitung von Anders Hejlsberg (der auch Turbo Pascal, Delphi und C# entworfen hat). Es wurde im **Oktober 2012** öffentlich vorgestellt, die Version **1.0** erschien im **April 2014**. Es ist Open Source.
 - Das Prinzip: Du schreibst JavaScript und ergänzt **Typen**. Ein **Compiler** prüft sie und erzeugt daraus gewöhnliches JavaScript. Die Typen sind danach wieder verschwunden.
 - TypeScript baut auf JavaScript auf. Alles, was du aus JavaScript kennst, funktioniert weiter. Das erlaubt, Typen **schrittweise** einzuführen.
+
+**Auch die Objektorientierung spielte eine Rolle.** JavaScript hatte 2012 zwar Objekte, und ein Objekt konnte Eigenschaften von einem anderen erben. Klassen, wie du sie aus Java kennst, gab es aber nicht. TypeScript brachte sie von Anfang an mit: `class`, Vererbung mit `extends`, Interfaces und Kapselung mit `private`. Damit ließen sich große Programme so gliedern wie in Java oder C#.
+
+Inzwischen hat JavaScript einen Teil davon übernommen:
+
+| | JavaScript | TypeScript |
+|---|---|---|
+| Klassen und Vererbung (`class`, `extends`) | seit 2015 | seit 2012 |
+| Kapselung | seit 2022 mit `#` vor dem Namen | `private` und `protected`, dazu `#` |
+| Interfaces, abstrakte Klassen, `readonly` | nein | ja |
+
+Beim Übersetzen in JavaScript bleiben die Klassen erhalten. `private`, `protected`, `readonly` und Interfaces fallen weg wie alle Typen: Der Compiler prüft sie, das laufende Programm kennt sie nicht mehr.
 
 ## 4. Der Durchbruch und der Stand heute
 
