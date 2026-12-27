@@ -236,12 +236,12 @@ tickets.find((ticket) => ticket.priority === 1);   // das erste Ticket mit Prior
 
 Der Rückgabetyp ist `Ticket | undefined`, also „ein Ticket oder nichts“. Deshalb lässt sich das Ergebnis nicht einfach weiterverwenden:
 
-<Task id="ts-ab02-a3-error">Schreibe ganz unten in `src/ticket.service.ts`, hinter der Klasse, die Zeile `new TicketService().find(1).title;`. WebStorm unterkringelt sie rot. Lies die Meldung und lösche die Zeile wieder.</Task>
+<Task id="ts-ab02-a3-error">Schreibe ganz unten in `src/ticket.service.ts`, hinter der Klasse, die Zeile `console.log(new TicketService().find(1).title);`. Macht WebStorm beim Tippen aus dem Punkt vor `title` ein `?.`, lösche das Fragezeichen. WebStorm unterkringelt `new TicketService().find(1)` rot. Fahre mit der Maus darüber, lies die Meldung und lösche die Zeile wieder.</Task>
 
 <details>
 <summary>Auflösung</summary>
 
-Der Compiler meldet `Object is possibly 'undefined'`. Das Ticket könnte ja fehlen.
+Der Compiler meldet `Object is possibly 'undefined'`: `find(1)` liefert vielleicht kein Ticket, und `undefined` hat keinen `title`.
 
 </details>
 
