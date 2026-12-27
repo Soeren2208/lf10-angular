@@ -45,6 +45,16 @@ WebStorm ist die Entwicklungsumgebung für Webprojekte. Sie zeigt dir Fehler sch
 WebStorm ist für nicht-kommerzielle Nutzung wie das Lernen kostenlos. Melde dich mit deinem JetBrains-Account an und wähle **Start Non-Commercial Use**. Später kannst du auf die Schullizenz wechseln.
 :::
 
+### KI-Vorschläge ausschalten
+
+WebStorm schlägt beim Tippen in grauer Schrift ganze Zeilen vor. Das ist eine KI, und sie verrät dir oft die Lösung einer Aufgabe, bevor du selbst überlegt hast. Schalte sie für die Tutorials aus:
+
+1. Öffne die Einstellungen mit **Strg + Alt + S** (macOS: **⌘ + ,**).
+2. Gib oben links in das Suchfeld `Inline Completion` ein und öffne die gleichnamige Seite.
+3. Entferne das Häkchen bei **Enable inline completion using language models** und bestätige mit **OK**.
+
+Die Liste, die beim Tippen aufklappt, bleibt an. Sie zeigt, welche Felder und Methoden es an dieser Stelle gibt, und hilft gegen Tippfehler.
+
 ## 3. PowerShell einstellen (nur Windows)
 
 Das Terminal in WebStorm benutzt unter Windows die PowerShell. Sie lässt standardmäßig keine Skripte laufen, und genau solche Skripte brauchen die Angular-Werkzeuge. Ohne die Einstellung erscheint später eine Fehlermeldung wie diese:
